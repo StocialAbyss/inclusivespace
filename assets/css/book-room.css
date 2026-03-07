@@ -1,0 +1,22 @@
+.booking-hero-img {
+    height: 320px;
+    object-fit: cover;
+}
+
+.room-badge {
+    background: #e9eef8;
+    color: #1f2a44;
+    font-weight: 600;
+}
+
+.slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.5rem;
+}
+
+.slot-btn.active-slot {
+    background: #0f1b2d;
+    color: #fff;
+    border-color: #0f1b2d;
+}
