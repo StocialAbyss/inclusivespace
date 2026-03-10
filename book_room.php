@@ -1,37 +1,15 @@
 <?php
 declare(strict_types=1);
+require_once "inc/db_functions.php";
 
-$roomKey = $_GET["room"] ?? "huddle";
-$rooms = [
-    "huddle" => [
-        "name" => "Huddle Room",
-        "image" => "assets/images/huddle_room.avif",
-        "alt" => "Huddle room with light wood interior and round table setup",
-        "capacity" => 6,
-        "rate" => 28,
-        "features" => ["Video Call Kit", "Whiteboard"],
-        "description" => "Best for team standups and interviews."
-    ],
-    "summit" => [
-        "name" => "Summit Room",
-        "image" => "assets/images/summit_room.avif",
-        "alt" => "Conference room interior with modular seating and media display",
-        "capacity" => 12,
-        "rate" => 55,
-        "features" => ["Projector", "Whiteboard"],
-        "description" => "Ideal for client meetings and strategic workshops."
-    ],
-    "studio" => [
-        "name" => "Studio Classroom",
-        "image" => "assets/images/studio_classroom.jpg",
-        "alt" => "Training room with computers and large presentation screens",
-        "capacity" => 22,
-        "rate" => 80,
-        "features" => ["Projector", "Video Call Kit", "Whiteboard"],
-        "description" => "Designed for workshops, onboarding and training sessions."
-    ],
-];
-$selectedRoom = $rooms[$roomKey] ?? $rooms["huddle"];
+$roomId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: 1;
+$selectedRoom = getRoomData($roomId); // Use the function
+
+if (!$selectedRoom) {
+    die("Room not found. <a href='rooms.php'>Return to rooms list</a>");
+}
+
+$featuresArray = explode(', ', $selectedRoom['equipment']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -60,15 +38,16 @@ $selectedRoom = $rooms[$roomKey] ?? $rooms["huddle"];
         <section class="row g-4">
             <div class="col-lg-7">
                 <article class="card border-0 shadow-sm h-100">
-                    <img src="<?php echo htmlspecialchars($selectedRoom["image"]); ?>" class="card-img-top booking-hero-img"
-                        alt="<?php echo htmlspecialchars($selectedRoom["alt"]); ?>">
+                    <img src="<?php echo htmlspecialchars($selectedRoom["image_url"]); ?>" class="card-img-top booking-hero-img"
+                        alt="<?php echo htmlspecialchars($selectedRoom["image_alt"]); ?>">
                     <div class="card-body">
                         <h2 class="h4 mb-2"><?php echo htmlspecialchars($selectedRoom["name"]); ?></h2>
                         <p class="text-muted mb-3"><?php echo htmlspecialchars($selectedRoom["description"]); ?></p>
                         <div class="d-flex flex-wrap gap-2 mb-4">
                             <span class="badge room-badge">Capacity: <?php echo (int) $selectedRoom["capacity"]; ?></span>
-                            <span class="badge room-badge">Rate: $<?php echo (int) $selectedRoom["rate"]; ?>/hr</span>
-                            <?php foreach ($selectedRoom["features"] as $feature): ?>
+                            <span class="badge room-badge">Rate: $<?php echo (int) $selectedRoom["hourly_rate"]; ?>/hr</span>
+                            
+                            <?php foreach ($featuresArray as $feature): ?>
                                 <span class="badge room-badge"><?php echo htmlspecialchars($feature); ?></span>
                             <?php endforeach; ?>
                         </div>
@@ -119,8 +98,8 @@ $selectedRoom = $rooms[$roomKey] ?? $rooms["huddle"];
                             <dt class="col-5 text-muted">Time</dt>
                             <dd class="col-7" id="summaryTime">Not selected</dd>
                             <dt class="col-5 text-muted">Rate</dt>
-                            <dd class="col-7" id="summaryRate" data-rate="<?php echo (int) $selectedRoom["rate"]; ?>">
-                                $<?php echo (int) $selectedRoom["rate"]; ?>/hr
+                            <dd class="col-7" id="summaryRate" data-rate="<?php echo (int) $selectedRoom["hourly_rate"]; ?>">
+                                $<?php echo (int) $selectedRoom["hourly_rate"]; ?>/hr
                             </dd>
                             <dt class="col-5 text-muted">Estimated Total</dt>
                             <dd class="col-7 fw-bold" id="summaryTotal">$0.00</dd>

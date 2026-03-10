@@ -1,4 +1,10 @@
-<?php declare(strict_types=1); ?>
+<?php 
+declare(strict_types=1); 
+require_once "inc/db_functions.php";
+
+// Fetch all rooms from the database
+$allRooms = getAllRooms();
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -79,46 +85,26 @@
                 </div>
 
                 <div class="row g-4 mb-5" id="roomCards">
-                    <div class="col-md-6 col-lg-4 room-item" data-capacity="6" data-equipment="video,whiteboard">
-                        <div class="card room-card h-100">
-                            <img class="card-img-top"
-                                src="assets/images/huddle_room.jpg"
-                                alt="Huddle room">
-                            <div class="card-body d-flex flex-column">
-                                <h3 class="h5">Huddle Room</h3>
-                                <p class="mb-2">Capacity: 6 | $28/hr</p>
-                                <p class="small text-muted">Video Call Kit, Whiteboard</p>
-                                <a class="btn btn-warning mt-auto" href="book_room.php?room=huddle">Book Room</a>
+                    <?php foreach ($allRooms as $room): ?>
+                        <?php 
+                            // Format equipment string for your data-equipment filtering attribute 
+                            // Changes "Video Call Kit, Whiteboard" to "videocallkit,whiteboard"
+                            $equipList = strtolower(str_replace(' ', '', $room['equipment'])); 
+                        ?>
+                        <div class="col-md-6 col-lg-4 room-item" data-capacity="<?php echo $room['capacity']; ?>" data-equipment="<?php echo $equipList; ?>">
+                            <div class="card room-card h-100">
+                                <img class="card-img-top" 
+                                    src="<?php echo htmlspecialchars($room['image_url']); ?>" 
+                                    alt="<?php echo htmlspecialchars($room['image_alt']); ?>">
+                                <div class="card-body d-flex flex-column">
+                                    <h3 class="h5"><?php echo htmlspecialchars($room['name']); ?></h3>
+                                    <p class="mb-2">Capacity: <?php echo $room['capacity']; ?> | $<?php echo $room['hourly_rate']; ?>/hr</p>
+                                    <p class="small text-muted"><?php echo htmlspecialchars($room['equipment']); ?></p>
+                                    <a class="btn btn-warning mt-auto" href="book_room.php?id=<?php echo $room['id']; ?>">Book Room</a>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-md-6 col-lg-4 room-item" data-capacity="12" data-equipment="projector,whiteboard">
-                        <div class="card room-card h-100">
-                            <img class="card-img-top"
-                                src="assets/images/summit_room.avif"
-                                alt="Conference room">
-                            <div class="card-body d-flex flex-column">
-                                <h3 class="h5">Summit Room</h3>
-                                <p class="mb-2">Capacity: 12 | $55/hr</p>
-                                <p class="small text-muted">Projector, Whiteboard</p>
-                                <a class="btn btn-warning mt-auto" href="book_room.php?room=summit">Book Room</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-4 room-item" data-capacity="22"
-                        data-equipment="projector,video,whiteboard">
-                        <div class="card room-card h-100">
-                            <img class="card-img-top"
-                                src="assets/images/studio_classroom.jpg"
-                                alt="Training room">
-                            <div class="card-body d-flex flex-column">
-                                <h3 class="h5">Studio Classroom</h3>
-                                <p class="mb-2">Capacity: 22 | $80/hr</p>
-                                <p class="small text-muted">Projector, Video Call Kit, Whiteboard</p>
-                                <a class="btn btn-warning mt-auto" href="book_room.php?room=studio">Book Room</a>
-                            </div>
-                        </div>
-                    </div>
+                    <?php endforeach; ?>
                 </div>
 
                 <div class="row g-4">
@@ -201,44 +187,27 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td>Huddle Room</td>
-                                        <td>6</td>
-                                        <td>$28</td>
-                                        <td><span class="status-online" aria-label="Status: Operational">Operational
-                                                (Online)</span>
-                                        </td>
-                                        <td class="d-flex gap-2">
-                                            <a href="admin_edit_room.php?room=huddle" class="btn btn-sm btn-outline-primary">Edit</a>
-                                            <button type="button" class="btn btn-sm btn-outline-warning">Take Offline</button>
-                                            <button type="button" class="btn btn-sm btn-outline-danger">Soft Delete</button>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>Summit Room</td>
-                                        <td>12</td>
-                                        <td>$55</td>
-                                        <td><span class="status-online" aria-label="Status: Operational">Operational
-                                                (Online)</span>
-                                        </td>
-                                        <td class="d-flex gap-2">
-                                            <a href="admin_edit_room.php?room=summit" class="btn btn-sm btn-outline-primary">Edit</a>
-                                            <button type="button" class="btn btn-sm btn-outline-warning">Take Offline</button>
-                                            <button type="button" class="btn btn-sm btn-outline-danger">Soft Delete</button>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>Studio Classroom</td>
-                                        <td>22</td>
-                                        <td>$80</td>
-                                        <td><span class="status-offline"
-                                                aria-label="Status: Maintenance">Maintenance (Offline)</span></td>
-                                        <td class="d-flex gap-2">
-                                            <a href="admin_edit_room.php?room=studio" class="btn btn-sm btn-outline-primary">Edit</a>
-                                            <button type="button" class="btn btn-sm btn-outline-success">Bring Online</button>
-                                            <button type="button" class="btn btn-sm btn-outline-danger">Soft Delete</button>
-                                        </td>
-                                    </tr>
+                                    <?php foreach ($allRooms as $room): ?>
+                                        <tr>
+                                            <td><?php echo htmlspecialchars($room['name']); ?></td>
+                                            <td><?php echo $room['capacity']; ?></td>
+                                            <td>$<?php echo $room['hourly_rate']; ?></td>
+                                            <td>
+                                                <?php if ($room['status'] === 'available'): ?>
+                                                    <span class="status-online" aria-label="Status: Operational">Operational (Online)</span>
+                                                <?php elseif ($room['status'] === 'maintenance'): ?>
+                                                    <span class="status-offline" aria-label="Status: Maintenance">Maintenance (Offline)</span>
+                                                <?php else: ?>
+                                                    <span class="status-offline">Offline</span>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td class="d-flex gap-2">
+                                                <a href="admin_edit_room.php?id=<?php echo $room['id']; ?>" class="btn btn-sm btn-outline-primary">Edit</a>
+                                                <button type="button" class="btn btn-sm btn-outline-warning">Take Offline</button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger">Soft Delete</button>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
                                 </tbody>
                             </table>
                         </div>
