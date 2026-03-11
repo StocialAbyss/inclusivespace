@@ -52,17 +52,15 @@ $featuresArray = explode(', ', $selectedRoom['equipment']);
                             <?php endforeach; ?>
                         </div>
 
-                        <form id="bookRoomForm" action="#" method="post" class="row g-3">
+                        <form id="bookRoomForm" action="actions/process_booking.php" method="post" class="row g-3">
                             <fieldset class="row g-3 border-0 p-0 m-0">
                                 <legend class="visually-hidden">Room booking form</legend>
-                                <div class="col-md-6">
+                                
+                                <input type="hidden" name="room_id" value="<?php echo $selectedRoom['id']; ?>">
+                                
+                                <div class="col-md-12">
                                     <label for="bookingDate" class="form-label">Booking Date</label>
-                                    <input type="date" id="bookingDate" class="form-control" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="bookingPurpose" class="form-label">Purpose</label>
-                                    <input type="text" id="bookingPurpose" class="form-control"
-                                        placeholder="Team sync, client call..." required>
+                                    <input type="date" id="bookingDate" name="booking_date" class="form-control" required>
                                 </div>
                                 <div class="col-12">
                                     <p class="form-label mb-2">Select Time Slot</p>
@@ -74,7 +72,7 @@ $featuresArray = explode(', ', $selectedRoom['equipment']);
                                         <button type="button" class="btn btn-outline-dark slot-btn" data-slot="15:00 - 16:00">15:00 - 16:00</button>
                                         <button type="button" class="btn btn-outline-dark slot-btn" data-slot="16:00 - 17:00">16:00 - 17:00</button>
                                     </div>
-                                    <input type="hidden" id="selectedSlot" required>
+                                    <input type="hidden" id="selectedSlot" name="time_slot" required>
                                 </div>
                                 <div class="col-12 d-flex flex-wrap gap-2">
                                     <button type="submit" class="btn btn-warning">Confirm Booking</button>
@@ -110,6 +108,29 @@ $featuresArray = explode(', ', $selectedRoom['equipment']);
             </aside>
         </section>
     </main>
+
+    <div class="modal fade" id="paymentModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title h4" id="paymentModalLabel">Complete Your Payment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <p class="text-muted mb-4">You are confirming your room reservation. Please complete the mock payment below.</p>
+                    
+                    <h3 class="display-6 mb-4" id="modalAmountDisplay">$0.00</h3>
+                    
+                    <form action="actions/process_dummy_payment.php" method="post">
+                        <input type="hidden" name="booking_id" id="modalBookingId" value="">
+                        <input type="hidden" name="amount" id="modalAmountInput" value="">
+                        
+                        <button type="submit" class="btn btn-success btn-lg w-100">Simulate Payment</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <?php include "inc/footer.inc.php"; ?>
     <script src="assets/js/book-room.js" defer></script>

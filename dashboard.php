@@ -143,28 +143,36 @@ $allRooms = getAllRooms();
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body">
                         <h2 class="h5">Create Room</h2>
-                        <form class="row g-3" action="#" method="post" enctype="multipart/form-data">
+                        <form class="row g-3" action="actions/process_create_room.php" method="post" enctype="multipart/form-data">
                             <fieldset class="row g-3 border-0 p-0 m-0">
                                 <legend class="visually-hidden">Create room details</legend>
                                 <div class="col-md-4">
                                     <label class="form-label" for="roomName">Room Name</label>
-                                    <input id="roomName" class="form-control" name="room_name" type="text" placeholder="Skyline Suite">
+                                    <input id="roomName" class="form-control" name="room_name" type="text" placeholder="Skyline Suite" required>
                                 </div>
                                 <div class="col-md-3">
                                     <label class="form-label" for="roomCapacity">Capacity</label>
-                                    <input id="roomCapacity" class="form-control" name="capacity" type="number" min="1"
-                                        placeholder="10">
+                                    <input id="roomCapacity" class="form-control" name="capacity" type="number" min="1" placeholder="10" required>
                                 </div>
                                 <div class="col-md-3">
                                     <label class="form-label" for="roomRate">Hourly Rate ($)</label>
-                                    <input id="roomRate" class="form-control" name="hourly_rate" type="number" min="1" step="0.01"
-                                        placeholder="45.00">
+                                    <input id="roomRate" class="form-control" name="hourly_rate" type="number" min="1" step="0.01" placeholder="45.00" required>
                                 </div>
                                 <div class="col-md-2">
                                     <label class="form-label" for="roomImage">Image</label>
                                     <input id="roomImage" class="form-control" name="room_image" type="file" accept="image/*">
                                 </div>
-                                <div class="col-12 d-grid d-md-flex justify-content-md-end">
+                                
+                                <div class="col-md-6">
+                                    <label class="form-label" for="roomDescription">Description</label>
+                                    <input id="roomDescription" class="form-control" name="description" type="text" placeholder="A brief summary of the room..." required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="roomEquipment">Equipment (Comma Separated)</label>
+                                    <input id="roomEquipment" class="form-control" name="equipment" type="text" placeholder="Projector, Whiteboard, Video Call Kit">
+                                </div>
+
+                                <div class="col-12 d-grid d-md-flex justify-content-md-end mt-4">
                                     <button type="submit" class="btn btn-dark">Add Room</button>
                                 </div>
                             </fieldset>

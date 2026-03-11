@@ -37,10 +37,12 @@ if (bookingDate) {
 }
 
 if (bookRoomForm) {
-    bookRoomForm.addEventListener("submit", (event) => {
-        event.preventDefault();
+    bookRoomForm.addEventListener("submit", async (event) => {
+        event.preventDefault(); // Stop the form from changing pages
+
         const validDate = bookingDate && bookingDate.value;
         const validSlot = selectedSlotInput && selectedSlotInput.value;
+        
         if (!validDate || !validSlot) {
             if (bookingFeedback) {
                 bookingFeedback.textContent = "Please select both booking date and time slot.";
@@ -49,9 +51,40 @@ if (bookRoomForm) {
             return;
         }
 
-        if (bookingFeedback) {
-            bookingFeedback.textContent = "Booking preview saved. This is a frontend demo only.";
-            bookingFeedback.className = "small mt-3 mb-0 text-success";
+        const formData = new FormData(bookRoomForm);
+
+        try {
+            // Send the background POST request to PHP
+            const response = await fetch("actions/process_booking.php", {
+                method: "POST",
+                body: formData
+            });
+            
+            const data = await response.json();
+
+            if (data.success) {
+                document.getElementById('modalAmountDisplay').textContent = "$" + parseFloat(data.amount).toFixed(2);
+                document.getElementById('modalBookingId').value = data.booking_id;
+                document.getElementById('modalAmountInput').value = data.amount;
+
+                // Tell Bootstrap to show the popup
+                const paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
+                paymentModal.show();
+                
+                if (bookingFeedback) bookingFeedback.textContent = "";
+            } else {
+                // Show the error 
+                if (bookingFeedback) {
+                    bookingFeedback.textContent = data.message;
+                    bookingFeedback.className = "small mt-3 mb-0 text-danger";
+                }
+            }
+        } catch (error) {
+            console.error(error);
+            if (bookingFeedback) {
+                bookingFeedback.textContent = "A server error occurred. Please try again.";
+                bookingFeedback.className = "small mt-3 mb-0 text-danger";
+            }
         }
     });
 }
