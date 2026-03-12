@@ -86,24 +86,27 @@ $allRooms = getAllRooms();
 
                 <div class="row g-4 mb-5" id="roomCards">
                     <?php foreach ($allRooms as $room): ?>
-                        <?php 
-                            // Format equipment string for your data-equipment filtering attribute 
-                            // Changes "Video Call Kit, Whiteboard" to "videocallkit,whiteboard"
-                            $equipList = strtolower(str_replace(' ', '', $room['equipment'])); 
-                        ?>
-                        <div class="col-md-6 col-lg-4 room-item" data-capacity="<?php echo $room['capacity']; ?>" data-equipment="<?php echo $equipList; ?>">
-                            <div class="card room-card h-100">
-                                <img class="card-img-top" 
-                                    src="<?php echo htmlspecialchars($room['image_url']); ?>" 
-                                    alt="<?php echo htmlspecialchars($room['image_alt']); ?>">
-                                <div class="card-body d-flex flex-column">
-                                    <h3 class="h5"><?php echo htmlspecialchars($room['name']); ?></h3>
-                                    <p class="mb-2">Capacity: <?php echo $room['capacity']; ?> | $<?php echo $room['hourly_rate']; ?>/hr</p>
-                                    <p class="small text-muted"><?php echo htmlspecialchars($room['equipment']); ?></p>
-                                    <a class="btn btn-warning mt-auto" href="book_room.php?id=<?php echo $room['id']; ?>">Book Room</a>
+                        <?php if ($room['status'] === 'available'): ?>
+
+                            <?php 
+                                // Format equipment string for your data-equipment filtering attribute 
+                                // Changes "Video Call Kit, Whiteboard" to "videocallkit,whiteboard"
+                                $equipList = strtolower(str_replace(' ', '', $room['equipment'])); 
+                            ?>
+                            <div class="col-md-6 col-lg-4 room-item" data-capacity="<?php echo $room['capacity']; ?>" data-equipment="<?php echo $equipList; ?>">
+                                <div class="card room-card h-100">
+                                    <img class="card-img-top" 
+                                        src="<?php echo htmlspecialchars($room['image_url']); ?>" 
+                                        alt="<?php echo htmlspecialchars($room['image_alt']); ?>">
+                                    <div class="card-body d-flex flex-column">
+                                        <h3 class="h5"><?php echo htmlspecialchars($room['name']); ?></h3>
+                                        <p class="mb-2">Capacity: <?php echo $room['capacity']; ?> | $<?php echo $room['hourly_rate']; ?>/hr</p>
+                                        <p class="small text-muted"><?php echo htmlspecialchars($room['equipment']); ?></p>
+                                        <a class="btn btn-warning mt-auto" href="book_room.php?id=<?php echo $room['id']; ?>">Book Room</a>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        <?php endif; ?> 
                     <?php endforeach; ?>
                 </div>
 
@@ -211,8 +214,24 @@ $allRooms = getAllRooms();
                                             </td>
                                             <td class="d-flex gap-2">
                                                 <a href="admin_edit_room.php?id=<?php echo $room['id']; ?>" class="btn btn-sm btn-outline-primary">Edit</a>
-                                                <button type="button" class="btn btn-sm btn-outline-warning">Take Offline</button>
-                                                <button type="button" class="btn btn-sm btn-outline-danger">Soft Delete</button>
+                                                
+                                                <?php if ($room['status'] === 'available' || $room['status'] === 'maintenance'): ?>
+                                                    <form action="actions/process_room_status.php" method="post" class="m-0 p-0">
+                                                        <input type="hidden" name="room_id" value="<?php echo $room['id']; ?>">
+                                                        <input type="hidden" name="action" value="offline">
+                                                        <button type="submit" class="btn btn-sm btn-outline-warning" onclick="return confirm('Take this room offline? Future bookings will be cancelled.');">
+                                                            Take Offline
+                                                        </button>
+                                                    </form>
+                                                <?php else: ?>
+                                                    <form action="actions/process_room_status.php" method="post" class="m-0 p-0">
+                                                        <input type="hidden" name="room_id" value="<?php echo $room['id']; ?>">
+                                                        <input type="hidden" name="action" value="online">
+                                                        <button type="submit" class="btn btn-sm btn-outline-success">
+                                                            Bring Online
+                                                        </button>
+                                                    </form>
+                                                <?php endif; ?>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>

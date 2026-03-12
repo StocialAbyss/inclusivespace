@@ -27,7 +27,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $fileExt = strtolower($fileInfo['extension']);
         
         // Only allow image type
-        $allowedExtensions = ['jpg', 'jpeg', 'png', 'avif', 'webp'];
+        $allowedExtensions = ['jpg', 'jpeg', 'png'];
         if (in_array($fileExt, $allowedExtensions)) {
             
             $newFileName = uniqid('room_') . '.' . $fileExt;
@@ -37,10 +37,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 // Update the URL to save to the database (removing the '../')
                 $imageUrl = 'assets/images/' . $newFileName;
             } else {
-                die("Failed to move uploaded file. Check folder permissions.");
+                die("Failed to move uploaded file.");
             }
         } else {
-            die("Invalid file type. Only JPG, PNG, AVIF, and WEBP are allowed.");
+            die("Invalid file type. Only JPG, PNG and JPEG are allowed.");
         }
     }
 

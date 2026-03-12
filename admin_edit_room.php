@@ -1,35 +1,20 @@
 <?php
 declare(strict_types=1);
+require_once "inc/db_functions.php";
 
-$roomKey = $_GET["room"] ?? "summit";
-$rooms = [
-    "huddle" => [
-        "name" => "Huddle Room",
-        "image" => "assets/images/huddle_room.avif",
-        "alt" => "Huddle room with light wood interior and round table setup",
-        "capacity" => 6,
-        "rate" => 28,
-        "status" => "online"
-    ],
-    "summit" => [
-        "name" => "Summit Room",
-        "image" => "assets/images/summit_room.avif",
-        "alt" => "Summit room with modular desks and collaboration screens",
-        "capacity" => 12,
-        "rate" => 55,
-        "status" => "online"
-    ],
-    "studio" => [
-        "name" => "Studio Classroom",
-        "image" => "assets/images/studio_classroom.jpg",
-        "alt" => "Studio classroom with display monitors and group seating",
-        "capacity" => 22,
-        "rate" => 80,
-        "status" => "offline"
-    ],
-];
-$selectedRoom = $rooms[$roomKey] ?? $rooms["summit"];
-$isOnline = $selectedRoom["status"] === "online";
+$roomId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+if (!$roomId) {
+    die("Invalid room reference. <a href='dashboard.php'>Back to dashboard</a>");
+}
+
+$selectedRoom = getRoomData($roomId);
+
+if (!$selectedRoom) {
+    die("Room not found. <a href='dashboard.php'>Back to dashboard</a>");
+}
+
+$isOnline = ($selectedRoom["status"] === "available");
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -58,16 +43,16 @@ $isOnline = $selectedRoom["status"] === "online";
         <section class="row g-4">
             <div class="col-lg-5">
                 <article class="card border-0 shadow-sm h-100">
-                    <img src="<?php echo htmlspecialchars($selectedRoom["image"]); ?>" class="card-img-top edit-hero-img"
-                        alt="<?php echo htmlspecialchars($selectedRoom["alt"]); ?>">
+                    <img src="<?php echo htmlspecialchars($selectedRoom["image_url"]); ?>" class="card-img-top edit-hero-img"
+                        alt="<?php echo htmlspecialchars($selectedRoom["image_alt"]); ?>">
                     <div class="card-body">
                         <h2 class="h5 mb-2">Current Room Status</h2>
                         <p class="mb-2"><strong>Room:</strong> <?php echo htmlspecialchars($selectedRoom["name"]); ?></p>
                         <p class="mb-2"><strong>Current Capacity:</strong> <?php echo (int) $selectedRoom["capacity"]; ?> pax</p>
-                        <p class="mb-2"><strong>Current Rate:</strong> $<?php echo (int) $selectedRoom["rate"]; ?>/hr</p>
+                        <p class="mb-2"><strong>Current Rate:</strong> $<?php echo (int) $selectedRoom["hourly_rate"]; ?>/hr</p>
                         <p class="mb-0"><strong>Status:</strong>
                             <span class="status-pill <?php echo $isOnline ? "status-online" : "status-offline"; ?>">
-                                <?php echo $isOnline ? "Operational (Online)" : "Maintenance (Offline)"; ?>
+                                <?php echo ucfirst($selectedRoom["status"]); ?>
                             </span>
                         </p>
                     </div>
@@ -78,64 +63,58 @@ $isOnline = $selectedRoom["status"] === "online";
                 <section class="card border-0 shadow-sm">
                     <div class="card-body">
                         <h2 class="h5 mb-3">Update Room Details</h2>
-                        <form id="editRoomForm" action="#" method="post" enctype="multipart/form-data" class="row g-3">
+                        
+                        <form id="editRoomForm" action="actions/process_edit_room.php" method="post" enctype="multipart/form-data" class="row g-3">
                             <fieldset class="row g-3 border-0 p-0 m-0">
                                 <legend class="visually-hidden">Edit room fields</legend>
+                                
+                                <input type="hidden" name="room_id" value="<?php echo $selectedRoom['id']; ?>">
+                                <input type="hidden" name="existing_image" value="<?php echo $selectedRoom['image_url']; ?>">
+
                                 <div class="col-md-6">
                                     <label for="editRoomName" class="form-label">Room Name</label>
-                                    <input id="editRoomName" name="room_name" type="text" class="form-control"
+                                    <input id="editRoomName" name="room_name" type="text" class="form-control" required
                                         value="<?php echo htmlspecialchars($selectedRoom["name"]); ?>">
                                 </div>
                                 <div class="col-md-3">
                                     <label for="editCapacity" class="form-label">Capacity</label>
-                                    <input id="editCapacity" name="capacity" type="number" min="1" class="form-control"
+                                    <input id="editCapacity" name="capacity" type="number" min="1" class="form-control" required
                                         value="<?php echo (int) $selectedRoom["capacity"]; ?>">
                                 </div>
                                 <div class="col-md-3">
                                     <label for="editRate" class="form-label">Hourly Rate ($)</label>
-                                    <input id="editRate" name="hourly_rate" type="number" min="1" step="0.01" class="form-control"
-                                        value="<?php echo number_format((float) $selectedRoom["rate"], 2, ".", ""); ?>">
+                                    <input id="editRate" name="hourly_rate" type="number" min="1" step="0.01" class="form-control" required
+                                        value="<?php echo number_format((float) $selectedRoom["hourly_rate"], 2, ".", ""); ?>">
                                 </div>
-                                <div class="col-12">
-                                    <label class="form-label d-block mb-2">Equipment</label>
-                                    <div class="d-flex flex-wrap gap-3">
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" id="equipProjector" checked>
-                                            <label class="form-check-label" for="equipProjector">Projector</label>
-                                        </div>
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" id="equipWhiteboard" checked>
-                                            <label class="form-check-label" for="equipWhiteboard">Whiteboard</label>
-                                        </div>
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" id="equipVideoKit">
-                                            <label class="form-check-label" for="equipVideoKit">Video Call Kit</label>
-                                        </div>
-                                    </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="editDescription" class="form-label">Description</label>
+                                    <input id="editDescription" name="description" type="text" class="form-control" required
+                                        value="<?php echo htmlspecialchars($selectedRoom["description"]); ?>">
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="editImage" class="form-label">Replace Room Image</label>
+                                    <label for="editEquipment" class="form-label">Equipment (Comma Separated)</label>
+                                    <input id="editEquipment" name="equipment" type="text" class="form-control"
+                                        value="<?php echo htmlspecialchars($selectedRoom["equipment"]); ?>">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="editImage" class="form-label">Replace Room Image (Optional)</label>
                                     <input id="editImage" name="room_image" type="file" class="form-control" accept="image/*">
                                 </div>
                                 <div class="col-md-6">
                                     <label for="editStatus" class="form-label">Operational Status</label>
                                     <select id="editStatus" name="status" class="form-select">
-                                        <option value="online" <?php echo $isOnline ? "selected" : ""; ?>>Operational (Online)</option>
-                                        <option value="offline" <?php echo $isOnline ? "" : "selected"; ?>>Maintenance (Offline)</option>
+                                        <option value="available" <?php echo ($selectedRoom['status'] === 'available') ? "selected" : ""; ?>>Available (Online)</option>
+                                        <option value="maintenance" <?php echo ($selectedRoom['status'] === 'maintenance') ? "selected" : ""; ?>>Maintenance (Offline)</option>
+                                        <option value="offline" <?php echo ($selectedRoom['status'] === 'offline') ? "selected" : ""; ?>>Offline</option>
                                     </select>
                                 </div>
-                                <div class="col-12">
-                                    <label for="maintenanceReason" class="form-label">Maintenance Notes</label>
-                                    <textarea id="maintenanceReason" name="maintenance_notes" class="form-control"
-                                        rows="3" placeholder="Required only if room is offline."></textarea>
-                                </div>
-                                <div class="col-12 d-flex flex-wrap gap-2">
+                                <div class="col-12 d-flex flex-wrap gap-2 mt-4">
                                     <button type="submit" class="btn btn-warning">Save Changes</button>
-                                    <button type="button" class="btn btn-outline-danger">Soft Delete Room</button>
                                 </div>
                             </fieldset>
                         </form>
-                        <p id="editFeedback" class="small mt-3 mb-0" aria-live="polite"></p>
                     </div>
                 </section>
             </div>
@@ -143,6 +122,17 @@ $isOnline = $selectedRoom["status"] === "online";
     </main>
 
     <?php include "inc/footer.inc.php"; ?>
-    <script src="assets/js/admin-edit.js" defer></script>
+    <script>
+    document.getElementById('editRoomForm').addEventListener('submit', function(event) {
+        const statusSelect = document.getElementById('editStatus').value;
+        
+        if (statusSelect === 'offline' || statusSelect === 'maintenance') {
+            const warningMessage = "WARNING: Setting the room to " + statusSelect.toUpperCase() + " will immediately cancel all future bookings. Do you want to proceed?";
+            if (!confirm(warningMessage)) {
+                event.preventDefault();
+            }
+        }
+    });
+    </script>
 </body>
 </html>

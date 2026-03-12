@@ -1,4 +1,19 @@
-<?php declare(strict_types=1); ?>
+<?php 
+declare(strict_types=1); 
+require_once "inc/db_functions.php";
+
+$allRooms = getAllRooms();
+$featuredRooms = array_filter($allRooms, function($room) {
+    return $room['status'] === 'available';
+});
+
+// If you only have 2 or 3 rooms, the screen might look empty during the scroll.
+// This quick PHP trick ensures we always have enough items to fill a wide screen.
+$displayRooms = $featuredRooms;
+while (count($displayRooms) < 6 && count($displayRooms) > 0) {
+    $displayRooms = array_merge($displayRooms, $featuredRooms);
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,67 +22,72 @@
     <title>SIT Facility Booking</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/main.css?v=2">
 </head>
 
 <body>
-    <?php
-        include "inc/nav.inc.php";
-    ?>
-
-    <?php
-        include "inc/header.inc.php";
-    ?>
+    <?php include "inc/nav.inc.php"; ?>
+    <?php include "inc/header.inc.php"; ?>
 
     <a href="#mainContent" class="visually-hidden-focusable">Skip to main content</a>
 
     <main id="mainContent">
-        <section id="rooms" class="container py-5">
-            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <section id="rooms" class="py-5">
+            <div class="container d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
                 <h2 class="mb-0">Featured Rooms & Services</h2>
                 <a href="dashboard.php" class="btn btn-dark">Explore Availability</a>
             </div>
-            <div class="row g-4">
-                <div class="col-md-6 col-lg-4">
-                    <article class="card section-card h-100">
-                        <img src="assets/images/summit_room.avif"
-                            class="card-img-top" alt="Modern conference room with big screen">
-                        <div class="card-body">
-                            <h3 class="h5">Summit Room</h3>
-                            <p class="mb-3">Spacious meeting space for workshops and board meetings.</p>
-                            <span class="badge tag">Up to 20 pax</span>
-                            <span class="badge tag">$65/hr</span>
-                            <span class="badge tag">Projector</span>
+            
+            <?php if (count($displayRooms) > 0): ?>
+                <div class="infinite-slider-wrapper">
+                    <div class="infinite-slider-track">
+                        
+                        <div class="slider-group">
+                            <?php foreach ($displayRooms as $room): ?>
+                                <a href="book_room.php?id=<?php echo $room['id']; ?>" class="card border-0 shadow-sm slider-card">
+                                    <img src="<?php echo htmlspecialchars($room['image_url']); ?>" 
+                                         class="card-img-top" 
+                                         alt="<?php echo htmlspecialchars($room['image_alt']); ?>">
+                                    <div class="card-body">
+                                        <h3 class="h5 mb-2"><?php echo htmlspecialchars($room['name']); ?></h3>
+                                        <p class="text-muted small mb-3 text-truncate"><?php echo htmlspecialchars($room['description']); ?></p>
+                                        
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <span class="badge bg-light text-dark border">Up to <?php echo $room['capacity']; ?> pax</span>
+                                            <span class="badge bg-light text-dark border">$<?php echo $room['hourly_rate']; ?>/hr</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            <?php endforeach; ?>
                         </div>
-                    </article>
-                </div>
-                <div class="col-md-6 col-lg-4">
-                    <article class="card section-card h-100">
-                        <img src="assets/images/huddle_room.jpg"
-                            class="card-img-top" alt="Small huddle room with video conferencing setup">
-                        <div class="card-body">
-                            <h3 class="h5">Huddle Room</h3>
-                            <p class="mb-3">Ideal for interviews, quick standups, and hybrid meetings.</p>
-                            <span class="badge tag">Up to 6 pax</span>
-                            <span class="badge tag">$28/hr</span>
-                            <span class="badge tag">Video Call Kit</span>
+
+                        <div class="slider-group">
+                            <?php foreach ($displayRooms as $room): ?>
+                                <a href="book_room.php?id=<?php echo $room['id']; ?>" class="card border-0 shadow-sm slider-card">
+                                    <img src="<?php echo htmlspecialchars($room['image_url']); ?>" 
+                                         class="card-img-top" 
+                                         alt="<?php echo htmlspecialchars($room['image_alt']); ?>">
+                                    <div class="card-body">
+                                        <h3 class="h5 mb-2"><?php echo htmlspecialchars($room['name']); ?></h3>
+                                        <p class="text-muted small mb-3 text-truncate"><?php echo htmlspecialchars($room['description']); ?></p>
+                                        
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <span class="badge bg-light text-dark border">Up to <?php echo $room['capacity']; ?> pax</span>
+                                            <span class="badge bg-light text-dark border">$<?php echo $room['hourly_rate']; ?>/hr</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            <?php endforeach; ?>
                         </div>
-                    </article>
+
+                    </div>
                 </div>
-                <div class="col-md-6 col-lg-4">
-                    <article class="card section-card h-100">
-                        <img src="assets/images/studio_classroom.jpg"
-                            class="card-img-top" alt="Training room with rows of seats and whiteboard">
-                        <div class="card-body">
-                            <h3 class="h5">Studio Classroom</h3>
-                            <p class="mb-3">Built for training sessions, demos, and course delivery.</p>
-                            <span class="badge tag">Up to 30 pax</span>
-                            <span class="badge tag">$80/hr</span>
-                            <span class="badge tag">Whiteboard + Audio</span>
-                        </div>
-                    </article>
+                <?php else: ?>
+                <div class="container">
+                    <div class="alert alert-info">No rooms are currently available. Check back soon!</div>
                 </div>
-            </div>
+            <?php endif; ?>
+
         </section>
 
         <section id="about" class="py-5 bg-white border-top border-bottom">
@@ -83,10 +103,7 @@
         </section>
     </main>
 
-    <?php
-        include "inc/footer.inc.php";
-    ?>
+    <?php include "inc/footer.inc.php"; ?>
 
 </body>
-
 </html>

@@ -87,7 +87,52 @@ body {
     background: #e9eef8;
     color: #2b4063;
     font-weight: 600;
-    background-position: re;
+}
+
+.infinite-slider-wrapper {
+    overflow: hidden;
+    width: 100%;
+    padding: 1rem 0;
+    position: relative;
+}
+
+.infinite-slider-track {
+    display: flex;
+    width: max-content;
+    animation: scroll-left 90s linear infinite; 
+}
+
+.infinite-slider-track:hover {
+    animation-play-state: paused;
+}
+
+.slider-group {
+    display: flex;
+    gap: 1.5rem;
+    padding-right: 1.5rem;
+}
+
+.slider-card {
+    width: 320px;
+    flex-shrink: 0;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.slider-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+}
+
+.slider-card img {
+    height: 220px;
+    object-fit: cover;
+}
+
+@keyframes scroll-left {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
 }
 
 @media (min-width: 992px) {
