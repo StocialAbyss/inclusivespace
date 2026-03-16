@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login | Nimbus Rooms</title>
+    <title>Login | InclusiveSpace</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="assets/css/main.css">
@@ -21,7 +21,7 @@
                     <div class="card-body p-4 p-md-5">
                         <h1 class="h3 mb-3">Welcome back</h1>
                         <p class="text-muted">Sign in to manage your room bookings.</p>
-                        <form action="actions/process_login.php" method="post" novalidate>
+                        <form action="actions/auth/process_login.php" method="post" novalidate>
                             <fieldset class="border-0 p-0 m-0">
                                 <legend class="visually-hidden">Login details</legend>
                                 <div class="mb-3">
