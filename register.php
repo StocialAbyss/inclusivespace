@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Register | Nimbus Rooms</title>
+    <title>Register | InclusiveSpace</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="assets/css/main.css">
@@ -21,7 +21,7 @@
                     <div class="card-body p-4 p-md-5">
                         <h1 class="h3 mb-3">Create account</h1>
                         <p class="text-muted">Register to start booking rooms and tracking reservations.</p>
-                        <form action="actions/process_register.php" method="post" class="row g-3" novalidate>
+                        <form action="actions/auth/process_register.php" method="post" class="row g-3" novalidate>
                             <fieldset class="row g-3 border-0 p-0 m-0">
                                 <legend class="visually-hidden">Register details</legend>
                                 <div class="col-md-6">
@@ -43,14 +43,6 @@
                                 <div class="col-md-6">
                                     <label for="confirm_password" class="form-label">Confirm Password</label>
                                     <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="8" required>
-                                </div>
-                                <div class="col-12">
-                                    <label for="account_type" class="form-label">Account Type</label>
-                                    <select class="form-select" id="account_type" name="account_type" required>
-                                        <option value="" selected disabled>Select one</option>
-                                        <option value="user">User</option>
-                                        <option value="admin">Admin</option>
-                                    </select>
                                 </div>
                                 <div class="col-12 form-check">
                                     <input class="form-check-input" type="checkbox" id="agree" required>

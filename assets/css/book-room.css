@@ -15,8 +15,33 @@
     gap: 0.5rem;
 }
 
-.slot-btn.active-slot {
+.slot-check .form-check-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.slot-check .form-check-label {
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.slot-check .form-check-input:checked + .form-check-label {
     background: #0f1b2d;
     color: #fff;
     border-color: #0f1b2d;
+}
+
+.slot-check .form-check-input:disabled + .form-check-label {
+    background: #e5e7eb;
+    border-color: #d1d5db;
+    color: #6b7280;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.slot-check .form-check-input:disabled + .form-check-label:hover {
+    background: #e5e7eb;
+    border-color: #d1d5db;
+    color: #6b7280;
 }
