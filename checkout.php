@@ -1,66 +1,35 @@
 <?php
 declare(strict_types=1);
-require_once "inc/database.php";
-session_start();
+require_once "inc/db_functions.php";
 
 $bookingId = filter_input(INPUT_GET, 'booking_id', FILTER_VALIDATE_INT);
-$bookingIdsRaw = $_GET["booking_ids"] ?? null;
-$bookingIds = [];
-$checkoutToken = $_GET["token"] ?? null;
 
-if ($bookingIdsRaw) {
-    $bookingIds = array_filter(array_map("intval", explode(",", $bookingIdsRaw)));
-}
-
-if (!$bookingId && count($bookingIds) === 0 && !$checkoutToken) {
+if (!$bookingId) {
     die("Invalid booking reference. <a href='dashboard.php'>Go to dashboard</a>");
 }
 
 $config = parse_ini_file('/var/www/private/db-config.ini');
 $conn = new mysqli($config['servername'], $config['username'], $config['password'], $config['dbname']);
-$amountDue = 0.0;
-$placeholders = "";
-$pendingBooking = null;
+$stmt = $conn->prepare("SELECT total_price FROM Bookings WHERE id = ? AND status = 'pending'");
+$stmt->bind_param("i", $bookingId);
+$stmt->execute();
+$result = $stmt->get_result();
 
-if ($checkoutToken && isset($_SESSION["pending_bookings"][$checkoutToken])) {
-    $pendingBooking = $_SESSION["pending_bookings"][$checkoutToken];
-    $amountDue = (float) $pendingBooking["total_price"];
-} elseif (count($bookingIds) > 0) {
-    $placeholders = implode(",", array_fill(0, count($bookingIds), "?"));
-    $types = str_repeat("i", count($bookingIds));
-    $stmt = $conn->prepare("SELECT SUM(total_price) AS total_amount FROM Bookings WHERE id IN ($placeholders) AND status = 'pending'");
-    $stmt->bind_param($types, ...$bookingIds);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $row = $result->fetch_assoc();
-    $amountDue = $row["total_amount"] ?? 0.0;
-    $stmt->close();
-} else {
-    $stmt = $conn->prepare("SELECT total_price FROM Bookings WHERE id = ? AND status = 'pending'");
-    $stmt->bind_param("i", $bookingId);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    if ($result->num_rows === 0) {
-        die("Booking not found or already paid. <a href='dashboard.php'>Go to dashboard</a>");
-    }
-    $booking = $result->fetch_assoc();
-    $amountDue = $booking['total_price'];
-    $stmt->close();
-}
-
-if (!$amountDue || $amountDue <= 0) {
+if ($result->num_rows === 0) {
     die("Booking not found or already paid. <a href='dashboard.php'>Go to dashboard</a>");
 }
+
+$booking = $result->fetch_assoc();
+$amountDue = $booking['total_price'];
+$stmt->close();
 $conn->close();
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Checkout | InclusiveSpace</title>
+    <title>Checkout | Nimbus Rooms</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/main.css">
 </head>
 <body class="bg-light">
     <?php include "inc/nav.inc.php"; ?>
@@ -75,13 +44,7 @@ $conn->close();
                     <h3 class="display-6 mb-4">$<?php echo $amountDue; ?></h3>
                     
                     <form action="actions/process_payment.php" method="post">
-                        <?php if ($checkoutToken && $pendingBooking): ?>
-                            <input type="hidden" name="checkout_token" value="<?php echo htmlspecialchars($checkoutToken); ?>">
-                        <?php elseif (count($bookingIds) > 0): ?>
-                            <input type="hidden" name="booking_ids" value="<?php echo htmlspecialchars(implode(",", $bookingIds)); ?>">
-                        <?php else: ?>
-                            <input type="hidden" name="booking_id" value="<?php echo $bookingId; ?>">
-                        <?php endif; ?>
+                        <input type="hidden" name="booking_id" value="<?php echo $bookingId; ?>">
                         <input type="hidden" name="amount" value="<?php echo $amountDue; ?>">
                         <button type="submit" class="btn btn-success btn-lg w-100">
                             Pay Now
@@ -93,6 +56,5 @@ $conn->close();
             </div>
         </div>
     </main>
-    <?php include "inc/footer.inc.php"; ?>
 </body>
 </html>

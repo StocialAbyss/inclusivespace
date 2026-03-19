@@ -1,6 +1,5 @@
 <?php
-require_once "../../inc/auth.php";
-requireAdmin();
+session_start();
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
@@ -8,10 +7,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $name = htmlspecialchars(trim($_POST['room_name']));
     $capacity = filter_input(INPUT_POST, 'capacity', FILTER_VALIDATE_INT);
     $hourlyRate = filter_input(INPUT_POST, 'hourly_rate', FILTER_VALIDATE_FLOAT);
-    $description = htmlspecialchars(trim($_POST['description'] ?? ""));
-    $equipment = htmlspecialchars(trim($_POST['equipment'] ?? ""));
-    $status = $_POST['status'] ?? 'available';
-    $maintenanceNotes = htmlspecialchars(trim($_POST['maintenance_notes'] ?? ""));
+    $description = htmlspecialchars(trim($_POST['description']));
+    $equipment = htmlspecialchars(trim($_POST['equipment']));
+    $status = $_POST['status'];
     
     $imageUrl = $_POST['existing_image']; 
     $imageAlt = $name . ' interior view';
@@ -24,11 +22,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Image Upload ONLY if a new file was selected
     if (isset($_FILES['room_image']) && $_FILES['room_image']['error'] === UPLOAD_ERR_OK) {
         
-        $uploadDir = '../../assets/images/';
+        $uploadDir = '../assets/images/';
         $fileInfo = pathinfo($_FILES['room_image']['name']);
         $fileExt = strtolower($fileInfo['extension']);
         
-        $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+        $allowedExtensions = ['jpg', 'jpeg', 'png'];
         if (in_array($fileExt, $allowedExtensions)) {
             
             $newFileName = uniqid('room_') . '.' . $fileExt;
@@ -41,7 +39,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 die("Failed to move uploaded file.");
             }
         } else {
-            die("Invalid file type. Only JPG, PNG, JPEG and WEBP are allowed.");
+            die("Invalid file type. Only JPG, PNG and JPEG are allowed.");
         }
     }
 
@@ -54,17 +52,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     // UPDATE statement
-    if (!in_array($status, ['available', 'maintenance', 'unlisted'], true)) {
-        $status = 'available';
-    }
-
-    $stmt = $conn->prepare("UPDATE Rooms SET name=?, capacity=?, hourly_rate=?, description=?, equipment=?, image_url=?, image_alt=?, status=?, maintenance_notes=? WHERE id=?");
+    $stmt = $conn->prepare("UPDATE Rooms SET name=?, capacity=?, hourly_rate=?, description=?, equipment=?, image_url=?, image_alt=?, status=? WHERE id=?");
     
-    $stmt->bind_param("sidssssssi", $name, $capacity, $hourlyRate, $description, $equipment, $imageUrl, $imageAlt, $status, $maintenanceNotes, $roomId);
+    $stmt->bind_param("sidsssssi", $name, $capacity, $hourlyRate, $description, $equipment, $imageUrl, $imageAlt, $status, $roomId);
 
     if ($stmt->execute()) {
         // if you change status to maintenance or offline, it will cancel future bookings.
-        if ($status === 'maintenance' || $status === 'unlisted') {
+        if ($status === 'maintenance' || $status === 'offline') {
             $cancelStmt = $conn->prepare("UPDATE Bookings SET status = 'cancelled' WHERE room_id = ? AND start_time > NOW() AND status != 'cancelled'");
             $cancelStmt->bind_param("i", $roomId);
             $cancelStmt->execute();
@@ -72,7 +66,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
         $stmt->close();
         $conn->close();
-        header("Location: ../../admin_dashboard_rooms.php?update=success");
+        header("Location: ../dashboard.php?update=success");
         exit();
     } else {
         echo "Error updating room: " . $conn->error;
@@ -82,7 +76,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $conn->close();
 
 } else {
-    header("Location: ../../admin_dashboard_rooms.php");
+    header("Location: ../dashboard.php");
     exit();
 }
 ?>

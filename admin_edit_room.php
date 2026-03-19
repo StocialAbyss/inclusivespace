@@ -1,25 +1,27 @@
 <?php
 declare(strict_types=1);
-require_once "inc/auth.php";
-require_once "inc/database.php";
-requireAdmin();
+require_once "inc/db_functions.php";
 
-$roomId = filter_input(INPUT_GET, "room_id", FILTER_VALIDATE_INT);
-$selectedRoom = $roomId ? getRoomData($roomId) : null;
-$isRoomValid = !empty($selectedRoom);
-$isOnline = $selectedRoom && $selectedRoom["status"] === "available";
-$maintenanceNotes = $selectedRoom["maintenance_notes"] ?? "";
-$equipmentList = $selectedRoom
-    ? array_map("trim", explode(",", (string) $selectedRoom["equipment"]))
-    : [];
-$equipmentTags = getEquipmentTags();
+$roomId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+if (!$roomId) {
+    die("Invalid room reference. <a href='dashboard.php'>Back to dashboard</a>");
+}
+
+$selectedRoom = getRoomData($roomId);
+
+if (!$selectedRoom) {
+    die("Room not found. <a href='dashboard.php'>Back to dashboard</a>");
+}
+
+$isOnline = ($selectedRoom["status"] === "available");
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Edit Room | InclusiveSpace</title>
+    <title>Edit Room | Nimbus Rooms</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="assets/css/main.css">
@@ -35,26 +37,22 @@ $equipmentTags = getEquipmentTags();
                 <h1 class="h2 mb-1">Edit Room</h1>
                 <p class="text-muted mb-0">Admin frontend view for room detail updates.</p>
             </div>
-            <a href="admin_dashboard_rooms.php" class="btn btn-outline-dark">Back to Admin Rooms</a>
+            <a href="dashboard.php" class="btn btn-outline-dark">Back to Dashboard</a>
         </header>
 
         <section class="row g-4">
             <div class="col-lg-5">
                 <article class="card border-0 shadow-sm h-100">
-                    <img src="<?php echo htmlspecialchars((string) ($selectedRoom["image_url"] ?? "assets/images/default.jpg")); ?>"
-                        class="card-img-top edit-hero-img"
-                        alt="<?php echo htmlspecialchars((string) ($selectedRoom["image_alt"] ?? ($selectedRoom["name"] ?? "Room"))); ?>">
+                    <img src="<?php echo htmlspecialchars($selectedRoom["image_url"]); ?>" class="card-img-top edit-hero-img"
+                        alt="<?php echo htmlspecialchars($selectedRoom["image_alt"]); ?>">
                     <div class="card-body">
-                        <?php if (!$isRoomValid): ?>
-                            <div class="alert alert-warning mb-3">Room not found. Return to the admin dashboard to pick another room.</div>
-                        <?php endif; ?>
                         <h2 class="h5 mb-2">Current Room Status</h2>
-                        <p class="mb-2"><strong>Room:</strong> <?php echo htmlspecialchars((string) ($selectedRoom["name"] ?? "Room")); ?></p>
-                        <p class="mb-2"><strong>Current Capacity:</strong> <?php echo (int) ($selectedRoom["capacity"] ?? 0); ?> pax</p>
-                        <p class="mb-2"><strong>Current Rate:</strong> $<?php echo number_format((float) ($selectedRoom["hourly_rate"] ?? 0), 2); ?>/hr</p>
+                        <p class="mb-2"><strong>Room:</strong> <?php echo htmlspecialchars($selectedRoom["name"]); ?></p>
+                        <p class="mb-2"><strong>Current Capacity:</strong> <?php echo (int) $selectedRoom["capacity"]; ?> pax</p>
+                        <p class="mb-2"><strong>Current Rate:</strong> $<?php echo (int) $selectedRoom["hourly_rate"]; ?>/hr</p>
                         <p class="mb-0"><strong>Status:</strong>
                             <span class="status-pill <?php echo $isOnline ? "status-online" : "status-offline"; ?>">
-                                <?php echo $isOnline ? "Operational (Online)" : "Maintenance (Offline)"; ?>
+                                <?php echo ucfirst($selectedRoom["status"]); ?>
                             </span>
                         </p>
                     </div>
@@ -65,85 +63,58 @@ $equipmentTags = getEquipmentTags();
                 <section class="card border-0 shadow-sm">
                     <div class="card-body">
                         <h2 class="h5 mb-3">Update Room Details</h2>
-                        <form id="editRoomForm" action="actions/admin_dashboard/process_edit_room.php" method="post" enctype="multipart/form-data" class="row g-3">
+                        
+                        <form id="editRoomForm" action="actions/process_edit_room.php" method="post" enctype="multipart/form-data" class="row g-3">
                             <fieldset class="row g-3 border-0 p-0 m-0">
                                 <legend class="visually-hidden">Edit room fields</legend>
-                                <input type="hidden" name="room_id" value="<?php echo (int) ($selectedRoom["id"] ?? 0); ?>">
-                                <input type="hidden" name="existing_image" value="<?php echo htmlspecialchars((string) ($selectedRoom["image_url"] ?? "")); ?>">
+                                
+                                <input type="hidden" name="room_id" value="<?php echo $selectedRoom['id']; ?>">
+                                <input type="hidden" name="existing_image" value="<?php echo $selectedRoom['image_url']; ?>">
+
                                 <div class="col-md-6">
                                     <label for="editRoomName" class="form-label">Room Name</label>
-                                    <input id="editRoomName" name="room_name" type="text" class="form-control"
-                                        value="<?php echo htmlspecialchars((string) ($selectedRoom["name"] ?? "")); ?>" <?php echo $isRoomValid ? "" : "disabled"; ?>>
+                                    <input id="editRoomName" name="room_name" type="text" class="form-control" required
+                                        value="<?php echo htmlspecialchars($selectedRoom["name"]); ?>">
                                 </div>
                                 <div class="col-md-3">
                                     <label for="editCapacity" class="form-label">Capacity</label>
-                                    <input id="editCapacity" name="capacity" type="number" min="1" class="form-control"
-                                        value="<?php echo (int) ($selectedRoom["capacity"] ?? 0); ?>" <?php echo $isRoomValid ? "" : "disabled"; ?>>
+                                    <input id="editCapacity" name="capacity" type="number" min="1" class="form-control" required
+                                        value="<?php echo (int) $selectedRoom["capacity"]; ?>">
                                 </div>
                                 <div class="col-md-3">
                                     <label for="editRate" class="form-label">Hourly Rate ($)</label>
-                                    <input id="editRate" name="hourly_rate" type="number" min="1" step="0.01" class="form-control"
-                                        value="<?php echo number_format((float) ($selectedRoom["hourly_rate"] ?? 0), 2, ".", ""); ?>" <?php echo $isRoomValid ? "" : "disabled"; ?>>
+                                    <input id="editRate" name="hourly_rate" type="number" min="1" step="0.01" class="form-control" required
+                                        value="<?php echo number_format((float) $selectedRoom["hourly_rate"], 2, ".", ""); ?>">
                                 </div>
-                                <div class="col-12">
-                                    <label class="form-label">Equipment</label>
-                                    <div class="tag-input" data-tags-input>
-                                        <div class="dropdown mb-2">
-                                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button"
-                                                data-bs-toggle="dropdown" aria-expanded="false" <?php echo $isRoomValid ? "" : "disabled"; ?>>
-                                                Select Existing Equipment
-                                            </button>
-                                            <ul class="dropdown-menu p-3 equipment-dropdown">
-                                                <?php if (count($equipmentTags) > 0): ?>
-                                                    <?php foreach ($equipmentTags as $index => $tag): ?>
-                                                        <li class="form-check mb-1">
-                                                            <input class="form-check-input equipment-option" type="checkbox"
-                                                                id="editEquipOption<?php echo (int) $index; ?>"
-                                                                data-tag="<?php echo htmlspecialchars($tag); ?>"
-                                                                <?php echo $isRoomValid ? "" : "disabled"; ?>>
-                                                            <label class="form-check-label" for="editEquipOption<?php echo (int) $index; ?>">
-                                                                <?php echo htmlspecialchars($tag); ?>
-                                                            </label>
-                                                        </li>
-                                                    <?php endforeach; ?>
-                                                <?php else: ?>
-                                                    <li class="small text-muted">No saved tags yet.</li>
-                                                <?php endif; ?>
-                                            </ul>
-                                        </div>
-                                        <div class="tag-container"></div>
-                                        <input class="form-control tag-input-field" type="text"
-                                            placeholder="Type and press Enter" <?php echo $isRoomValid ? "" : "disabled"; ?>>
-                                        <input type="hidden" name="equipment" value="<?php echo htmlspecialchars(implode(", ", $equipmentList)); ?>">
-                                    </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="editDescription" class="form-label">Description</label>
+                                    <input id="editDescription" name="description" type="text" class="form-control" required
+                                        value="<?php echo htmlspecialchars($selectedRoom["description"]); ?>">
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="editImage" class="form-label">Replace Room Image</label>
-                                    <input id="editImage" name="room_image" type="file" class="form-control" accept="image/*" <?php echo $isRoomValid ? "" : "disabled"; ?>>
+                                    <label for="editEquipment" class="form-label">Equipment (Comma Separated)</label>
+                                    <input id="editEquipment" name="equipment" type="text" class="form-control"
+                                        value="<?php echo htmlspecialchars($selectedRoom["equipment"]); ?>">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="editImage" class="form-label">Replace Room Image (Optional)</label>
+                                    <input id="editImage" name="room_image" type="file" class="form-control" accept="image/*">
                                 </div>
                                 <div class="col-md-6">
                                     <label for="editStatus" class="form-label">Operational Status</label>
-                                    <select id="editStatus" name="status" class="form-select" <?php echo $isRoomValid ? "" : "disabled"; ?>>
-                                        <option value="available" <?php echo $isOnline ? "selected" : ""; ?>>Operational (Online)</option>
-                                        <option value="maintenance" <?php echo $selectedRoom && $selectedRoom["status"] === "maintenance" ? "selected" : ""; ?>>Maintenance (Offline)</option>
-                                        <option value="unlisted" <?php echo $selectedRoom && $selectedRoom["status"] === "unlisted" ? "selected" : ""; ?>>Unlisted</option>
+                                    <select id="editStatus" name="status" class="form-select">
+                                        <option value="available" <?php echo ($selectedRoom['status'] === 'available') ? "selected" : ""; ?>>Available (Online)</option>
+                                        <option value="maintenance" <?php echo ($selectedRoom['status'] === 'maintenance') ? "selected" : ""; ?>>Maintenance (Offline)</option>
+                                        <option value="offline" <?php echo ($selectedRoom['status'] === 'offline') ? "selected" : ""; ?>>Offline</option>
                                     </select>
                                 </div>
-                                <div class="col-12">
-                                    <label for="maintenanceReason" class="form-label">Maintenance Notes</label>
-                                    <textarea id="maintenanceReason" name="maintenance_notes" class="form-control"
-                                        rows="3" placeholder="Required only if room is offline." <?php echo $isRoomValid ? "" : "disabled"; ?>><?php echo htmlspecialchars((string) $maintenanceNotes); ?></textarea>
-                                </div>
-                                <div class="col-12 d-flex flex-wrap gap-2">
-                                    <button type="submit" class="btn btn-warning" <?php echo $isRoomValid ? "" : "disabled"; ?>>Save Changes</button>
-                                    <button type="submit" form="deleteRoomForm" class="btn btn-outline-danger" <?php echo $isRoomValid ? "" : "disabled"; ?>>Delete Room</button>
+                                <div class="col-12 d-flex flex-wrap gap-2 mt-4">
+                                    <button type="submit" class="btn btn-warning">Save Changes</button>
                                 </div>
                             </fieldset>
                         </form>
-                        <form id="deleteRoomForm" action="actions/admin_dashboard/process_delete_room.php" method="post">
-                            <input type="hidden" name="room_id" value="<?php echo (int) ($selectedRoom["id"] ?? 0); ?>">
-                        </form>
-                        <p id="editFeedback" class="small mt-3 mb-0" aria-live="polite"></p>
                     </div>
                 </section>
             </div>
@@ -151,6 +122,17 @@ $equipmentTags = getEquipmentTags();
     </main>
 
     <?php include "inc/footer.inc.php"; ?>
-    <script src="assets/js/admin-edit.js" defer></script>
+    <script>
+    document.getElementById('editRoomForm').addEventListener('submit', function(event) {
+        const statusSelect = document.getElementById('editStatus').value;
+        
+        if (statusSelect === 'offline' || statusSelect === 'maintenance') {
+            const warningMessage = "WARNING: Setting the room to " + statusSelect.toUpperCase() + " will immediately cancel all future bookings. Do you want to proceed?";
+            if (!confirm(warningMessage)) {
+                event.preventDefault();
+            }
+        }
+    });
+    </script>
 </body>
 </html>
