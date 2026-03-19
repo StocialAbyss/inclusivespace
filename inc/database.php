@@ -336,4 +336,56 @@ function cancelBooking($bookingId, $userId) {
     return $success;
 }
 
+function getChatFaqEntries() {
+    return [
+        [
+            "topic" => "booking_steps",
+            "answer" => "Users can browse rooms, open the room details page, choose a booking date and time slots, then confirm the booking from the booking form."
+        ],
+        [
+            "topic" => "cancellation_policy",
+            "answer" => "Upcoming bookings can be cancelled before the booking start time from the booking details page."
+        ],
+        [
+            "topic" => "accessibility_support",
+            "answer" => "InclusiveSpace focuses on accessible rooms and workspaces. Equipment and accessibility-related features are listed in each room's equipment field."
+        ],
+        [
+            "topic" => "room_rules",
+            "answer" => "Rooms can only be booked when their status is available. Rooms marked maintenance or unlisted should not be booked."
+        ]
+    ];
+}
+
+function findRoomsForChat($criteria = [], $limit = 3) {
+    $criteria = is_array($criteria) ? $criteria : [];
+    $minCapacity = isset($criteria["capacity"]) ? (int) $criteria["capacity"] : 0;
+    $visibility = ($criteria["visibility"] ?? "available") === "all" ? "all" : "available";
+    $equipmentFilters = $criteria["equipment"] ?? [];
+    $equipmentFilters = is_array($equipmentFilters) ? $equipmentFilters : [$equipmentFilters];
+    $equipmentFilters = array_values(array_filter(array_map("trim", $equipmentFilters)));
+
+    $rooms = getFilteredRooms($minCapacity, $equipmentFilters, $visibility);
+    $limit = max(1, (int) $limit);
+    $rooms = array_slice($rooms, 0, $limit);
+
+    return array_map(static function ($room) {
+        $equipment = array_values(array_filter(array_map("trim", explode(",", (string) ($room["equipment"] ?? "")))));
+
+        return [
+            "id" => (int) ($room["id"] ?? 0),
+            "name" => (string) ($room["name"] ?? ""),
+            "capacity" => (int) ($room["capacity"] ?? 0),
+            "hourly_rate" => (float) ($room["hourly_rate"] ?? 0),
+            "status" => (string) ($room["status"] ?? ""),
+            "description" => (string) ($room["description"] ?? ""),
+            "equipment" => $equipment,
+            "maintenance_notes" => (string) ($room["maintenance_notes"] ?? ""),
+            "image_url" => (string) ($room["image_url"] ?? ""),
+            "image_alt" => (string) ($room["image_alt"] ?? ($room["name"] ?? "Room")),
+            "booking_url" => "book_room.php?room_id=" . (int) ($room["id"] ?? 0)
+        ];
+    }, $rooms);
+}
+
 ?>
