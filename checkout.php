@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 require_once "inc/database.php";
+require_once "inc/auth.php";
+requireLogin();
 session_start();
 
 $bookingId = filter_input(INPUT_GET, 'booking_id', FILTER_VALIDATE_INT);
@@ -74,7 +76,7 @@ $conn->close();
                     
                     <h3 class="display-6 mb-4">$<?php echo $amountDue; ?></h3>
                     
-                    <form action="actions/process_payment.php" method="post">
+                    <form action="actions/bookings/process_payment.php" method="post">
                         <?php if ($checkoutToken && $pendingBooking): ?>
                             <input type="hidden" name="checkout_token" value="<?php echo htmlspecialchars($checkoutToken); ?>">
                         <?php elseif (count($bookingIds) > 0): ?>
