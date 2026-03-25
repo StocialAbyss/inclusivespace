@@ -10,7 +10,8 @@ function isLoggedIn(): bool {
 }
 
 function isAdmin(): bool {
-    return isLoggedIn() && (($_SESSION["user_role"] ?? "user") === "admin");
+    //return isLoggedIn() && (($_SESSION["user_role"] ?? "user") === "admin");
+    return isLoggedIn() && (($_SESSION["role"] ?? "user") === "admin");
 }
 
 function authRedirectPath(string $target): string {

@@ -2,6 +2,7 @@ const stats = window.adminStats || {};
 
 let trendChart = null;
 let statusChart = null;
+let popularChart = null;
 
 function isHighContrastEnabled() {
     return document.documentElement.classList.contains("a11y-contrast");
@@ -14,7 +15,8 @@ function palette() {
             fill: "rgba(57, 255, 20, 0.2)",
             grid: "rgba(255, 255, 255, 0.25)",
             ticks: "#ffffff",
-            doughnut: ["#39ff14", "#00e5ff", "#ffffff"]
+            doughnut: ["#39ff14", "#00e5ff", "#ffffff"],
+            bar: "#00e5ff"
         };
     }
 
@@ -23,7 +25,8 @@ function palette() {
         fill: "rgba(29, 78, 216, 0.12)",
         grid: "rgba(17, 24, 39, 0.12)",
         ticks: "#111827",
-        doughnut: ["#16a34a", "#f59e0b", "#8b5cf6"]
+        doughnut: ["#16a34a", "#f59e0b", "#6b7280"],
+        bar: "#f4a261"
     };
 }
 
@@ -103,9 +106,51 @@ function buildStatusChart() {
     });
 }
 
+function buildPopularRoomsChart() {
+    const popularCanvas = document.getElementById('popularRoomsChart');
+    if (!popularCanvas || typeof Chart === "undefined" || !stats.popularRoomLabels || stats.popularRoomLabels.length === 0) {
+        return;
+    }
+
+    if (popularChart) popularChart.destroy();
+
+    const colors = palette();
+    popularChart = new Chart(popularCanvas, {
+        type: 'bar',
+        data: {
+            labels: stats.popularRoomLabels,
+            datasets: [{
+                label: 'Total Bookings',
+                data: stats.popularRoomData,
+                backgroundColor: colors.bar, 
+                borderColor: isHighContrastEnabled() ? "#000" : "transparent",
+                borderWidth: isHighContrastEnabled() ? 2 : 0,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false, // Disabled for accessibility consistency
+            scales: {
+                x: { grid: { color: colors.grid, display: false }, ticks: { color: colors.ticks } },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: colors.grid },
+                    ticks: { precision: 0, color: colors.ticks }
+                }
+            },
+            plugins: {
+                legend: { display: false } 
+            }
+        }
+    });
+}
+
 function buildCharts() {
     buildTrendChart();
     buildStatusChart();
+    buildPopularRoomsChart()
 }
 
 window.addEventListener("a11yContrastChanged", buildCharts);
