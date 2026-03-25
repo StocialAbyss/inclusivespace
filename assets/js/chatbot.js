@@ -45,14 +45,18 @@ function appendMessage(role, text, rooms = []) {
             card.href = room.booking_url || `book_room.php?room_id=${room.id}`;
 
             const equipment = Array.isArray(room.equipment) && room.equipment.length > 0
-                ? room.equipment.slice(0, 3).join(", ")
+                ? room.equipment.join(", ")
                 : "No equipment listed";
+            const availabilityNote = typeof room.availability_note === "string" && room.availability_note.trim() !== ""
+                ? room.availability_note.trim()
+                : "Open the booking page to confirm availability.";
 
             card.innerHTML = `
                 <strong>${room.name || "Room"}</strong>
                 <span>Capacity: ${Number(room.capacity || 0)} pax</span>
                 <span>$${Number(room.hourly_rate || 0).toFixed(2)}/hr</span>
                 <span>${equipment}</span>
+                <span>${availabilityNote}</span>
             `;
 
             roomList.appendChild(card);

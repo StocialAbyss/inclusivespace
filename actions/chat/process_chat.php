@@ -5,6 +5,15 @@ require_once "../../inc/database.php";
 
 header("Content-Type: application/json");
 
+const CHAT_BOOKING_SLOTS = [
+    "09:00 - 10:00",
+    "10:00 - 11:00",
+    "11:00 - 12:00",
+    "14:00 - 15:00",
+    "15:00 - 16:00",
+    "16:00 - 17:00"
+];
+
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     http_response_code(405);
     echo json_encode([
@@ -40,12 +49,21 @@ $history = $payload["history"] ?? [];
 $history = is_array($history) ? array_slice($history, -6) : [];
 $criteria = extractChatRoomCriteria($message);
 $faqEntries = getChatFaqEntries();
-$suggestedRooms = findSuggestedRoomsForMessage($message, $criteria);
-$responseText = generateAssistantReply($message, $history, $faqEntries, $criteria, $suggestedRooms);
+$searchContext = buildRoomSearchContext($message, $criteria);
 
+if ($searchContext["is_room_search"]) {
+    $responseText = buildRoomSearchReply($searchContext);
+    echo json_encode([
+        "reply" => $responseText,
+        "suggested_rooms" => $searchContext["rooms"]
+    ]);
+    exit();
+}
+
+$responseText = generateAssistantReply($message, $history, $faqEntries, $criteria);
 echo json_encode([
     "reply" => $responseText,
-    "suggested_rooms" => $suggestedRooms
+    "suggested_rooms" => []
 ]);
 
 function extractChatRoomCriteria(string $message): array
@@ -71,13 +89,14 @@ function extractChatRoomCriteria(string $message): array
         "wheelchair" => "wheelchair",
         "accessible" => "wheelchair",
         "mobility" => "wheelchair",
-        "quiet" => "sensory",
+        "quiet" => "quiet",
         "sensory" => "sensory",
         "braille" => "braille",
         "hearing" => "hearing",
         "projector" => "projector",
         "whiteboard" => "whiteboard",
-        "video" => "video"
+        "video" => "video",
+        "guide dog" => "guide dog"
     ];
 
     foreach ($keywordMap as $keyword => $needle) {
@@ -97,35 +116,121 @@ function extractChatRoomCriteria(string $message): array
         $visibility = "all";
     }
 
+    $dateInfo = extractRequestedDate($message);
+    $slotInfo = extractRequestedSlot($message);
+
     return [
         "capacity" => $capacity,
         "equipment" => array_values(array_unique($matchedEquipment)),
-        "visibility" => $visibility
+        "visibility" => $visibility,
+        "requested_date" => $dateInfo["date"],
+        "requested_date_label" => $dateInfo["label"],
+        "requested_slot" => $slotInfo["slot"],
+        "requested_slot_label" => $slotInfo["label"],
+        "slot_supported" => $slotInfo["supported"],
+        "requested_time_raw" => $slotInfo["requested_time_raw"]
     ];
 }
 
-function findSuggestedRoomsForMessage(string $message, array $criteria): array
+function buildRoomSearchContext(string $message, array $criteria): array
 {
     $normalized = strtolower($message);
-    $isRoomSearch = preg_match("/\b(room|book|booking|available|availability|capacity|projector|wheelchair|quiet|sensory|equipment)\b/", $normalized) === 1;
+    $isFaqRequest = isFaqStylePrompt($normalized);
+    $hasSearchIntent = preg_match("/\b(room|book|booking|available|availability|capacity|projector|wheelchair|quiet|sensory|equipment|slot|time)\b/", $normalized) === 1;
+    $hasStructuredCriteria = (int) ($criteria["capacity"] ?? 0) > 0
+        || count($criteria["equipment"] ?? []) > 0
+        || (string) ($criteria["requested_date"] ?? "") !== ""
+        || (string) ($criteria["requested_slot"] ?? "") !== ""
+        || (string) ($criteria["requested_time_raw"] ?? "") !== "";
 
-    if (!$isRoomSearch) {
-        return [];
+    $isRoomSearch = !$isFaqRequest && ($hasSearchIntent || $hasStructuredCriteria);
+    $rooms = [];
+    $verifiedSlot = false;
+
+    if ($isRoomSearch) {
+        if (($criteria["requested_time_raw"] ?? "") !== "" && !($criteria["slot_supported"] ?? false)) {
+            return [
+                "is_room_search" => true,
+                "verified_slot" => false,
+                "criteria" => $criteria,
+                "rooms" => []
+            ];
+        }
+
+        $rooms = findRoomsForChat($criteria, 6);
+
+        if (($criteria["requested_date"] ?? "") !== "" && ($criteria["requested_slot"] ?? "") !== "" && ($criteria["slot_supported"] ?? false)) {
+            $verifiedSlot = true;
+            $rooms = filterRoomsBySlotAvailability($rooms, (string) $criteria["requested_date"], (string) $criteria["requested_slot"]);
+        }
+
+        if (count($rooms) === 0 && !$hasStructuredCriteria) {
+            $rooms = findRoomsForChat(["capacity" => 0, "equipment" => [], "visibility" => "available"], 3);
+        }
+
+        $rooms = array_slice($rooms, 0, 3);
+        $rooms = array_map(static function ($room) use ($criteria, $verifiedSlot) {
+            $room["availability_note"] = buildRoomAvailabilityNote($room, $criteria, $verifiedSlot);
+            return $room;
+        }, $rooms);
     }
 
-    $rooms = findRoomsForChat($criteria, 3);
-    if (count($rooms) > 0) {
-        return $rooms;
-    }
-
-    if (($criteria["capacity"] ?? 0) > 0 || count($criteria["equipment"] ?? []) > 0) {
-        return [];
-    }
-
-    return findRoomsForChat(["capacity" => 0, "equipment" => [], "visibility" => "available"], 3);
+    return [
+        "is_room_search" => $isRoomSearch,
+        "verified_slot" => $verifiedSlot,
+        "criteria" => $criteria,
+        "rooms" => $rooms
+    ];
 }
 
-function generateAssistantReply(string $message, array $history, array $faqEntries, array $criteria, array $suggestedRooms): string
+function buildRoomSearchReply(array $searchContext): string
+{
+    $criteria = $searchContext["criteria"];
+    $rooms = $searchContext["rooms"];
+    $dateLabel = (string) ($criteria["requested_date_label"] ?? "");
+    $slotLabel = (string) ($criteria["requested_slot_label"] ?? "");
+    $requestedTimeRaw = (string) ($criteria["requested_time_raw"] ?? "");
+    $slotSupported = (bool) ($criteria["slot_supported"] ?? false);
+    $verifiedSlot = (bool) ($searchContext["verified_slot"] ?? false);
+
+    if ($requestedTimeRaw !== "" && !$slotSupported) {
+        return "I could not verify " . $requestedTimeRaw . " because InclusiveSpace currently supports these booking slots: " . implode(", ", CHAT_BOOKING_SLOTS) . ". Try one of those slots instead, then I can suggest matching rooms.";
+    }
+
+    $requestBits = [];
+    if ((int) ($criteria["capacity"] ?? 0) > 0) {
+        $requestBits[] = "for " . (int) $criteria["capacity"] . " people";
+    }
+    if (count($criteria["equipment"] ?? []) > 0) {
+        $requestBits[] = "with " . implode(", ", $criteria["equipment"]);
+    }
+
+    $summary = count($requestBits) > 0
+        ? "I found rooms " . implode(" ", $requestBits) . "."
+        : "I found rooms that match your request.";
+
+    if ($dateLabel !== "" && $slotLabel !== "" && $verifiedSlot) {
+        $summary = "I found rooms available for " . $dateLabel . " at " . $slotLabel . ".";
+    } elseif ($dateLabel !== "" && $slotLabel === "" && $requestedTimeRaw === "") {
+        $summary = "I found rooms that match your needs for " . $dateLabel . ".";
+    }
+
+    if (count($rooms) === 0) {
+        if ($dateLabel !== "" && $slotLabel !== "" && $verifiedSlot) {
+            return "I could not find any rooms available for " . $dateLabel . " at " . $slotLabel . ". Try a different slot or reduce the equipment filters.";
+        }
+
+        return "I could not find a matching room right now. Try lowering the capacity, changing the equipment filters, or browsing the Room Booking page.";
+    }
+
+    if (!$verifiedSlot) {
+        return $summary . "\n\nI have listed the matching rooms below. Click a booking link below to confirm the date and time slot before checkout.";
+    }
+
+    return $summary . "\n\nI have listed the matching rooms below. Click a booking link below to continue with the verified slot.";
+}
+
+function generateAssistantReply(string $message, array $history, array $faqEntries, array $criteria): string
 {
     $apiKey = trim((string) getenv("OPENAI_API_KEY"));
     if ($apiKey === "") {
@@ -141,7 +246,6 @@ function generateAssistantReply(string $message, array $history, array $faqEntri
         $model = "gpt-5-mini";
     }
 
-    $apiUrl = "https://api.openai.com/v1/responses";
     $messages = [];
     foreach ($history as $turn) {
         if (!is_array($turn)) {
@@ -162,8 +266,7 @@ function generateAssistantReply(string $message, array $history, array $faqEntri
 
     $groundingPayload = [
         "faq" => $faqEntries,
-        "matched_criteria" => $criteria,
-        "suggested_rooms" => $suggestedRooms
+        "matched_criteria" => $criteria
     ];
 
     $input = [
@@ -172,18 +275,19 @@ function generateAssistantReply(string $message, array $history, array $faqEntri
             "content" => [
                 [
                     "type" => "input_text",
-                    "text" => "You are the InclusiveSpace assistant for a school room-booking project. Answer booking and room questions using the provided FAQ and room data only. Do not invent rooms, policies, prices, features, or booking actions. Keep replies concise, helpful, and student-friendly. If room suggestions are provided, mention the best-fit rooms and tell the user they can open the booking link. If nothing matches, say that clearly and suggest changing capacity or equipment filters."
+                    "text" => "You are the InclusiveSpace assistant for a school room-booking project. Answer booking and room questions using the provided FAQ and criteria only. Do not invent rooms, policies, prices, features, or booking actions. Keep replies concise, helpful, and student-friendly."
                 ]
             ]
         ]
     ];
 
     foreach ($messages as $turn) {
+        $contentType = $turn["role"] === "assistant" ? "output_text" : "input_text";
         $input[] = [
             "role" => $turn["role"],
             "content" => [
                 [
-                    "type" => "input_text",
+                    "type" => $contentType,
                     "text" => $turn["content"]
                 ]
             ]
@@ -207,15 +311,22 @@ function generateAssistantReply(string $message, array $history, array $faqEntri
     $requestBody = [
         "model" => $model,
         "input" => $input,
-        "max_output_tokens" => 220
+        "reasoning" => [
+            "effort" => "low"
+        ],
+        "text" => [
+            "verbosity" => "low"
+        ],
+        "max_output_tokens" => 600
     ];
 
-    $curl = curl_init($apiUrl);
+    $curl = curl_init("https://api.openai.com/v1/responses");
     curl_setopt_array($curl, [
         CURLOPT_POST => true,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_HTTPHEADER => [
             "Authorization: Bearer " . $apiKey,
+            "Accept: application/json",
             "Content-Type: application/json"
         ],
         CURLOPT_POSTFIELDS => json_encode($requestBody),
@@ -228,35 +339,205 @@ function generateAssistantReply(string $message, array $history, array $faqEntri
     curl_close($curl);
 
     if ($rawResponse === false || $curlError !== "") {
+        error_log("OpenAI chat cURL error: " . $curlError);
         return "I could not reach the AI service just now. Please try again in a moment.";
     }
 
     $responseData = json_decode($rawResponse, true);
-    if (!is_array($responseData) || $statusCode >= 400) {
+    if (!is_array($responseData)) {
+        error_log("OpenAI chat invalid JSON: " . $rawResponse);
+        return "The AI service returned an unreadable response. Please try again later.";
+    }
+
+    if ($statusCode >= 400) {
+        error_log("OpenAI chat error. HTTP " . $statusCode . ". Body: " . $rawResponse);
         return "The AI service returned an unexpected response. Please try again later.";
     }
 
-    $outputText = trim((string) ($responseData["output_text"] ?? ""));
+    if (($responseData["status"] ?? "") === "incomplete") {
+        error_log("OpenAI chat incomplete response: " . $rawResponse);
+        return "The AI response was incomplete. Please try a shorter question.";
+    }
+
+    $outputText = extractResponseText($responseData);
     if ($outputText !== "") {
         return $outputText;
     }
 
-    if (isset($responseData["output"]) && is_array($responseData["output"])) {
-        foreach ($responseData["output"] as $item) {
-            if (!is_array($item) || !isset($item["content"]) || !is_array($item["content"])) {
+    error_log("OpenAI chat response had no extractable text. Body: " . $rawResponse);
+    return "I could not generate a reply right now, but you can still browse rooms from the Room Booking page.";
+}
+
+function extractRequestedDate(string $message): array
+{
+    $normalized = strtolower($message);
+    $now = new DateTimeImmutable("today");
+
+    if (str_contains($normalized, "today")) {
+        return [
+            "date" => $now->format("Y-m-d"),
+            "label" => "today"
+        ];
+    }
+
+    if (str_contains($normalized, "tomorrow")) {
+        $tomorrow = $now->modify("+1 day");
+        return [
+            "date" => $tomorrow->format("Y-m-d"),
+            "label" => "tomorrow"
+        ];
+    }
+
+    if (preg_match("/\b(\d{1,2})\s+([a-z]+)(?:\s+(\d{4}))?\b/i", $message, $match)) {
+        $day = str_pad((string) (int) $match[1], 2, "0", STR_PAD_LEFT);
+        $month = ucfirst(strtolower($match[2]));
+        $year = isset($match[3]) ? (int) $match[3] : (int) $now->format("Y");
+        $candidate = DateTimeImmutable::createFromFormat("!d F Y", $day . " " . $month . " " . $year);
+
+        if ($candidate instanceof DateTimeImmutable) {
+            if (!isset($match[3]) && $candidate < $now) {
+                $candidate = $candidate->modify("+1 year");
+            }
+
+            return [
+                "date" => $candidate->format("Y-m-d"),
+                "label" => $candidate->format("j F Y")
+            ];
+        }
+    }
+
+    return [
+        "date" => "",
+        "label" => ""
+    ];
+}
+
+function extractRequestedSlot(string $message): array
+{
+    if (preg_match("/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i", $message, $match)) {
+        $hour = (int) $match[1];
+        $minutes = isset($match[2]) && $match[2] !== "" ? $match[2] : "00";
+        $meridiem = strtolower($match[3]);
+
+        if ($meridiem === "pm" && $hour < 12) {
+            $hour += 12;
+        }
+        if ($meridiem === "am" && $hour === 12) {
+            $hour = 0;
+        }
+
+        $time24 = str_pad((string) $hour, 2, "0", STR_PAD_LEFT) . ":" . $minutes;
+        foreach (CHAT_BOOKING_SLOTS as $slot) {
+            [$start] = explode(" - ", $slot);
+            if ($start === $time24) {
+                return [
+                    "slot" => $slot,
+                    "label" => formatSlotLabel($slot),
+                    "supported" => true,
+                    "requested_time_raw" => date("g:i A", strtotime($time24))
+                ];
+            }
+        }
+
+        return [
+            "slot" => "",
+            "label" => "",
+            "supported" => false,
+            "requested_time_raw" => date("g:i A", strtotime($time24))
+        ];
+    }
+
+    if (preg_match("/\b(\d{2}:\d{2}\s*-\s*\d{2}:\d{2})\b/i", $message, $match)) {
+        $candidate = preg_replace("/\s+/", "", $match[1]);
+        foreach (CHAT_BOOKING_SLOTS as $slot) {
+            if (preg_replace("/\s+/", "", $slot) === $candidate) {
+                return [
+                    "slot" => $slot,
+                    "label" => formatSlotLabel($slot),
+                    "supported" => true,
+                    "requested_time_raw" => formatSlotLabel($slot)
+                ];
+            }
+        }
+    }
+
+    return [
+        "slot" => "",
+        "label" => "",
+        "supported" => true,
+        "requested_time_raw" => ""
+    ];
+}
+
+function filterRoomsBySlotAvailability(array $rooms, string $requestedDate, string $requestedSlot): array
+{
+    return array_values(array_filter($rooms, static function ($room) use ($requestedDate, $requestedSlot) {
+        $bookedSlots = getBookedSlotsForRoomDate((int) ($room["id"] ?? 0), $requestedDate);
+        return !in_array($requestedSlot, $bookedSlots, true);
+    }));
+}
+
+function buildRoomAvailabilityNote(array $room, array $criteria, bool $verifiedSlot): string
+{
+    if ($verifiedSlot && ($criteria["requested_date_label"] ?? "") !== "" && ($criteria["requested_slot_label"] ?? "") !== "") {
+        return "Available for " . $criteria["requested_date_label"] . " at " . $criteria["requested_slot_label"] . ".";
+    }
+
+    if (($criteria["requested_time_raw"] ?? "") !== "" && !($criteria["slot_supported"] ?? false)) {
+        return "Matching room, but the requested time is outside the current booking slots.";
+    }
+
+    return "Open the booking page to confirm your preferred date and time slot.";
+}
+
+function formatSlotLabel(string $slot): string
+{
+    [$start, $end] = explode(" - ", $slot);
+    return date("g:i A", strtotime($start)) . " - " . date("g:i A", strtotime($end));
+}
+
+function extractResponseText(array $responseData): string
+{
+    $directText = trim((string) ($responseData["output_text"] ?? ""));
+    if ($directText !== "") {
+        return $directText;
+    }
+
+    if (!isset($responseData["output"]) || !is_array($responseData["output"])) {
+        return "";
+    }
+
+    $chunks = [];
+    foreach ($responseData["output"] as $item) {
+        if (!is_array($item) || !isset($item["content"]) || !is_array($item["content"])) {
+            continue;
+        }
+
+        foreach ($item["content"] as $contentItem) {
+            if (!is_array($contentItem)) {
                 continue;
             }
 
-            foreach ($item["content"] as $contentItem) {
-                if (($contentItem["type"] ?? "") === "output_text" && isset($contentItem["text"])) {
-                    $outputText = trim((string) $contentItem["text"]);
-                    if ($outputText !== "") {
-                        return $outputText;
-                    }
+            $type = (string) ($contentItem["type"] ?? "");
+            if (($type === "output_text" || $type === "text") && isset($contentItem["text"])) {
+                $text = trim((string) $contentItem["text"]);
+                if ($text !== "") {
+                    $chunks[] = $text;
                 }
             }
         }
     }
 
-    return "I could not generate a reply right now, but you can still browse rooms from the Room Booking page.";
+    return trim(implode("\n\n", $chunks));
 }
+
+function isFaqStylePrompt(string $normalizedMessage): bool
+{
+    if (preg_match("/^(how|what|when|where|why|can i|do i|is there|are there)\b/", $normalizedMessage) !== 1) {
+        return false;
+    }
+
+    return preg_match("/\b(book|booking|cancel|cancellation|policy|accessible|accessibility|feature|features|rules|payment)\b/", $normalizedMessage) === 1;
+}
+?>
+

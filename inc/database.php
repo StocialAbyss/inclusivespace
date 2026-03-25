@@ -388,4 +388,33 @@ function findRoomsForChat($criteria = [], $limit = 3) {
     }, $rooms);
 }
 
+function getBookedSlotsForRoomDate($roomId, $bookingDate) {
+    $conn = dbConnect();
+    if (!$conn) {
+        return [];
+    }
+
+    $stmt = $conn->prepare(
+        "SELECT start_time, end_time FROM Bookings
+         WHERE room_id = ? AND DATE(start_time) = ? AND status != 'cancelled'"
+    );
+    $stmt->bind_param("is", $roomId, $bookingDate);
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    $bookedSlots = [];
+    if ($result && $result->num_rows > 0) {
+        while ($row = $result->fetch_assoc()) {
+            $start = date("H:i", strtotime((string) $row["start_time"]));
+            $end = date("H:i", strtotime((string) $row["end_time"]));
+            $bookedSlots[] = $start . " - " . $end;
+        }
+    }
+
+    $stmt->close();
+    $conn->close();
+
+    return $bookedSlots;
+}
+
 ?>
