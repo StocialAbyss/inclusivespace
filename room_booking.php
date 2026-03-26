@@ -25,7 +25,6 @@ $rooms = getFilteredRooms($selectedCapacity, $selectedEquipment, $selectedVisibi
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="assets/css/main.css">
     <link rel="stylesheet" href="assets/css/room-booking.css">
-    <link rel="stylesheet" href="assets/css/chatbot.css">
 </head>
 
 <body class="bg-light">
@@ -161,9 +160,7 @@ $rooms = getFilteredRooms($selectedCapacity, $selectedEquipment, $selectedVisibi
         </div>
     </main>
 
-    <?php include "inc/chatbot.inc.php"; ?>
     <?php include "inc/footer.inc.php"; ?>
-    <script src="assets/js/chatbot.js" defer></script>
     <script src="assets/js/room-booking.js" defer></script>
 </body>
 

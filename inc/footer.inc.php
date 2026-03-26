@@ -1,3 +1,7 @@
+<link rel="stylesheet" href="assets/css/chatbot.css">
+
+<?php include __DIR__ . "/chatbot.inc.php"; ?>
+
 <footer class="border-top mt-5 py-4 bg-light">
     <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
         <p class="mb-0 small text-muted">
@@ -9,3 +13,4 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
 <script src="assets/js/main.js" defer></script>
+<script src="assets/js/chatbot.js" defer></script>

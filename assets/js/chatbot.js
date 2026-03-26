@@ -22,7 +22,7 @@ function setChatbotOpen(isOpen) {
     }
 }
 
-function appendMessage(role, text, rooms = []) {
+function appendMessage(role, text, rooms = [], bookingItems = []) {
     if (!chatbotMessages) {
         return;
     }
@@ -65,6 +65,28 @@ function appendMessage(role, text, rooms = []) {
         message.appendChild(roomList);
     }
 
+    if (role === "assistant" && Array.isArray(bookingItems) && bookingItems.length > 0) {
+        const bookingList = document.createElement("div");
+        bookingList.className = "chatbot-room-list";
+
+        bookingItems.forEach((item) => {
+            const card = document.createElement("a");
+            card.className = "chatbot-room-card";
+            card.href = item.link_url || "#";
+
+            card.innerHTML = `
+                <strong>${item.title || "Booking"}</strong>
+                <span>${item.subtitle || "Booking details"}</span>
+                <span>Status: ${item.status || "Pending"}</span>
+                <span>Open booking details</span>
+            `;
+
+            bookingList.appendChild(card);
+        });
+
+        message.appendChild(bookingList);
+    }
+
     chatbotMessages.appendChild(message);
     chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
 }
@@ -104,8 +126,9 @@ async function handleChatSubmit(event) {
             ? data.reply.trim()
             : "I could not generate a response right now.";
         const rooms = Array.isArray(data.suggested_rooms) ? data.suggested_rooms : [];
+        const bookingItems = Array.isArray(data.booking_items) ? data.booking_items : [];
 
-        appendMessage("assistant", reply, rooms);
+        appendMessage("assistant", reply, rooms, bookingItems);
         chatHistory.push({ role: "assistant", content: reply });
 
         while (chatHistory.length > 6) {
@@ -135,4 +158,15 @@ if (chatbotClose) {
 
 if (chatbotForm) {
     chatbotForm.addEventListener("submit", handleChatSubmit);
+}
+
+if (chatbotInput && chatbotForm) {
+    chatbotInput.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.shiftKey) {
+            return;
+        }
+
+        event.preventDefault();
+        chatbotForm.requestSubmit();
+    });
 }

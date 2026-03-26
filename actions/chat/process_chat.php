@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once "../../inc/database.php";
+require_once "../../inc/auth.php";
 
 header("Content-Type: application/json");
 
@@ -18,7 +19,8 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     http_response_code(405);
     echo json_encode([
         "reply" => "This chatbot endpoint only accepts POST requests.",
-        "suggested_rooms" => []
+        "suggested_rooms" => [],
+        "booking_items" => []
     ]);
     exit();
 }
@@ -30,7 +32,8 @@ if (!is_array($payload)) {
     http_response_code(400);
     echo json_encode([
         "reply" => "I could not read that chat request.",
-        "suggested_rooms" => []
+        "suggested_rooms" => [],
+        "booking_items" => []
     ]);
     exit();
 }
@@ -40,7 +43,8 @@ if ($message === "") {
     http_response_code(400);
     echo json_encode([
         "reply" => "Please enter a message before sending.",
-        "suggested_rooms" => []
+        "suggested_rooms" => [],
+        "booking_items" => []
     ]);
     exit();
 }
@@ -55,7 +59,18 @@ if ($searchContext["is_room_search"]) {
     $responseText = buildRoomSearchReply($searchContext);
     echo json_encode([
         "reply" => $responseText,
-        "suggested_rooms" => $searchContext["rooms"]
+        "suggested_rooms" => $searchContext["rooms"],
+        "booking_items" => []
+    ]);
+    exit();
+}
+
+$bookingContext = buildUserBookingsContext($message);
+if ($bookingContext["is_booking_request"]) {
+    echo json_encode([
+        "reply" => $bookingContext["reply"],
+        "suggested_rooms" => [],
+        "booking_items" => $bookingContext["items"]
     ]);
     exit();
 }
@@ -63,7 +78,8 @@ if ($searchContext["is_room_search"]) {
 $responseText = generateAssistantReply($message, $history, $faqEntries, $criteria);
 echo json_encode([
     "reply" => $responseText,
-    "suggested_rooms" => []
+    "suggested_rooms" => [],
+    "booking_items" => []
 ]);
 
 function extractChatRoomCriteria(string $message): array
@@ -228,6 +244,64 @@ function buildRoomSearchReply(array $searchContext): string
     }
 
     return $summary . "\n\nI have listed the matching rooms below. Click a booking link below to continue with the verified slot.";
+}
+
+function buildUserBookingsContext(string $message): array
+{
+    $normalized = strtolower($message);
+    $isBookingIntent = preg_match("/\b(my bookings|my booking|show my bookings|show my booking|upcoming bookings|past bookings|current bookings|do i have any bookings|what are my bookings)\b/", $normalized) === 1;
+
+    if (!$isBookingIntent) {
+        return [
+            "is_booking_request" => false,
+            "reply" => "",
+            "items" => []
+        ];
+    }
+
+    if (!isLoggedIn()) {
+        return [
+            "is_booking_request" => true,
+            "reply" => "Please log in first so I can show your bookings.",
+            "items" => []
+        ];
+    }
+
+    $userId = (int) ($_SESSION["user_id"] ?? 0);
+    $showPast = preg_match("/\b(past|previous|history)\b/", $normalized) === 1;
+    $bookings = getUserBookings($userId, $showPast, "asc");
+    $bookings = array_slice($bookings, 0, 5);
+
+    if (count($bookings) === 0) {
+        return [
+            "is_booking_request" => true,
+            "reply" => $showPast
+                ? "You do not have any past bookings to show right now."
+                : "You do not have any upcoming bookings right now.",
+            "items" => []
+        ];
+    }
+
+    $items = array_map(static function ($booking) {
+        $startTime = strtotime((string) $booking["start_time"]);
+        $endTime = strtotime((string) $booking["end_time"]);
+
+        return [
+            "id" => (int) ($booking["id"] ?? 0),
+            "title" => (string) ($booking["room_name"] ?? "Booking"),
+            "subtitle" => date("j M Y", $startTime) . " | " . date("g:i A", $startTime) . " - " . date("g:i A", $endTime),
+            "status" => ucfirst((string) ($booking["status"] ?? "pending")),
+            "link_url" => "booking_details.php?id=" . (int) ($booking["id"] ?? 0)
+        ];
+    }, $bookings);
+
+    return [
+        "is_booking_request" => true,
+        "reply" => $showPast
+            ? "I found your recent past bookings below. Click a booking to view the full details."
+            : "I found your upcoming bookings below. Click a booking to view the full details.",
+        "items" => $items
+    ];
 }
 
 function generateAssistantReply(string $message, array $history, array $faqEntries, array $criteria): string
@@ -540,4 +614,3 @@ function isFaqStylePrompt(string $normalizedMessage): bool
     return preg_match("/\b(book|booking|cancel|cancellation|policy|accessible|accessibility|feature|features|rules|payment)\b/", $normalizedMessage) === 1;
 }
 ?>
-
