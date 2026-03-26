@@ -76,7 +76,7 @@ $conn->close();
                     
                     <h3 class="display-6 mb-4">$<?php echo $amountDue; ?></h3>
                     
-                    <form action="actions/bookings/process_payment.php" method="post">
+                    <form action="actions/bookings/create_stripe_session.php" method="post">
                         <?php if ($checkoutToken && $pendingBooking): ?>
                             <input type="hidden" name="checkout_token" value="<?php echo htmlspecialchars($checkoutToken); ?>">
                         <?php elseif (count($bookingIds) > 0): ?>

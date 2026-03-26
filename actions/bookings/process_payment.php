@@ -4,44 +4,55 @@ require_once "../../inc/auth.php";
 require_once "../../inc/database.php";
 requireLogin();
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $token = $_POST['checkout_token'] ?? null;
-    $amountPaid = filter_input(INPUT_POST, 'amount', FILTER_VALIDATE_FLOAT);
+// Load Stripe
+require_once '../../vendor/autoload.php';
 
-    // Make sure the cart actually exists
-    if (!$token || !isset($_SESSION["pending_bookings"][$token])) {
-        die("Invalid or expired checkout session. Please try booking again.");
-    }
+// Read the secure vault file
+$config = parse_ini_file('/var/www/private/db-config.ini');
 
-    // Unpack the cart data from the session
-    $cartData = $_SESSION["pending_bookings"][$token];
-    $userId = (int) $_SESSION['user_id'];
-    $roomId = (int) $cartData['room_id'];
-    $bookingDate = $cartData['booking_date'];
-    $timeSlots = $cartData['time_slots'];
-    $hourlyRate = (float) $cartData['hourly_rate'];
+// Pass the secret key to Stripe
+\Stripe\Stripe::setApiKey($config['stripe_secret']);
 
-    // Generate a dummy receipt ID
-    $transactionId = 'TXN-' . strtoupper(uniqid());
-
-    // Connect to DB
-    $config = parse_ini_file('/var/www/private/db-config.ini');
-    $conn = new mysqli($config['servername'], $config['username'], $config['password'], $config['dbname']);
-
-    if ($conn->connect_error) {
-        die("Connection failed: " . $conn->connect_error);
-    }
-
-    // Start a transaction to ensure all slots are saved safely
-    $conn->begin_transaction();
+if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['session_id'])) {
+    $token = $_GET['token'] ?? null;
+    $sessionId = $_GET['session_id'];
 
     try {
-        // Prepare to insert into Bookings table
-        $insertBooking = $conn->prepare("INSERT INTO Bookings (user_id, room_id, start_time, end_time, total_price, status) VALUES (?, ?, ?, ?, ?, 'confirmed')");
+        // Ask Stripe if the payment actually succeeded
+        $session = \Stripe\Checkout\Session::retrieve($sessionId);
         
+        if ($session->payment_status !== 'paid') {
+            die("Payment not completed. Please try again.");
+        }
+
+        if (!$token || !isset($_SESSION["pending_bookings"][$token])) {
+            die("Invalid or expired checkout session. Please try booking again.");
+        }
+
+        $cartData = $_SESSION["pending_bookings"][$token];
+        $userId = (int) $_SESSION['user_id'];
+        $roomId = (int) $cartData['room_id'];
+        $bookingDate = $cartData['booking_date'];
+        $timeSlots = $cartData['time_slots'];
+        $hourlyRate = (float) $cartData['hourly_rate'];
+        $amountPaid = $session->amount_total / 100;
+
+        // Use Stripe's official Payment ID instead of generating a dummy one
+        $transactionId = $session->payment_intent;
+
+        // DB Connection
+        $config = parse_ini_file('/var/www/private/db-config.ini');
+        $conn = new mysqli($config['servername'], $config['username'], $config['password'], $config['dbname']);
+
+        if ($conn->connect_error) {
+            die("Connection failed: " . $conn->connect_error);
+        }
+
+        $conn->begin_transaction();
+
+        $insertBooking = $conn->prepare("INSERT INTO Bookings (user_id, room_id, start_time, end_time, total_price, status) VALUES (?, ?, ?, ?, ?, 'confirmed')");
         $firstBookingId = null;
 
-        // Loop through every checkbox the user selected and insert a row
         foreach ($timeSlots as $slot) {
             $times = explode(' - ', $slot);
             $startTime = $bookingDate . ' ' . $times[0] . ':00';
@@ -56,28 +67,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
         $insertBooking->close();
 
-        // Save the receipt to the Transactions table
         $insertTxn = $conn->prepare("INSERT INTO Transactions (booking_id, transaction_id, amount, payment_status) VALUES (?, ?, ?, 'success')");
         $insertTxn->bind_param("isd", $firstBookingId, $transactionId, $amountPaid);
         $insertTxn->execute();
         $insertTxn->close();
 
-        // Commit to MySQL
         $conn->commit();
-
-        // Clear the cart so they can't double-charge themselves by refreshing the page
         unset($_SESSION["pending_bookings"][$token]);
 
-        // Route them back to the dashboard with a success flag
         header("Location: ../../user_dashboard.php?payment=success");
         exit();
 
     } catch (Exception $e) {
-        $conn->rollback();
+        if(isset($conn)) $conn->rollback();
         die("Payment processing failed: " . $e->getMessage());
     }
 
-    $conn->close();
+    if(isset($conn)) $conn->close();
 } else {
     header("Location: ../../index.php");
     exit();

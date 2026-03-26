@@ -35,6 +35,13 @@ $pastBookings = getUserBookings($userId, true, $sortDir);
             <h1 class="h2 mb-1">My Bookings</h1>
             <p class="text-muted mb-0">Review your upcoming and past room bookings.</p>
         </header>
+        
+        <?php if (isset($_GET['payment']) && $_GET['payment'] === 'success'): ?>
+            <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                <strong>Payment Successful!</strong> Your room booking has been confirmed and saved.
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <?php endif; ?>
 
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <ul class="nav nav-tabs mb-0" id="bookingTabs" role="tablist" aria-label="Booking views">
