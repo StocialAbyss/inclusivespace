@@ -89,25 +89,73 @@ $canCancel = $booking["status"] !== "cancelled" && strtotime($booking["start_tim
                     </div>
                 </div>
             </div>
+            
             <div class="col-lg-5">
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <h2 class="h5 mb-3">Manage Booking</h2>
                         <p class="text-muted">You can cancel upcoming bookings before they start.</p>
-                        <form action="actions/bookings/process_cancel_booking.php" method="post"
-                            onsubmit="return confirm('Are you sure you want to cancel this booking?');">
-                            <input type="hidden" name="booking_id" value="<?php echo (int) $booking["id"]; ?>">
-                            <button type="submit" class="btn btn-outline-danger w-100"
-                                <?php echo $canCancel ? "" : "disabled"; ?>>
-                                Cancel Booking
-                            </button>
-                        </form>
+                        
+                        <button type="button" class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#cancelBookingModal" <?php echo $canCancel ? "" : "disabled"; ?>>
+                            Cancel Booking
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
+        
+        <div class="modal fade" id="cancelBookingModal" tabindex="-1" aria-labelledby="cancelBookingModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-danger">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title" id="cancelBookingModalLabel">Confirm Cancellation</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    
+                    <form action="actions/bookings/process_cancel_booking.php" method="post">
+                        <div class="modal-body">
+                            <p>Are you sure you want to cancel your booking for <strong><?php echo htmlspecialchars($booking["room_name"]); ?></strong>?</p>
+                            
+                            <input type="hidden" name="booking_id" value="<?php echo (int) $booking["id"]; ?>">
+                            
+                            <div class="form-check mt-4 p-3 bg-danger-subtle border border-danger rounded">
+                                <input class="form-check-input ms-1" type="checkbox" id="confirmRefundCheck" required>
+                                <label class="form-check-label fw-bold text-danger ms-2" for="confirmRefundCheck">
+                                    I understand my booking will be cancelled and my refund will be processed in 1-3 working days.
+                                </label>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Booking</button>
+                            <button type="submit" class="btn btn-danger" id="confirmCancelBtn" disabled>Confirm Cancellation</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
     </main>
 
     <?php include "inc/footer.inc.php"; ?>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const refundCheck = document.getElementById('confirmRefundCheck');
+            const cancelBtn = document.getElementById('confirmCancelBtn');
+            
+            if(refundCheck && cancelBtn) {
+                refundCheck.addEventListener('change', function() {
+                    cancelBtn.disabled = !this.checked;
+                });
+                
+                // Reset checkbox state if they close the modal without submitting
+                const cancelModal = document.getElementById('cancelBookingModal');
+                cancelModal.addEventListener('hidden.bs.modal', function () {
+                    refundCheck.checked = false;
+                    cancelBtn.disabled = true;
+                });
+            }
+        });
+    </script>
 </body>
 </html>

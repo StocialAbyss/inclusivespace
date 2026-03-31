@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 require_once "inc/database.php";
+require_once "inc/auth.php";
 
+$loggedIn = isLoggedIn();
 $roomId = filter_input(INPUT_GET, "room_id", FILTER_VALIDATE_INT);
 $selectedRoom = $roomId ? getRoomData($roomId) : null;
 $isRoomValid = !empty($selectedRoom);
@@ -98,7 +100,12 @@ $timeSlots = [
                                     </div>
                                 </div>
                                 <div class="col-12 d-flex flex-wrap gap-2">
-                                    <button type="submit" class="btn btn-warning" <?php echo $canBook ? "" : "disabled"; ?>>Confirm Booking</button>
+                                    <?php if ($loggedIn): ?>
+                                        <button type="submit" class="btn btn-warning" <?php echo $canBook ? "" : "disabled"; ?>>Confirm Booking</button>
+                                    <?php else: ?>
+                                        <a href="login.php" class="btn btn-warning">Log in to Confirm Booking</a>
+                                    <?php endif; ?>
+                                    
                                     <button type="reset" class="btn btn-outline-secondary" <?php echo $canBook ? "" : "disabled"; ?>>Reset</button>
                                 </div>
                             </fieldset>

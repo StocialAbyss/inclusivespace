@@ -108,7 +108,7 @@ function wireStatusToggle(form) {
     toggle.addEventListener("change", () => {
         const actionInput = form.querySelector('input[name="action"]');
         const nextAction = toggle.classList.contains("room-public-toggle")
-            ? (toggle.checked ? "available" : "unlisted")
+            ? (toggle.checked ? "available" : "offline")
             : (toggle.checked ? "available" : "maintenance");
 
         if (actionInput) {

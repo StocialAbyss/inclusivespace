@@ -50,16 +50,46 @@ if ($checkoutToken && isset($_SESSION["pending_bookings"][$checkoutToken])) {
             die("Your 10-minute hold has expired. <a href='room_booking.php'>Please book the room again.</a>");
         }
     }
+
 } elseif (count($bookingIds) > 0) {
     $placeholders = implode(",", array_fill(0, count($bookingIds), "?"));
     $types = str_repeat("i", count($bookingIds));
-    $stmt = $conn->prepare("SELECT SUM(total_price) AS total_amount FROM Bookings WHERE id IN ($placeholders) AND status = 'pending'");
+    
+    $stmt = $conn->prepare("
+        SELECT b.start_time, b.end_time, b.total_price, b.created_at, r.name as room_name 
+        FROM Bookings b 
+        JOIN Rooms r ON b.room_id = r.id 
+        WHERE b.id IN ($placeholders) AND b.status = 'pending'
+    ");
     $stmt->bind_param($types, ...$bookingIds);
     $stmt->execute();
     $result = $stmt->get_result();
-    $row = $result->fetch_assoc();
-    $amountDue = $row["total_amount"] ?? 0.0;
+    
+    $timeSlots = [];
+    $createdAt = null;
+    
+    while ($row = $result->fetch_assoc()) {
+        $amountDue += (float) $row["total_price"];
+        $roomName = $row["room_name"];
+        $bookingDate = date("Y-m-d", strtotime($row["start_time"]));
+        $timeSlots[] = date("g:i A", strtotime($row["start_time"])) . " - " . date("g:i A", strtotime($row["end_time"]));
+        $createdAt = $row["created_at"]; // Get the database timestamp to calculate the timer
+    }
     $stmt->close();
+    
+    if ($amountDue > 0) {
+        $pendingBooking = [
+            'booking_date' => $bookingDate ?? 'Unknown',
+            'time_slots' => $timeSlots
+        ];
+        // Calculate remaining time
+        $expireTimestamp = strtotime($createdAt) + 600;
+        $timeRemaining = $expireTimestamp - time();
+        
+        if ($timeRemaining <= 0) {
+            die("Your 10-minute hold has expired. <a href='room_booking.php'>Please book the room again.</a>");
+    }
+
 } else {
     $stmt = $conn->prepare("SELECT total_price FROM Bookings WHERE id = ? AND status = 'pending'");
     $stmt->bind_param("i", $bookingId);
@@ -116,14 +146,19 @@ $conn->close();
                             </li>
                             <li class="mb-2 d-flex justify-content-between">
                                 <span class="text-muted">Date:</span>
-                                <span class="fw-medium"><?php echo htmlspecialchars($pendingBooking['booking_date']); ?></span>
+                                <span class="fw-medium"><?php echo htmlspecialchars($pendingBooking['booking_date'] ?? 'Date not found'); ?></span>
                             </li>
                             <li class="mb-2 d-flex justify-content-between">
                                 <span class="text-muted">Time Slots:</span>
                                 <span class="fw-medium text-end">
                                     <?php 
-                                        foreach($pendingBooking['time_slots'] as $slot) {
-                                            echo htmlspecialchars($slot) . "<br>";
+                                        $slots = $pendingBooking['time_slots'] ?? [];
+                                        if (empty($slots)) {
+                                            echo "No time slots found.";
+                                        } else {
+                                            foreach($slots as $slot) {
+                                                echo htmlspecialchars($slot) . "<br>";
+                                            }
                                         }
                                     ?>
                                 </span>
@@ -132,6 +167,7 @@ $conn->close();
                     </div>
                     <hr class="mb-4" style="opacity: 0.1;">
                     <?php endif; ?>
+
                     <div class="p-4 rounded-4 mb-4" style="background-color: #f1f5f9;">
                         <span class="d-block text-muted fw-bold mb-2 text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">Amount Due</span>
                         
@@ -139,7 +175,7 @@ $conn->close();
                             $<?php echo number_format($amountDue, 2); ?>
                         </div>
                         
-                        <?php if (isset($timeRemaining) && $checkoutToken): ?>
+                        <?php if (isset($timeRemaining)): ?>
                             <div class="timer-pill shadow-sm" id="timerContainer">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clock-history" viewBox="0 0 16 16">
                                     <path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022l-.074.997zm2.004.45a7.003 7.003 0 0 0-.985-.299l.219-.976c.383.086.76.2 1.126.342l-.36.933zm1.37.71a7.01 7.01 0 0 0-.439-.27l.493-.87a8.025 8.025 0 0 1 .979.654l-.615.789a6.996 6.996 0 0 0-.418-.302zm1.834 1.79a6.99 6.99 0 0 0-.653-.796l.724-.69c.27.285.52.59.747.91l-.818.576zm.744 1.352a7.08 7.08 0 0 0-.214-.468l.893-.45a7.976 7.976 0 0 1 .45 1.088l-.95.313a7.023 7.023 0 0 0-.179-.483zm.53 2.507a6.991 6.991 0 0 0-.1-1.025l.985-.17c.067.386.106.778.116 1.17l-1 .025zm-.131 1.538c.033-.17.06-.339.081-.51l.993.123a7.957 7.957 0 0 1-.23 1.155l-.964-.267c.046-.165.086-.332.12-.501zm-.952 2.379c.184-.29.346-.594.486-.908l.914.405c-.16.36-.345.706-.555 1.038l-.845-.535zm-.964 1.205c.122-.122.239-.248.35-.378l.758.653a8.073 8.073 0 0 1-.401.432l-.707-.707z"/>
@@ -167,7 +203,7 @@ $conn->close();
                         </button>
                     </form>
                     
-                    <a href="room_booking.php" class="cancel-link text-decoration-none small fw-medium">
+                    <a href="user_dashboard.php" class="cancel-link text-decoration-none small fw-medium">
                         ← Cancel and return to booking
                     </a>
 
@@ -178,7 +214,7 @@ $conn->close();
     
     <?php include "inc/footer.inc.php"; ?>
 
-    <?php if (isset($timeRemaining) && $checkoutToken): ?>
+    <?php if (isset($timeRemaining)): ?>
     <script>
         let timeRemaining = <?php echo $timeRemaining; ?>;
         const timerDisplay = document.getElementById('countdownTimer');

@@ -50,7 +50,7 @@ $equipmentTags = getEquipmentTags();
                         <input type="hidden" name="equipment" value="">
                     </div>
                 </div>
-                <div class="col-md-3"><label class="form-label" for="roomStatus">Operational Status</label><select id="roomStatus" class="form-select" name="status"><option value="available">Operational (Online)</option><option value="maintenance">Maintenance (Offline)</option><option value="unlisted">Unlisted</option></select></div>
+                <div class="col-md-3"><label class="form-label" for="roomStatus">Operational Status</label><select id="roomStatus" class="form-select" name="status"><option value="available">Operational (Online)</option><option value="maintenance">Maintenance</option><option value="Offline">Offline</option></select></div>
                 <div class="col-md-3"><label class="form-label" for="roomImage">Image</label><input id="roomImage" class="form-control" name="room_image" type="file" accept="image/*"></div>
                 <div class="col-md-6"><label class="form-label" for="roomDescription">Description</label><textarea id="roomDescription" class="form-control" name="description" rows="2"></textarea></div>
                 <div class="col-md-6"><label class="form-label" for="roomMaintenance">Maintenance Notes</label><textarea id="roomMaintenance" class="form-control" name="maintenance_notes" rows="2"></textarea></div>
@@ -63,9 +63,13 @@ $equipmentTags = getEquipmentTags();
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h2 class="h5 mb-0">All Rooms</h2>
+                <!-- 
+
                 <form action="actions/admin_dashboard/process_bulk_delete_rooms.php" method="post" id="bulkDeleteForm">
                     <button type="submit" class="btn btn-sm btn-outline-danger" id="bulkUnlistBtn" disabled>Delete Selected</button>
                 </form>
+                -->
+
             </div>
             <div class="table-responsive">
                 <table class="table align-middle" id="roomsTable">
@@ -89,8 +93,8 @@ $equipmentTags = getEquipmentTags();
                                     <input type="hidden" name="room_id" value="<?php echo (int) $room['id']; ?>">
                                     <input type="hidden" name="return_tab" value="rooms">
                                     <input type="hidden" name="action" value="<?php echo $room['status'] === 'available' ? 'maintenance' : 'available'; ?>">
-                                    <?php if ($room['status'] === 'unlisted'): ?>
-                                        <div class="form-check form-switch mb-0"><input class="form-check-input room-public-toggle unlisted-toggle" type="checkbox" role="switch"><label class="form-check-label text-muted room-status-label">Unlisted / Online</label></div>
+                                    <?php if ($room['status'] === 'offline'): ?>
+                                        <div class="form-check form-switch mb-0"><input class="form-check-input room-public-toggle unlisted-toggle" type="checkbox" role="switch"><label class="form-check-label text-muted room-status-label">Offline / Online</label></div>
                                     <?php else: ?>
                                         <div class="form-check form-switch mb-0"><input class="form-check-input room-status-toggle" type="checkbox" role="switch" <?php echo $room['status'] === 'available' ? 'checked' : ''; ?>><label class="form-check-label room-status-label">Online / Maintenance</label></div>
                                     <?php endif; ?>

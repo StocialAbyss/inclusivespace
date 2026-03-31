@@ -3,7 +3,9 @@ declare(strict_types=1);
 require_once "inc/database.php";
 
 $featuredRooms = getFeaturedRooms(9);
-$featuredSlides = array_chunk($featuredRooms, 3);
+
+$featuredSlidesDesktop = array_chunk($featuredRooms, 3);
+$featuredSlidesMobile = array_chunk($featuredRooms, 1);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -33,22 +35,26 @@ $featuredSlides = array_chunk($featuredRooms, 3);
                 <h2 class="mb-0">Featured Rooms</h2>
                 <a href="room_booking.php" class="btn btn-dark">Explore Availability</a>
             </div>
-            <?php if (count($featuredSlides) > 0): ?>
-                <div id="featuredHighlightsCarousel" class="carousel slide mb-4 featured-carousel" data-bs-ride="carousel" data-bs-interval="3000" data-bs-pause="hover">
+            
+            <?php if (count($featuredRooms) > 0): ?>
+
+                <div id="carouselDesktop" class="carousel slide mb-4 featured-carousel d-none d-md-block" data-bs-ride="carousel" data-bs-interval="4000">
                     <div class="carousel-inner">
-                        <?php foreach ($featuredSlides as $slideIndex => $slideItems): ?>
+                        <?php foreach ($featuredSlidesDesktop as $slideIndex => $slideItems): ?>
                             <div class="carousel-item <?php echo $slideIndex === 0 ? "active" : ""; ?>">
                                 <div class="row g-4">
                                     <?php foreach ($slideItems as $room): ?>
-                                        <div class="col-md-6 col-lg-4">
+                                        <div class="col-md-4">
                                             <article class="card section-card h-100">
                                                 <?php $equipmentList = array_filter(array_map("trim", explode(",", (string) $room["equipment"]))); ?>
-                                                <img src="<?php echo htmlspecialchars((string) $room["image_url"]); ?>"
-                                                    class="card-img-top"
-                                                    alt="<?php echo htmlspecialchars((string) ($room["image_alt"] ?? $room["name"])); ?>">
+                                                <img src="<?php echo htmlspecialchars((string) $room["image_url"]); ?>" class="card-img-top" alt="<?php echo htmlspecialchars((string) ($room["image_alt"] ?? $room["name"])); ?>">
                                                 <div class="card-body">
                                                     <p class="small text-uppercase fw-semibold text-muted mb-2">Room</p>
-                                                    <h4 class="h5"><?php echo htmlspecialchars((string) $room["name"]); ?></h4>
+                                                    <h4 class="h5">
+                                                        <a href="book_room.php?room_id=<?php echo (int) $room["id"]; ?>" class="text-decoration-none text-dark stretched-link">
+                                                            <?php echo htmlspecialchars((string) $room["name"]); ?>
+                                                        </a>
+                                                    </h4>
                                                     <p class="mb-3"><?php echo htmlspecialchars((string) ($room["description"] ?? "")); ?></p>
                                                     <span class="badge tag">Up to <?php echo (int) $room["capacity"]; ?> pax</span>
                                                     <span class="badge tag">$<?php echo number_format((float) $room["hourly_rate"], 2); ?>/hr</span>
@@ -63,15 +69,57 @@ $featuredSlides = array_chunk($featuredRooms, 3);
                             </div>
                         <?php endforeach; ?>
                     </div>
-                    <button class="carousel-control-prev" type="button" data-bs-target="#featuredHighlightsCarousel" data-bs-slide="prev">
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselDesktop" data-bs-slide="prev">
                         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
                         <span class="visually-hidden">Previous</span>
                     </button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#featuredHighlightsCarousel" data-bs-slide="next">
+                    <button class="carousel-control-next" type="button" data-bs-target="#carouselDesktop" data-bs-slide="next">
                         <span class="carousel-control-next-icon" aria-hidden="true"></span>
                         <span class="visually-hidden">Next</span>
                     </button>
                 </div>
+
+                <div id="carouselMobile" class="carousel slide mb-4 featured-carousel d-block d-md-none" data-bs-ride="carousel" data-bs-interval="4000">
+                    <div class="carousel-inner pb-3">
+                        <?php foreach ($featuredSlidesMobile as $slideIndex => $slideItems): ?>
+                            <div class="carousel-item <?php echo $slideIndex === 0 ? "active" : ""; ?>">
+                                <div class="row g-4">
+                                    <?php foreach ($slideItems as $room): ?>
+                                        <div class="col-12">
+                                            <article class="card section-card h-100">
+                                                <?php $equipmentList = array_filter(array_map("trim", explode(",", (string) $room["equipment"]))); ?>
+                                                <img src="<?php echo htmlspecialchars((string) $room["image_url"]); ?>" class="card-img-top" alt="<?php echo htmlspecialchars((string) ($room["image_alt"] ?? $room["name"])); ?>">
+                                                <div class="card-body">
+                                                    <p class="small text-uppercase fw-semibold text-muted mb-2">Room</p>
+                                                    <h4 class="h5">
+                                                        <a href="book_room.php?room_id=<?php echo (int) $room["id"]; ?>" class="text-decoration-none text-dark stretched-link">
+                                                            <?php echo htmlspecialchars((string) $room["name"]); ?>
+                                                        </a>
+                                                    </h4>
+                                                    <p class="mb-3"><?php echo htmlspecialchars((string) ($room["description"] ?? "")); ?></p>
+                                                    <span class="badge tag">Up to <?php echo (int) $room["capacity"]; ?> pax</span>
+                                                    <span class="badge tag">$<?php echo number_format((float) $room["hourly_rate"], 2); ?>/hr</span>
+                                                    <?php if (count($equipmentList) > 0): ?>
+                                                        <span class="badge tag"><?php echo htmlspecialchars($equipmentList[0]); ?></span>
+                                                    <?php endif; ?>
+                                                </div>
+                                            </article>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselMobile" data-bs-slide="prev" style="left: -15px;">
+                        <span class="carousel-control-prev-icon" aria-hidden="true" style="filter: invert(1);"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#carouselMobile" data-bs-slide="next" style="right: -15px;">
+                        <span class="carousel-control-next-icon" aria-hidden="true" style="filter: invert(1);"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                </div>
+
             <?php else: ?>
                 <div class="alert alert-warning mb-4">No rooms available right now. Please check back soon.</div>
             <?php endif; ?>

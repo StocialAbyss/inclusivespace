@@ -46,7 +46,7 @@ $isAdminArea = in_array($currentPage, ["admin_dashboard.php", "admin_dashboard_u
     </span>
     <span class="visually-hidden">Accessibility</span>
 </button>
-<nav class="navbar navbar-expand-lg navbar-dark sticky-top app-nav">
+<nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top app-nav shadow-sm">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center" href="index.php">
             <img src="assets/images/InclusiveSpaceDarkLogo.png" alt="InclusiveSpace Home" width="180" height="52" class="img-fluid logo-default" onerror="this.onerror=null;this.src='assets/images/nimbus_logo.png';">

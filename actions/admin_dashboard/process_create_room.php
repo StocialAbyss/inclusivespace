@@ -17,7 +17,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (!$name || !$capacity || !$hourlyRate) {
         die("Missing required fields. Please go back and try again.");
     }
-    if (!in_array($status, ['available', 'maintenance', 'unlisted'], true)) {
+    if (!in_array($status, ['available', 'maintenance', 'offline'], true)) {
         $status = 'available';
     }
 

@@ -126,7 +126,7 @@ $equipmentTags = getEquipmentTags();
                                     <select id="editStatus" name="status" class="form-select" <?php echo $isRoomValid ? "" : "disabled"; ?>>
                                         <option value="available" <?php echo $isOnline ? "selected" : ""; ?>>Operational (Online)</option>
                                         <option value="maintenance" <?php echo $selectedRoom && $selectedRoom["status"] === "maintenance" ? "selected" : ""; ?>>Maintenance (Offline)</option>
-                                        <option value="unlisted" <?php echo $selectedRoom && $selectedRoom["status"] === "unlisted" ? "selected" : ""; ?>>Unlisted</option>
+                                        <option value="offline" <?php echo $selectedRoom && $selectedRoom["status"] === "offline" ? "selected" : ""; ?>>Offline</option>
                                     </select>
                                 </div>
                                 <div class="col-12">
@@ -136,21 +136,72 @@ $equipmentTags = getEquipmentTags();
                                 </div>
                                 <div class="col-12 d-flex flex-wrap gap-2">
                                     <button type="submit" class="btn btn-warning" <?php echo $isRoomValid ? "" : "disabled"; ?>>Save Changes</button>
-                                    <button type="submit" form="deleteRoomForm" class="btn btn-outline-danger" <?php echo $isRoomValid ? "" : "disabled"; ?>>Delete Room</button>
+                                    
+                                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteRoomModal" <?php echo $isRoomValid ? "" : "disabled"; ?>>
+                                        Delete Room
+                                    </button>
                                 </div>
                             </fieldset>
-                        </form>
-                        <form id="deleteRoomForm" action="actions/admin_dashboard/process_delete_room.php" method="post">
-                            <input type="hidden" name="room_id" value="<?php echo (int) ($selectedRoom["id"] ?? 0); ?>">
                         </form>
                         <p id="editFeedback" class="small mt-3 mb-0" aria-live="polite"></p>
                     </div>
                 </section>
             </div>
         </section>
+
+        <div class="modal fade" id="deleteRoomModal" tabindex="-1" aria-labelledby="deleteRoomModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-danger">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title" id="deleteRoomModalLabel">Confirm Deletion</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    
+                    <form id="deleteRoomForm" action="actions/admin_dashboard/process_delete_room.php" method="post">
+                        <div class="modal-body">
+                            <p>Are you sure you want to delete <strong><?php echo htmlspecialchars((string) ($selectedRoom["name"] ?? "this room")); ?></strong>? This action is permanent and cannot be undone.</p>
+                            
+                            <input type="hidden" name="room_id" value="<?php echo (int) ($selectedRoom["id"] ?? 0); ?>">
+                            
+                            <div class="form-check mt-4 p-3 bg-danger-subtle border border-danger rounded">
+                                <input class="form-check-input ms-1" type="checkbox" id="confirmDeleteCheck" required>
+                                <label class="form-check-label fw-bold text-danger ms-2" for="confirmDeleteCheck">
+                                    I confirm that I have deleted or reassigned all related bookings for this room.
+                                </label>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-danger" id="confirmDeleteBtn" disabled>Soft Delete Room</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
     </main>
 
     <?php include "inc/footer.inc.php"; ?>
     <script src="assets/js/admin-edit.js" defer></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const deleteCheck = document.getElementById('confirmDeleteCheck');
+            const deleteBtn = document.getElementById('confirmDeleteBtn');
+            
+            if(deleteCheck && deleteBtn) {
+                deleteCheck.addEventListener('change', function() {
+                    deleteBtn.disabled = !this.checked;
+                });
+                
+                // Reset checkbox state when modal closes
+                const deleteModal = document.getElementById('deleteRoomModal');
+                deleteModal.addEventListener('hidden.bs.modal', function () {
+                    deleteCheck.checked = false;
+                    deleteBtn.disabled = true;
+                });
+            }
+        });
+    </script>
 </body>
 </html>

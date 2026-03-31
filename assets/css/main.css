@@ -498,11 +498,6 @@ th.sort-desc::after {
     color: #111827;
 }
 
-.section-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
-}
-
 .featured-carousel {
     padding: 0 2.4rem;
 }
@@ -524,6 +519,12 @@ th.sort-desc::after {
     color: #2b4063;
     font-weight: 600;
     background-position: re;
+}
+
+.section-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    cursor: pointer;
 }
 
 @media (min-width: 992px) {

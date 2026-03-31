@@ -20,7 +20,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 $roomId = filter_input(INPUT_POST, "room_id", FILTER_VALIDATE_INT);
 $action = (string) ($_POST["action"] ?? "");
 
-if (!$roomId || !in_array($action, ["maintenance", "available", "unlisted"], true)) {
+if (!$roomId || !in_array($action, ["maintenance", "available", "offline"], true)) {
     if ($isAjax) {
         header("Content-Type: application/json");
         echo json_encode(["success" => false, "message" => "Invalid room status request."]);
@@ -49,7 +49,7 @@ try {
     $roomStmt->execute();
     $roomStmt->close();
 
-    if ($action === "maintenance" || $action === "unlisted") {
+    if ($action === "maintenance" || $action === "offline") {
         $bookingStmt = $conn->prepare(
             "UPDATE Bookings 
              SET status = 'cancelled' 

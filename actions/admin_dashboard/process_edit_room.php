@@ -54,7 +54,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     // UPDATE statement
-    if (!in_array($status, ['available', 'maintenance', 'unlisted'], true)) {
+    if (!in_array($status, ['available', 'maintenance', 'offline'], true)) {
         $status = 'available';
     }
 
@@ -64,7 +64,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if ($stmt->execute()) {
         // if you change status to maintenance or offline, it will cancel future bookings.
-        if ($status === 'maintenance' || $status === 'unlisted') {
+        if ($status === 'maintenance' || $status === 'offline') {
             $cancelStmt = $conn->prepare("UPDATE Bookings SET status = 'cancelled' WHERE room_id = ? AND start_time > NOW() AND status != 'cancelled'");
             $cancelStmt->bind_param("i", $roomId);
             $cancelStmt->execute();

@@ -2,6 +2,9 @@
 declare(strict_types=1);
 require_once "../../inc/auth.php";
 require_once "../../inc/database.php";
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
+error_reporting(E_ALL);
 requireAdmin();
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
@@ -21,7 +24,7 @@ if (!$conn) {
     exit();
 }
 
-$stmt = $conn->prepare("UPDATE Rooms SET status = 'unlisted' WHERE id = ?");
+$stmt = $conn->prepare("UPDATE Rooms SET status = 'offline' WHERE id = ?");
 $stmt->bind_param("i", $roomId);
 
 if ($stmt->execute()) {

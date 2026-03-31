@@ -1,0 +1,33 @@
+
+.table th {
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+    padding-right: 25px; 
+}
+
+.table th:hover {
+    background-color: #f8f9fa;
+}
+
+.table th::after {
+    content: '↕'; 
+    font-size: 0.8rem;
+    color: #ccc;
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.table th.sort-asc::after { 
+    content: '↑'; 
+    color: #0f172a; 
+    font-weight: bold; 
+}
+
+.table th.sort-desc::after { 
+    content: '↓'; 
+    color: #0f172a; 
+    font-weight: bold; 
+}

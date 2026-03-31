@@ -20,6 +20,79 @@ function dbConnect() {
     return $conn;
 }
 
+function getPendingBookings($userId) {
+    $conn = dbConnect();
+    if (!$conn) {
+        return [];
+    }
+
+    $stmt = $conn->prepare("
+        SELECT b.id, b.room_id, r.name as room_name, b.start_time, b.end_time, b.total_price, b.created_at
+        FROM Bookings b
+        JOIN Rooms r ON b.room_id = r.id
+        WHERE b.user_id = ? 
+        AND b.status = 'pending' 
+        AND b.created_at >= NOW() - INTERVAL 10 MINUTE
+        ORDER BY b.start_time ASC
+    ");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    $pendingCarts = [];
+    if ($result && $result->num_rows > 0) {
+        while($row = $result->fetch_assoc()) {
+            $key = $row['room_id'] . '_' . strtotime((string)$row['created_at']);
+            if(!isset($pendingCarts[$key])) {
+                $pendingCarts[$key] = [
+                    'room_name' => $row['room_name'],
+                    'booking_ids' => [],
+                    'total_price' => 0,
+                    'date' => date('Y-m-d', strtotime((string)$row['start_time'])),
+                    'slots' => []
+                ];
+            }
+            $pendingCarts[$key]['booking_ids'][] = $row['id'];
+            $pendingCarts[$key]['total_price'] += $row['total_price'];
+            $pendingCarts[$key]['slots'][] = date("g:i A", strtotime((string)$row['start_time'])) . ' - ' . date("g:i A", strtotime((string)$row['end_time']));
+        }
+    }
+    $stmt->close();
+    $conn->close();
+    
+    return $pendingCarts;
+}
+
+function getCancelledBookings($userId) {
+    $conn = dbConnect();
+    if (!$conn) {
+        return [];
+    }
+
+    $stmt = $conn->prepare("
+        SELECT b.id, r.name as room_name, b.start_time, b.end_time, b.status
+        FROM Bookings b
+        JOIN Rooms r ON b.room_id = r.id
+        WHERE b.user_id = ? 
+        AND b.status = 'cancelled'
+        ORDER BY b.start_time DESC
+    ");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    $cancelledBookings = [];
+    if ($result && $result->num_rows > 0) {
+        while($row = $result->fetch_assoc()) {
+            $cancelledBookings[] = $row;
+        }
+    }
+    $stmt->close();
+    $conn->close();
+    
+    return $cancelledBookings;
+}
+
 function getRoomData($roomId) 
 {
     global $errorMsg, $success;
@@ -352,7 +425,7 @@ function getChatFaqEntries() {
         ],
         [
             "topic" => "room_rules",
-            "answer" => "Rooms can only be booked when their status is available. Rooms marked maintenance or unlisted should not be booked."
+            "answer" => "Rooms can only be booked when their status is available. Rooms marked maintenance or offline should not be booked."
         ]
     ];
 }
