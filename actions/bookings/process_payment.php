@@ -1,5 +1,9 @@
 <?php
 session_start();
+//ini_set('display_errors', '1');
+//ini_set('display_startup_errors', '1');
+//error_reporting(E_ALL);
+
 require_once "../../inc/auth.php";
 require_once "../../inc/database.php";
 requireLogin();
@@ -26,15 +30,14 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['session_id'])) {
         }
 
         if (!$token || !isset($_SESSION["pending_bookings"][$token])) {
-            die("Invalid or expired checkout session. Please try booking again.");
+            die("Invalid or expired checkout session. Your payment went through, but the hold expired. Please contact support.");
         }
 
         $cartData = $_SESSION["pending_bookings"][$token];
+        
+        $bookingIdsToUpdate = $cartData['booking_ids']; 
+        
         $userId = (int) $_SESSION['user_id'];
-        $roomId = (int) $cartData['room_id'];
-        $bookingDate = $cartData['booking_date'];
-        $timeSlots = $cartData['time_slots'];
-        $hourlyRate = (float) $cartData['hourly_rate'];
         $amountPaid = $session->amount_total / 100;
 
         // Use Stripe's official Payment ID instead of generating a dummy one
@@ -50,23 +53,16 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['session_id'])) {
 
         $conn->begin_transaction();
 
-        $insertBooking = $conn->prepare("INSERT INTO Bookings (user_id, room_id, start_time, end_time, total_price, status) VALUES (?, ?, ?, ?, ?, 'confirmed')");
-        $firstBookingId = null;
-
-        foreach ($timeSlots as $slot) {
-            $times = explode(' - ', $slot);
-            $startTime = $bookingDate . ' ' . $times[0] . ':00';
-            $endTime = $bookingDate . ' ' . $times[1] . ':00';
-            
-            $insertBooking->bind_param("iissd", $userId, $roomId, $startTime, $endTime, $hourlyRate);
-            $insertBooking->execute();
-            
-            if ($firstBookingId === null) {
-                $firstBookingId = $conn->insert_id;
-            }
+        // change to update instead
+        $updateStmt = $conn->prepare("UPDATE Bookings SET status = 'confirmed' WHERE id = ? AND status = 'pending'");
+        
+        foreach ($bookingIdsToUpdate as $dbId) {
+            $updateStmt->bind_param("i", $dbId);
+            $updateStmt->execute();
         }
-        $insertBooking->close();
+        $updateStmt->close();
 
+        $firstBookingId = $bookingIdsToUpdate[0];
         $insertTxn = $conn->prepare("INSERT INTO Transactions (booking_id, transaction_id, amount, payment_status) VALUES (?, ?, ?, 'success')");
         $insertTxn->bind_param("isd", $firstBookingId, $transactionId, $amountPaid);
         $insertTxn->execute();
