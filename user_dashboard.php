@@ -9,6 +9,21 @@ $sortDir = $_GET["sort"] ?? "asc";
 $sortDir = $sortDir === "desc" ? "desc" : "asc";
 $upcomingBookings = getUserBookings($userId, false, $sortDir);
 $pastBookings = getUserBookings($userId, true, $sortDir);
+$calendarData = [];
+foreach (array_merge($upcomingBookings, $pastBookings) as $b) {
+    $dateStr = date("Y-m-d", strtotime($b["start_time"]));
+    
+    // Create an array for this date if it doesn't exist yet
+    if (!isset($calendarData[$dateStr])) {
+        $calendarData[$dateStr] = [];
+    }
+    
+    // Add the specific booking details to that date
+    $calendarData[$dateStr][] = [
+        "room_name" => $b["room_name"],
+        "time" => date("g:i A", strtotime($b["start_time"])) . " - " . date("g:i A", strtotime($b["end_time"]))
+    ];
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -20,7 +35,7 @@ $pastBookings = getUserBookings($userId, true, $sortDir);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="assets/css/main.css">
-    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css?v=2"> </head>
 </head>
 
 <body class="bg-light">
@@ -42,6 +57,13 @@ $pastBookings = getUserBookings($userId, true, $sortDir);
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         <?php endif; ?>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div id="interactiveCalendar" class="booking-calendar-wrapper">
+                    </div>
+            </div>
+        </div>
 
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <ul class="nav nav-tabs mb-0" id="bookingTabs" role="tablist" aria-label="Booking views">
@@ -122,7 +144,9 @@ $pastBookings = getUserBookings($userId, true, $sortDir);
     </main>
 
     <?php include "inc/footer.inc.php"; ?>
+    <script>
+        window.userBookingData = <?php echo json_encode($calendarData); ?>;
+    </script>
     <script src="assets/js/user-dashboard.js" defer></script>
 </body>
-
 </html>

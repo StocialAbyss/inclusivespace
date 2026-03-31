@@ -34,3 +34,25 @@
     height: 100% !important;
     display: block;
 }
+
+.booking-calendar-wrapper { max-width: 600px; margin: 0 auto; }
+
+.cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.cal-header h3 { margin: 0; font-size: 1.25rem; font-weight: 700; color: #0f172a; }
+.cal-btn { background: none; border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 0.25rem 0.75rem; cursor: pointer; transition: all 0.2s; }
+.cal-btn:hover { background: #f1f5f9; }
+
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; text-align: center; }
+.cal-day-name { font-size: 0.8rem; font-weight: 600; color: #64748b; text-transform: uppercase; padding-bottom: 0.5rem; }
+
+.cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 0.95rem; color: #334155; background-color: transparent; cursor: default; }
+.cal-day.empty { visibility: hidden; }
+
+.cal-day.has-booking { background-color: #f1f5f9; color: #0f172a; font-weight: bold; border: 2px solid #0f172a; cursor: pointer; transition: transform 0.2s; }
+.cal-day.has-booking:hover { transform: scale(1.1); background-color: #0f172a; color: #ffffff; }
+
+.cal-details { margin-top: 1.5rem; padding: 1rem; background: #f1f5f9; border-radius: 0.5rem; border: 1px solid #e2e8f0; display: none; }
+.cal-details.active { display: block; animation: fadeIn 0.3s ease; }
+.cal-details h4 { font-size: 1rem; margin-bottom: 0.5rem; font-weight: 700; color: #0f172a; }
+.cal-details p { margin: 0 0 0.5rem 0; font-size: 0.9rem; color: #475569; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
