@@ -88,6 +88,7 @@ if ($checkoutToken && isset($_SESSION["pending_bookings"][$checkoutToken])) {
         
         if ($timeRemaining <= 0) {
             die("Your 10-minute hold has expired. <a href='room_booking.php'>Please book the room again.</a>");
+        }
     }
 
 } else {
