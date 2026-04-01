@@ -78,7 +78,7 @@ class BookingCalendar {
         prevBtn.innerHTML = '←';
         prevBtn.onclick = () => this.changeMonth(-1);
 
-        const title = document.createElement('h3');
+        const title = document.createElement('h2');
         title.innerText = `${this.monthNames[this.currentMonth]} ${this.currentYear}`;
 
         const nextBtn = document.createElement('button');

@@ -138,7 +138,7 @@ $conn->close();
                     
                     <?php if ($pendingBooking): ?>
                     <div class="text-start mb-4 px-2">
-                        <h3 class="h6 fw-bold text-muted text-uppercase mb-3" style="letter-spacing: 1px;">Booking Summary</h3>
+                        <h2 class="h6 fw-bold text-muted text-uppercase mb-3" style="letter-spacing: 1px;">Booking Summary</h2>
                         <ul class="list-unstyled mb-0 small text-dark">
                             <li class="mb-2 d-flex justify-content-between">
                                 <span class="text-muted">Room:</span>

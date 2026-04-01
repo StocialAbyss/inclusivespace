@@ -71,16 +71,16 @@ $users = getAllUsers();
                         <tr>
                             <form action="actions/admin_dashboard/process_admin_update_user.php" method="post" class="d-contents">
                                 <input type="hidden" name="user_id" value="<?php echo (int) $user['id']; ?>">
-                                <td><input class="form-control form-control-sm" name="user_name" value="<?php echo htmlspecialchars($user['name']); ?>" required></td>
-                                <td><input class="form-control form-control-sm" name="user_email" type="email" value="<?php echo htmlspecialchars($user['email']); ?>" required></td>
+                                <td><input class="form-control form-control-sm" name="user_name" value="<?php echo htmlspecialchars($user['name']); ?>" aria-label="Edit full name for <?php echo htmlspecialchars($user['email']); ?>" required></td>
+                                <td><input class="form-control form-control-sm" name="user_email" type="email" value="<?php echo htmlspecialchars($user['email']); ?>" aria-label="Edit email for <?php echo htmlspecialchars($user['name']); ?>" required></td>
                                 <td>
-                                    <select class="form-select form-select-sm" name="user_role">
+                                    <select class="form-select form-select-sm" name="user_role" aria-label="Edit role for <?php echo htmlspecialchars($user['name']); ?>">
                                         <option value="user" <?php echo $user['role'] === 'user' ? 'selected' : ''; ?>>User</option>
                                         <option value="admin" <?php echo $user['role'] === 'admin' ? 'selected' : ''; ?>>Admin</option>
                                     </select>
                                 </td>
                                 <td>
-                                    <select class="form-select form-select-sm" name="user_status">
+                                    <select class="form-select form-select-sm" name="user_status" aria-label="Edit account status for <?php echo htmlspecialchars($user['name']); ?>">
                                         <option value="active" <?php echo ($user['status'] ?? 'active') === 'active' ? 'selected' : ''; ?>>Active</option>
                                         <option value="suspended" <?php echo ($user['status'] ?? 'active') === 'suspended' ? 'selected' : ''; ?>>Suspended</option>
                                     </select>
