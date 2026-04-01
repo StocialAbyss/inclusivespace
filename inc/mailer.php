@@ -3,16 +3,28 @@ require_once '../../vendor/autoload.php';
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
+function getMailer() {
+    $config = parse_ini_file('/var/www/private/db-config.ini');
+    
+    if (!$config) {
+        throw new Exception("Failed to load configuration file.");
+    }
+
+    $mail = new PHPMailer(true);
+    $mail->isSMTP();
+    $mail->Host       = $config['mail_host'];
+    $mail->SMTPAuth   = true;
+    $mail->Username   = $config['mail_username'];
+    $mail->Password   = $config['mail_password'];
+    $mail->SMTPSecure = "tls";
+    $mail->Port       = $config['mail_port'];
+
+    return $mail;
+}
+
 function sendOTP($toEmail, $toName, $otp, $subject, $purpose) {
     try {
-        $mail = new PHPMailer(true);
-        $mail->isSMTP();
-        $mail->Host       = 'smtp.gmail.com';
-        $mail->SMTPAuth   = true;
-        $mail->Username   = 'inf1005p7group10@gmail.com';
-        $mail->Password   = 'mlto zhcj cude ysci';
-        $mail->SMTPSecure = "tls";
-        $mail->Port       = 587;
+        $mail = getMailer();
 
         $mail->setFrom('inf1005p7group10@gmail.com', 'InclusiveSpace');
         $mail->addAddress($toEmail, $toName);
