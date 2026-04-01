@@ -33,7 +33,11 @@ $timeSlots = [
 </head>
 <body class="bg-light">
     <?php include "inc/nav.inc.php"; ?>
-    <a href="#mainContent" class="visually-hidden-focusable">Skip to main content</a>
+    <nav aria-label="Skip navigation">
+        <a href="#mainContent" class="visually-hidden-focusable">
+            Skip to main content
+        </a>
+    </nav>
 
     <main id="mainContent" class="container py-4 py-md-5">
         <header class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
@@ -114,10 +118,10 @@ $timeSlots = [
                 </article>
             </div>
 
-            <aside class="col-lg-5">
+            <aside class="col-lg-5" aria-labelledby="summaryHeading">>
                 <section class="card border-0 shadow-sm">
                     <div class="card-body">
-                        <h2 class="h5 mb-3">Booking Summary</h2>
+                        <h2 id="summaryHeading" class="h5 mb-3">Booking Summary</h2>
                         <dl class="row mb-0 small">
                             <dt class="col-5 text-muted">Room</dt>
                             <dd class="col-7" id="summaryRoom"><?php echo htmlspecialchars((string) ($selectedRoom["name"] ?? "Room")); ?></dd>

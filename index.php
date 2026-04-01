@@ -19,6 +19,9 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
 </head>
 
 <body>
+    <nav aria-label="Skip navigation">
+        <a href="#mainContent" class="visually-hidden-focusable">Skip to main content</a>
+    </nav>
     <?php
         include "inc/nav.inc.php";
     ?>
@@ -26,8 +29,6 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
     <?php
         include "inc/header.inc.php";
     ?>
-
-    <a href="#mainContent" class="visually-hidden-focusable">Skip to main content</a>
 
     <main id="mainContent">
         <section id="rooms" class="container py-5">
@@ -50,11 +51,11 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
                                                 <img src="<?php echo htmlspecialchars((string) $room["image_url"]); ?>" class="card-img-top" alt="<?php echo htmlspecialchars((string) ($room["image_alt"] ?? $room["name"])); ?>">
                                                 <div class="card-body">
                                                     <p class="small text-uppercase fw-semibold text-muted mb-2">Room</p>
-                                                    <h4 class="h5">
+                                                    <h3 class="h5">
                                                         <a href="book_room.php?room_id=<?php echo (int) $room["id"]; ?>" class="text-decoration-none text-dark stretched-link">
                                                             <?php echo htmlspecialchars((string) $room["name"]); ?>
                                                         </a>
-                                                    </h4>
+                                                    </h3>
                                                     <p class="mb-3"><?php echo htmlspecialchars((string) ($room["description"] ?? "")); ?></p>
                                                     <span class="badge tag">Up to <?php echo (int) $room["capacity"]; ?> pax</span>
                                                     <span class="badge tag">$<?php echo number_format((float) $room["hourly_rate"], 2); ?>/hr</span>

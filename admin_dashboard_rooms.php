@@ -75,7 +75,7 @@ $equipmentTags = getEquipmentTags();
                 <table class="table align-middle" id="roomsTable">
                     <thead>
                     <tr>
-                        <th data-sort="string"><div class="d-flex align-items-center gap-2"><input class="form-check-input" type="checkbox" id="selectAllRooms"><span>Room</span></div></th>
+                        <th data-sort="string"><div class="d-flex align-items-center gap-2"><input class="form-check-input" type="checkbox" id="selectAllRooms" aria-label="Select all rooms"><span>Room</span></div></th>
                         <th data-sort="number">Capacity</th>
                         <th data-sort="number">Rate/hr</th>
                         <th data-sort="string">Status</th>
@@ -85,7 +85,7 @@ $equipmentTags = getEquipmentTags();
                     <tbody>
                     <?php foreach ($rooms as $room): ?>
                         <tr>
-                            <td><div class="d-flex align-items-center gap-2"><input class="form-check-input room-select" type="checkbox" name="room_ids[]" value="<?php echo (int) $room['id']; ?>" form="bulkDeleteForm"><span><?php echo htmlspecialchars($room['name']); ?></span></div></td>
+                            <td><div class="d-flex align-items-center gap-2"><input class="form-check-input room-select" type="checkbox" name="room_ids[]" value="<?php echo (int) $room['id']; ?>" form="bulkDeleteForm" aria-label="Select <?php echo htmlspecialchars($room['name']); ?>"><span><?php echo htmlspecialchars($room['name']); ?></span></div></td>
                             <td><?php echo (int) $room['capacity']; ?></td>
                             <td>$<?php echo number_format((float) $room['hourly_rate'], 2); ?></td>
                             <td class="room-status-cell" data-status="<?php echo htmlspecialchars((string) $room['status']); ?>">
@@ -94,9 +94,15 @@ $equipmentTags = getEquipmentTags();
                                     <input type="hidden" name="return_tab" value="rooms">
                                     <input type="hidden" name="action" value="<?php echo $room['status'] === 'available' ? 'maintenance' : 'available'; ?>">
                                     <?php if ($room['status'] === 'offline'): ?>
-                                        <div class="form-check form-switch mb-0"><input class="form-check-input room-public-toggle unlisted-toggle" type="checkbox" role="switch"><label class="form-check-label text-muted room-status-label">Offline / Online</label></div>
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input room-public-toggle unlisted-toggle" type="checkbox" role="switch" id="offlineSwitch<?php echo (int) $room['id']; ?>" aria-label="Toggle status for <?php echo htmlspecialchars($room['name']); ?>">
+                                            <label class="form-check-label text-muted room-status-label" for="offlineSwitch<?php echo (int) $room['id']; ?>">Offline / Online</label>
+                                        </div>
                                     <?php else: ?>
-                                        <div class="form-check form-switch mb-0"><input class="form-check-input room-status-toggle" type="checkbox" role="switch" <?php echo $room['status'] === 'available' ? 'checked' : ''; ?>><label class="form-check-label room-status-label">Online / Maintenance</label></div>
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input room-status-toggle" type="checkbox" role="switch" id="statusSwitch<?php echo (int) $room['id']; ?>" <?php echo $room['status'] === 'available' ? 'checked' : ''; ?> aria-label="Toggle status for <?php echo htmlspecialchars($room['name']); ?>">
+                                            <label class="form-check-label room-status-label" for="statusSwitch<?php echo (int) $room['id']; ?>">Online / Maintenance</label>
+                                        </div>
                                     <?php endif; ?>
                                 </form>
                             </td>

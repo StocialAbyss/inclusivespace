@@ -13,7 +13,11 @@
     <?php include "inc/nav.inc.php"; ?>
 
     <main id="mainContent" class="container py-5">
-        <a href="#mainContent" class="visually-hidden-focusable">Skip to main content</a>
+        <nav aria-label="Skip navigation">
+            <a href="#mainContent" class="visually-hidden-focusable">
+                Skip to main content
+            </a>
+        </nav>
         <div class="row justify-content-center">
             <div class="col-lg-10">
                 <div class="card border-0 shadow-sm overflow-hidden">

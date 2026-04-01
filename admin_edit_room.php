@@ -27,7 +27,11 @@ $equipmentTags = getEquipmentTags();
 </head>
 <body class="bg-light">
     <?php include "inc/nav.inc.php"; ?>
-    <a href="#mainContent" class="visually-hidden-focusable">Skip to main content</a>
+    <nav aria-label="Skip navigation">
+        <a href="#mainContent" class="visually-hidden-focusable">
+            Skip to main content
+        </a>
+    </nav>
 
     <main id="mainContent" class="container py-4 py-md-5">
         <header class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">

@@ -45,11 +45,11 @@ foreach (array_merge($upcomingBookings, $pastBookings) as $b) {
 
 <body class="bg-light">
     <?php include "inc/nav.inc.php"; ?>
-
-    <a href="#mainContent" class="visually-hidden-focusable">
-        Skip to main content
-    </a>
-
+    <nav aria-label="Skip navigation">
+        <a href="#mainContent" class="visually-hidden-focusable">
+            Skip to main content
+        </a>
+    </nav>
     <main id="mainContent" class="container py-4 py-md-5">
         <header class="mb-4">
             <h1 class="h2 mb-1">My Bookings</h1>
@@ -100,15 +100,15 @@ foreach (array_merge($upcomingBookings, $pastBookings) as $b) {
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <ul class="nav nav-tabs mb-0" id="bookingTabs" role="tablist" aria-label="Booking views">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="current-tab" data-bs-toggle="tab" data-bs-target="#current-panel"
+                    <button class="nav-link active text-dark fw-medium" id="current-tab" data-bs-toggle="tab" data-bs-target="#current-panel"
                         type="button" role="tab" aria-controls="current-panel" aria-selected="true">Current Bookings</button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past-panel"
+                    <button class="nav-link text-dark fw-medium" id="past-tab" data-bs-toggle="tab" data-bs-target="#past-panel"
                         type="button" role="tab" aria-controls="past-panel" aria-selected="false">Past Bookings</button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="cancelled-tab" data-bs-toggle="tab" data-bs-target="#cancelled-panel"
+                    <button class="nav-link text-dark fw-medium" id="cancelled-tab" data-bs-toggle="tab" data-bs-target="#cancelled-panel"
                         type="button" role="tab" aria-controls="cancelled-panel" aria-selected="false">Cancelled</button>
                 </li>
             </ul>

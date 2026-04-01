@@ -29,11 +29,11 @@ $rooms = getFilteredRooms($selectedCapacity, $selectedEquipment, $selectedVisibi
 
 <body class="bg-light">
     <?php include "inc/nav.inc.php"; ?>
-
-    <a href="#mainContent" class="visually-hidden-focusable">
-        Skip to main content
-    </a>
-
+    <nav aria-label="Skip navigation">
+        <a href="#mainContent" class="visually-hidden-focusable">
+            Skip to main content
+        </a>
+    </nav>
     <main id="mainContent" class="container py-4 py-md-5">
         <header class="mb-4">
             <h1 class="h2 mb-1">Room Booking</h1>
