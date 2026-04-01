@@ -8,6 +8,10 @@ function isHighContrastEnabled() {
     return document.documentElement.classList.contains("a11y-contrast");
 }
 
+function isDarkModeEnabled() {
+    return document.documentElement.classList.contains("a11y-dark");
+}
+
 function palette() {
     if (isHighContrastEnabled()) {
         return {
@@ -17,6 +21,16 @@ function palette() {
             ticks: "#ffffff",
             doughnut: ["#39ff14", "#00e5ff", "#ffffff"],
             bar: "#00e5ff"
+        };
+    }
+    if (isDarkModeEnabled()) {
+        return {
+            line: "#8ab4ff",
+            fill: "rgba(138, 180, 255, 0.2)",
+            grid: "rgba(219, 231, 255, 0.25)",
+            ticks: "#e6eeff",
+            doughnut: ["#60d394", "#fbbf24", "#8ea2cc"],
+            bar: "#7aa6ff"
         };
     }
 
@@ -154,6 +168,15 @@ function buildCharts() {
 }
 
 window.addEventListener("a11yContrastChanged", buildCharts);
+window.addEventListener("a11yModeChanged", buildCharts);
+
+const overviewRoot = document.documentElement;
+if (overviewRoot && typeof MutationObserver !== "undefined") {
+    const observer = new MutationObserver(() => {
+        buildCharts();
+    });
+    observer.observe(overviewRoot, { attributes: true, attributeFilter: ["class"] });
+}
 
 if (typeof Chart !== "undefined") {
     buildCharts();

@@ -44,12 +44,12 @@ $bookings = getAllBookings();
                 <table class="table align-middle table-hover" id="bookingsTable">
                     <thead>
                         <tr>
-                            <th>Booking ID</th>
-                            <th>User</th>
-                            <th>Room</th>
-                            <th>Date</th>
-                            <th>Time</th>
-                            <th>Status</th>
+                            <th data-sort="number">Booking ID</th>
+                            <th data-sort="string">User</th>
+                            <th data-sort="string">Room</th>
+                            <th data-sort="number">Date</th>
+                            <th data-sort="number">Time</th>
+                            <th data-sort="string">Status</th>
                         </tr>
                     </thead>
                     <tbody>

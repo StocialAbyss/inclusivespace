@@ -16,6 +16,8 @@
 require_once "../../inc/mailer.php";
 
     $email = $first_name = $last_name = $pwd = $pwd_confirm = $errorMsg = "";
+    $accessibility_profile = "none";
+    $a11y_settings_json = "";
     $pwd_hashed = "";
     $success = true;
 // Only process if the form has been submitted via POST.
@@ -65,8 +67,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
         $email = sanitize_input($_POST["email"]);
         if (!filter_var($email, FILTER_VALIDATE_EMAIL))
         {
-        $errorMsg .= "Invalid email format.<br>";
-        $success = false;
+            $errorMsg .= "Invalid email format.<br>";
+            $success = false;
+        }
+    }
+
+    $allowedProfiles = ["none", "vision", "seizure", "adhd", "motor", "color_blind", "dyslexic"];
+    if (!empty($_POST["accessibility_profile"])) {
+        $candidateProfile = sanitize_input($_POST["accessibility_profile"]);
+        if (in_array($candidateProfile, $allowedProfiles, true)) {
+            $accessibility_profile = $candidateProfile;
+        } else {
+            $errorMsg .= "Invalid accessibility profile selected.<br>";
+            $success = false;
         }
     }
 
@@ -107,6 +120,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
     
     if ($success)
     {
+        $a11y_settings_json = buildDefaultAccessibilitySettings($accessibility_profile);
         saveMemberToDB(); 
     }
     
@@ -168,7 +182,7 @@ function sanitize_input($data)
 
 function saveMemberToDB()
 {
-    global $first_name, $last_name, $email, $pwd_hashed,$role, $errorMsg, $success;
+    global $first_name, $last_name, $email, $pwd_hashed, $role, $errorMsg, $success, $accessibility_profile, $a11y_settings_json;
 
     // Create database connection.
     $config = parse_ini_file('/var/www/private/db-config.ini');
@@ -194,17 +208,35 @@ function saveMemberToDB()
         }
         else
         {
+            $checkStmt = $conn->prepare("SELECT id FROM Users WHERE LOWER(email) = LOWER(?) LIMIT 1");
+            $checkStmt->bind_param("s", $email);
+            $checkStmt->execute();
+            $existing = $checkStmt->get_result();
+            if ($existing && $existing->num_rows > 0) {
+                $errorMsg = "This email is already registered. Please use a different email or log in.";
+                $success = false;
+                $checkStmt->close();
+                $conn->close();
+                return;
+            }
+            $checkStmt->close();
+
             $full_name = trim($first_name . " " . $last_name);
             $stmt = $conn->prepare("INSERT INTO Users
-                (name, email, password, role) VALUES (?, ?, ?, ?)");
+                (name, email, password, role, accessibility_profile, a11y_settings_json) VALUES (?, ?, ?, ?, ?, ?)");
 
            
-            $stmt->bind_param("ssss", $full_name, $email, $pwd_hashed, $role);
+            $stmt->bind_param("ssssss", $full_name, $email, $pwd_hashed, $role, $accessibility_profile, $a11y_settings_json);
             try {
                 $stmt->execute();
             } catch (mysqli_sql_exception $e) {
                 if ($e->getCode() == 1062) {
-                    $errorMsg = "This email is already registered. Please use a different email or log in.";
+                    $msg = (string) $e->getMessage();
+                    if (stripos($msg, "email") !== false) {
+                        $errorMsg = "This email is already registered. Please use a different email or log in.";
+                    } else {
+                        $errorMsg = "Duplicate record detected. Please review your input and try again.";
+                    }
                 } else {
                     $errorMsg = "Database error: " . $e->getMessage();
                 }
@@ -214,6 +246,37 @@ function saveMemberToDB()
         }
         $conn->close();
     }
+}
+
+function buildDefaultAccessibilitySettings(string $profile): string
+{
+    $settings = [
+        "contrastMode" => "normal",
+        "profile" => $profile,
+        "dyslexia" => false,
+        "screenReader" => false,
+        "language" => "en",
+        "placement" => "br",
+        "cursorMode" => "medium",
+        "fontScale" => 1
+    ];
+
+    if ($profile === "vision") {
+        $settings["contrastMode"] = "high";
+        $settings["dyslexia"] = true;
+        $settings["fontScale"] = 1.2;
+    }
+
+    if ($profile === "motor") {
+        $settings["cursorMode"] = "large";
+    }
+
+    if ($profile === "dyslexic") {
+        $settings["dyslexia"] = true;
+        $settings["fontScale"] = 1.2;
+    }
+
+    return json_encode($settings, JSON_UNESCAPED_UNICODE) ?: "{}";
 }
     
 ?>

@@ -131,7 +131,8 @@ if ($conn) {
                 </div>
             </div>
 
-            <div class="card border-0 shadow-sm">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <h2 class="h5">Most Popular Rooms (Top 5)</h2>
                         <div class="chart-shell chart-shell-md">
@@ -156,6 +157,6 @@ if ($conn) {
     </script>
     <?php include "inc/footer.inc.php"; ?>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
-    <script src="assets/js/admin-overview.js?v=2" defer></script>
+    <script src="assets/js/admin-overview.js?v=3" defer></script>
 </body>
 </html>

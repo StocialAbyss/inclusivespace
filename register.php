@@ -93,6 +93,20 @@
                                             </div>
                                             <div class="invalid-feedback">Passwords must match.</div>
                                         </div>
+                                        <div class="col-12">
+                                            <label for="accessibility_profile" class="form-label small fw-semibold">Accessibility Profile</label>
+                                            <select class="form-select" id="accessibility_profile" name="accessibility_profile" required>
+                                                <option value="none" selected>No profile</option>
+                                                <option value="vision">Vision Impaired</option>
+                                                <option value="seizure">Seizure Safe</option>
+                                                <option value="adhd">ADHD Friendly</option>
+                                                <option value="motor">Motor Impaired</option>
+                                                <option value="color_blind">Color Blind Friendly</option>
+                                                <option value="dyslexic">Dyslexic Friendly</option>
+                                            </select>
+                                            <div class="form-text">You can change this later in your profile page.</div>
+                                            <div class="invalid-feedback">Please choose an accessibility profile.</div>
+                                        </div>
 
                                         <input type="hidden" name="account_type" value="user">
 

@@ -35,6 +35,13 @@
     display: block;
 }
 
+.a11y-dark .chart-shell {
+    background: #111a33;
+    border: 1px solid #3d5688;
+    border-radius: 0.5rem;
+    padding: 0.5rem;
+}
+
 .booking-calendar-wrapper { max-width: 600px; margin: 0 auto; }
 
 .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
@@ -55,4 +62,14 @@
 .cal-details.active { display: block; animation: fadeIn 0.3s ease; }
 .cal-details h4 { font-size: 1rem; margin-bottom: 0.5rem; font-weight: 700; color: #0f172a; }
 .cal-details p { margin: 0 0 0.5rem 0; font-size: 0.9rem; color: #475569; }
+
+.a11y-dark .cal-details {
+    background: #e9edf6;
+    border-color: #c7d3e8;
+}
+
+.a11y-dark .cal-details h4,
+.a11y-dark .cal-details p {
+    color: #0f172a !important;
+}
 @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }

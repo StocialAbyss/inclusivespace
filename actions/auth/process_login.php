@@ -89,6 +89,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION["pending_lname"] = "";
         $_SESSION["pending_email"] = $email;
         $_SESSION["pending_role"] = $user_row["role"];
+        $_SESSION["pending_a11y_profile"] = $user_row["accessibility_profile"] ?? "none";
+        $_SESSION["pending_a11y_settings_json"] = $user_row["a11y_settings_json"] ?? "";
 
         $otp = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
         $_SESSION["login_otp"] = $otp;

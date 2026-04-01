@@ -4,7 +4,25 @@ require_once "../../inc/auth.php";
 require_once "../../inc/database.php";
 requireAdmin();
 
+function isAjaxRequest(): bool {
+    $requestedWith = $_SERVER["HTTP_X_REQUESTED_WITH"] ?? "";
+    return strtolower((string) $requestedWith) === "xmlhttprequest";
+}
+
+function ajaxResponse(bool $ok, string $message, int $status = 200): void {
+    http_response_code($status);
+    header("Content-Type: application/json");
+    echo json_encode([
+        "ok" => $ok,
+        "message" => $message
+    ]);
+    exit();
+}
+
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    if (isAjaxRequest()) {
+        ajaxResponse(false, "Method not allowed", 405);
+    }
     header("Location: ../../admin_dashboard_users.php");
     exit();
 }
@@ -16,6 +34,9 @@ $role = $_POST["user_role"] ?? "user";
 $status = $_POST["user_status"] ?? "active";
 
 if (!$userId || $name === "" || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if (isAjaxRequest()) {
+        ajaxResponse(false, "Invalid input", 422);
+    }
     header("Location: ../../admin_dashboard_users.php?user_update=invalid");
     exit();
 }
@@ -29,6 +50,9 @@ if (!in_array($status, ["active", "suspended"], true)) {
 
 $conn = dbConnect();
 if (!$conn) {
+    if (isAjaxRequest()) {
+        ajaxResponse(false, "Database connection failed", 500);
+    }
     header("Location: ../../admin_dashboard_users.php?user_update=error");
     exit();
 }
@@ -40,6 +64,9 @@ $result = $checkStmt->get_result();
 if ($result->num_rows > 0) {
     $checkStmt->close();
     $conn->close();
+    if (isAjaxRequest()) {
+        ajaxResponse(false, "Email already exists", 409);
+    }
     header("Location: ../../admin_dashboard_users.php?user_update=exists");
     exit();
 }
@@ -51,12 +78,18 @@ $stmt->bind_param("ssssi", $name, $email, $role, $status, $userId);
 if ($stmt->execute()) {
     $stmt->close();
     $conn->close();
+    if (isAjaxRequest()) {
+        ajaxResponse(true, "User updated");
+    }
     header("Location: ../../admin_dashboard_users.php?user_update=success");
     exit();
 }
 
 $stmt->close();
 $conn->close();
+if (isAjaxRequest()) {
+    ajaxResponse(false, "Update failed", 500);
+}
 header("Location: ../../admin_dashboard_users.php?user_update=error");
 exit();
 ?>

@@ -336,6 +336,55 @@ function getAllUsers() {
     return $users;
 }
 
+function getUserAccessibilitySettings(int $userId): array {
+    $conn = dbConnect();
+    if (!$conn) {
+        return [
+            "accessibility_profile" => "none",
+            "a11y_settings_json" => ""
+        ];
+    }
+
+    $stmt = $conn->prepare("SELECT accessibility_profile, a11y_settings_json FROM Users WHERE id = ? LIMIT 1");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $row = $result && $result->num_rows > 0 ? $result->fetch_assoc() : null;
+    $stmt->close();
+    $conn->close();
+
+    if (!$row) {
+        return [
+            "accessibility_profile" => "none",
+            "a11y_settings_json" => ""
+        ];
+    }
+
+    return [
+        "accessibility_profile" => (string) ($row["accessibility_profile"] ?? "none"),
+        "a11y_settings_json" => (string) ($row["a11y_settings_json"] ?? "")
+    ];
+}
+
+function updateUserAccessibilitySettings(int $userId, string $profile, string $settingsJson): bool {
+    $allowedProfiles = ["none", "vision", "seizure", "adhd", "motor", "color_blind", "dyslexic"];
+    if (!in_array($profile, $allowedProfiles, true)) {
+        return false;
+    }
+
+    $conn = dbConnect();
+    if (!$conn) {
+        return false;
+    }
+
+    $stmt = $conn->prepare("UPDATE Users SET accessibility_profile = ?, a11y_settings_json = ? WHERE id = ?");
+    $stmt->bind_param("ssi", $profile, $settingsJson, $userId);
+    $ok = $stmt->execute();
+    $stmt->close();
+    $conn->close();
+    return $ok;
+}
+
 function getAllBookings() {
     $conn = dbConnect();
     if (!$conn) {

@@ -16,6 +16,7 @@ function setChatbotOpen(isOpen) {
 
     chatbotLauncher.setAttribute("aria-expanded", isOpen ? "true" : "false");
     chatbotPanel.hidden = !isOpen;
+    document.dispatchEvent(new CustomEvent("chatbot:toggle", { detail: { open: isOpen } }));
 
     if (isOpen && chatbotInput) {
         chatbotInput.focus();

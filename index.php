@@ -137,6 +137,89 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
                 </div>
             </div>
         </section>
+
+        <section id="how-booking-works" class="container py-5">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div>
+                    <h2 class="mb-1">How Booking Works</h2>
+                    <p class="text-muted mb-0">A simple 4-step flow to help users reserve an accessible room confidently.</p>
+                </div>
+                <a href="room_booking.php" class="btn btn-dark">Start Booking</a>
+            </div>
+            <div class="card section-card mb-4">
+                <div class="card-body">
+                    <h3 class="h5 mb-2">Save Accessibility Profile for Future Visits</h3>
+                    <p class="mb-2">Users can select an accessibility profile during registration and fine-tune settings from the profile page.</p>
+                    <p class="mb-0">Your selected options are saved to your account, so when you log in again, your preferred contrast mode, reading support, cursor style, and other accessibility settings are already applied.</p>
+                </div>
+            </div>
+            <div class="booking-timeline mb-4" aria-label="Booking steps timeline">
+                <article class="card section-card booking-step-card booking-timeline-item">
+                    <div class="card-body">
+                        <span class="booking-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M3 5h18v2H3V5Zm2 4h14v10H5V9Zm2 2v6h10v-6H7Z"/></svg>
+                        </span>
+                        <p class="small text-uppercase fw-semibold text-muted mb-2">Step 1</p>
+                        <h3 class="h5">Browse Rooms</h3>
+                        <p class="mb-3">Use filters to find rooms by capacity, equipment, and accessibility features.</p>
+                        <div class="step-image-set" role="img" aria-label="Browse rooms walkthrough image">
+                            <img src="assets/images/browse_rooms_normal.png" alt="Browse rooms view in normal mode" class="step-illustration contrast-image normal">
+                            <img src="assets/images/browse_rooms_dark.png" alt="Browse rooms view in dark mode" class="step-illustration contrast-image dark">
+                            <img src="assets/images/browse_rooms_high.png" alt="Browse rooms view in high contrast mode" class="step-illustration contrast-image high">
+                            <img src="assets/images/browse_rooms_inverted.png" alt="Browse rooms view in inverted mode" class="step-illustration contrast-image inverted">
+                        </div>
+                    </div>
+                </article>
+                <article class="card section-card booking-step-card booking-timeline-item">
+                    <div class="card-body">
+                        <span class="booking-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v18H4V4h3V2Zm11 8H6v10h12V10Z"/></svg>
+                        </span>
+                        <p class="small text-uppercase fw-semibold text-muted mb-2">Step 2</p>
+                        <h3 class="h5">Pick Date & Time</h3>
+                        <p class="mb-3">Select available slots and avoid conflicts with real-time booking availability.</p>
+                        <div class="step-image-set" role="img" aria-label="Book rooms timeline image">
+                            <img src="assets/images/book_rooms_normal.png" alt="Book rooms view in normal mode" class="step-illustration contrast-image normal">
+                            <img src="assets/images/book_rooms_dark.png" alt="Book rooms view in dark mode" class="step-illustration contrast-image dark">
+                            <img src="assets/images/book_rooms_high.png" alt="Book rooms view in high contrast mode" class="step-illustration contrast-image high">
+                            <img src="assets/images/book_rooms_inverted.png" alt="Book rooms view in inverted mode" class="step-illustration contrast-image inverted">
+                        </div>
+                    </div>
+                </article>
+                <article class="card section-card booking-step-card booking-timeline-item">
+                    <div class="card-body">
+                        <span class="booking-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 8-4v6h2V7L12 2Zm-6 9v5l6 3 6-3v-5l-6 3-6-3Z"/></svg>
+                        </span>
+                        <p class="small text-uppercase fw-semibold text-muted mb-2">Step 3</p>
+                        <h3 class="h5">Confirm Details</h3>
+                        <p class="mb-3">Review room details, pricing, and accessibility support before submission.</p>
+                        <div class="step-image-set" role="img" aria-label="Book rooms confirmation image">
+                            <img src="assets/images/book_rooms_normal.png" alt="Booking confirmation in normal mode" class="step-illustration contrast-image normal">
+                            <img src="assets/images/book_rooms_dark.png" alt="Booking confirmation in dark mode" class="step-illustration contrast-image dark">
+                            <img src="assets/images/book_rooms_high.png" alt="Booking confirmation in high contrast mode" class="step-illustration contrast-image high">
+                            <img src="assets/images/book_rooms_inverted.png" alt="Booking confirmation in inverted mode" class="step-illustration contrast-image inverted">
+                        </div>
+                    </div>
+                </article>
+                <article class="card section-card booking-step-card booking-timeline-item">
+                    <div class="card-body">
+                        <span class="booking-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M20 6h-3.2A5 5 0 0 0 7.2 6H4v16h16V6Zm-8-2a3 3 0 0 1 2.8 2H9.2A3 3 0 0 1 12 4Zm6 16H6V8h12v12Z"/></svg>
+                        </span>
+                        <p class="small text-uppercase fw-semibold text-muted mb-2">Step 4</p>
+                        <h3 class="h5">Manage Booking</h3>
+                        <p class="mb-3">Track upcoming reservations in your dashboard and update when needed.</p>
+                        <div class="step-image-set" role="img" aria-label="Manage booking image">
+                            <img src="assets/images/manage_bookings_normal.png" alt="Manage bookings view in normal mode" class="step-illustration contrast-image normal">
+                            <img src="assets/images/manage_bookings_dark.png" alt="Manage bookings view in dark mode" class="step-illustration contrast-image dark">
+                            <img src="assets/images/manage_bookings_high.png" alt="Manage bookings view in high contrast mode" class="step-illustration contrast-image high">
+                            <img src="assets/images/manage_bookings_inverted.png" alt="Manage bookings view in inverted mode" class="step-illustration contrast-image inverted">
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
     </main>
 
     <?php

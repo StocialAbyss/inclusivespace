@@ -3,107 +3,682 @@ if (yearTarget) {
     yearTarget.textContent = new Date().getFullYear();
 }
 
-const contrastToggle = document.getElementById("contrastToggle");
-const fontButtons = document.querySelectorAll("[data-font]");
-const cursorButtons = document.querySelectorAll("[data-cursor]");
-const a11yTopbar = document.getElementById("a11yTopbar");
-const a11yMobileToggle = document.getElementById("a11yMobileToggle");
 const root = document.documentElement;
+const shell = document.getElementById("a11yWidgetShell");
+const trigger = document.getElementById("a11yWidgetTrigger");
+const panel = document.getElementById("a11yWidgetPanel");
+const closeBtn = document.getElementById("a11yWidgetClose");
+const profileButtons = document.querySelectorAll("[data-profile]");
+const dyslexiaToggle = document.getElementById("a11yDyslexiaToggle");
+const readerToggle = document.getElementById("a11yReaderToggle");
+const readerStatus = document.getElementById("a11yReaderStatus");
+const readPageBtn = document.getElementById("a11yReadPage");
+const stopReadBtn = document.getElementById("a11yStopRead");
+const languageSelect = document.getElementById("a11yLanguage");
+const resetBtn = document.getElementById("a11yReset");
+const contrastButtons = document.querySelectorAll("[data-contrast-mode]");
+const placementButtons = document.querySelectorAll("[data-widget-pos]");
+const cursorButtons = document.querySelectorAll("[data-cursor-mode]");
+const fontButtons = document.querySelectorAll("[data-font-scale]");
+const a11yChatbotPanel = document.getElementById("chatbotPanel");
+const serverPayload = typeof window.serverA11ySettings === "object" && window.serverA11ySettings !== null ? window.serverA11ySettings : null;
 
-function setFontScale(scale) {
-    root.style.setProperty("--font-scale", String(scale));
-    localStorage.setItem("a11y_font_scale", String(scale));
+const storageKey = "a11y_widget_settings_v2";
+const defaults = {
+    contrastMode: "normal",
+    profile: "none",
+    dyslexia: false,
+    screenReader: false,
+    language: "en",
+    placement: "br",
+    cursorMode: "medium",
+    fontScale: 1
+};
+
+let settings = loadSettings();
+let readerEnabled = false;
+let googleTranslateReady = false;
+let lastSpoken = "";
+let lastSpeechAt = 0;
+let syncTimer = null;
+let suppressSync = true;
+
+function loadSettings() {
+    const raw = localStorage.getItem(storageKey);
+    let localSettings = null;
+    try {
+        localSettings = raw ? JSON.parse(raw) : null;
+    } catch {
+        localSettings = null;
+    }
+
+    if (serverPayload && typeof serverPayload.settings === "object" && serverPayload.settings !== null) {
+        const merged = {
+            ...defaults,
+            ...serverPayload.settings,
+            ...(localSettings && typeof localSettings === "object" ? localSettings : {})
+        };
+        if (typeof serverPayload.profile === "string" && serverPayload.profile.trim() !== "" && (!localSettings || typeof localSettings.profile === "undefined")) {
+            merged.profile = serverPayload.profile;
+        }
+        localStorage.setItem(storageKey, JSON.stringify(merged));
+        return merged;
+    }
+
+    return { ...defaults, ...(localSettings && typeof localSettings === "object" ? localSettings : {}) };
 }
 
-function setContrast(enabled) {
-    root.classList.toggle("a11y-contrast", enabled);
-    localStorage.setItem("a11y_contrast", enabled ? "1" : "0");
-    window.dispatchEvent(new CustomEvent("a11yContrastChanged", { detail: { enabled } }));
-}
-
-function setCursor(mode) {
-    root.classList.remove("a11y-cursor-large", "a11y-cursor-yellow");
-    if (mode === "large") {
-        root.classList.add("a11y-cursor-large");
-    }
-    if (mode === "yellow") {
-        root.classList.add("a11y-cursor-yellow");
-    }
-    localStorage.setItem("a11y_cursor", mode);
-}
-
-function loadA11ySettings() {
-    const savedScale = localStorage.getItem("a11y_font_scale");
-    const savedContrast = localStorage.getItem("a11y_contrast");
-    const savedCursor = localStorage.getItem("a11y_cursor");
-
-    if (savedScale) {
-        setFontScale(savedScale);
-    }
-    setContrast(savedContrast === "1");
-    if (savedCursor) {
-        setCursor(savedCursor);
+function saveSettings() {
+    localStorage.setItem(storageKey, JSON.stringify(settings));
+    if (!suppressSync) {
+        scheduleServerSync();
     }
 }
 
-if (contrastToggle) {
-    contrastToggle.addEventListener("click", () => {
-        setContrast(!root.classList.contains("a11y-contrast"));
+function scheduleServerSync() {
+    if (!serverPayload) {
+        return;
+    }
+    if (syncTimer) {
+        window.clearTimeout(syncTimer);
+    }
+    syncTimer = window.setTimeout(() => {
+        syncTimer = null;
+        syncServerSettings();
+    }, 280);
+}
+
+function syncServerSettings() {
+    if (!serverPayload) {
+        return;
+    }
+    fetch("actions/auth/process_a11y_settings.php", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            profile: settings.profile,
+            settings
+        })
+    }).catch(() => {
+        // Keep UI responsive even if save fails; next change retries.
     });
 }
 
-if (a11yMobileToggle && a11yTopbar) {
-    const toggleMenu = (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const isOpen = a11yTopbar.classList.toggle("is-open");
-        a11yMobileToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    };
+function setPanelOpen(isOpen) {
+    panel.classList.toggle("is-open", isOpen);
+    trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+}
 
-    a11yMobileToggle.addEventListener("click", toggleMenu);
+function setActiveButton(nodeList, matchAttr, value) {
+    nodeList.forEach((button) => {
+        const isActive = button.getAttribute(matchAttr) === value;
+        button.classList.toggle("is-active", isActive);
+        button.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+}
 
-    document.addEventListener("click", (event) => {
-        if (!a11yTopbar.classList.contains("is-open")) {
+function announce(text) {
+    if (readerStatus) {
+        readerStatus.textContent = text;
+    }
+}
+
+function setContrastMode(mode) {
+    settings.contrastMode = mode;
+    root.classList.remove("a11y-dark", "a11y-contrast", "a11y-invert");
+
+    if (mode === "dark") {
+        root.classList.add("a11y-dark");
+    }
+    if (mode === "high") {
+        root.classList.add("a11y-contrast");
+    }
+    if (mode === "invert") {
+        root.classList.add("a11y-invert");
+    }
+
+    setActiveButton(contrastButtons, "data-contrast-mode", mode);
+    saveSettings();
+    window.dispatchEvent(new CustomEvent("a11yContrastChanged", { detail: { enabled: mode === "high", mode } }));
+    window.dispatchEvent(new CustomEvent("a11yModeChanged", { detail: { mode } }));
+}
+
+function setPlacement(pos) {
+    settings.placement = pos;
+    applyPlacementForLayout();
+    setActiveButton(placementButtons, "data-widget-pos", pos);
+    saveSettings();
+}
+
+function getEffectivePlacement() {
+    const chatbotOpen = a11yChatbotPanel instanceof HTMLElement ? !a11yChatbotPanel.hidden : false;
+    if (!chatbotOpen) {
+        return settings.placement;
+    }
+    if (settings.placement === "br") {
+        return "tr";
+    }
+    if (settings.placement === "bl") {
+        return "tl";
+    }
+    return settings.placement;
+}
+
+function applyPlacementForLayout() {
+    const effectivePlacement = getEffectivePlacement();
+    shell.classList.remove("pos-br", "pos-bl", "pos-tr", "pos-tl");
+    shell.classList.add(`pos-${effectivePlacement}`);
+    root.setAttribute("data-a11y-pos", effectivePlacement);
+}
+
+function setCursorMode(mode) {
+    settings.cursorMode = mode;
+    root.classList.remove("a11y-cursor-medium", "a11y-cursor-large");
+    if (mode === "medium") {
+        root.classList.add("a11y-cursor-medium");
+    }
+    if (mode === "large") {
+        root.classList.add("a11y-cursor-large");
+    }
+    setActiveButton(cursorButtons, "data-cursor-mode", mode);
+    saveSettings();
+}
+
+function setFontScale(scale) {
+    const normalized = Math.max(0.9, Math.min(1.8, Number(scale) || 1));
+    settings.fontScale = normalized;
+    root.style.setProperty("--font-scale", String(normalized));
+    setActiveButton(fontButtons, "data-font-scale", String(normalized));
+    saveSettings();
+}
+
+function setDyslexia(enabled) {
+    if (settings.profile === "dyslexic" && !enabled) {
+        enabled = true;
+    }
+    settings.dyslexia = enabled;
+    root.classList.toggle("a11y-dyslexia", enabled);
+    syncDyslexiaToggleAvailability();
+    saveSettings();
+}
+
+function syncDyslexiaToggleAvailability() {
+    if (!dyslexiaToggle) {
+        return;
+    }
+    const lockedByProfile = settings.profile === "dyslexic";
+    dyslexiaToggle.disabled = lockedByProfile;
+    dyslexiaToggle.classList.toggle("is-locked", lockedByProfile);
+    if (lockedByProfile) {
+        dyslexiaToggle.textContent = "Included";
+        dyslexiaToggle.setAttribute("aria-pressed", "true");
+        dyslexiaToggle.classList.add("is-on");
+        return;
+    }
+    dyslexiaToggle.textContent = settings.dyslexia ? "On" : "Off";
+    dyslexiaToggle.setAttribute("aria-pressed", settings.dyslexia ? "true" : "false");
+    dyslexiaToggle.classList.toggle("is-on", settings.dyslexia);
+}
+
+function setReader(enabled) {
+    settings.screenReader = enabled;
+    readerEnabled = enabled;
+    root.classList.toggle("a11y-screen-reader", enabled);
+    if (readerToggle) {
+        readerToggle.textContent = enabled ? "On" : "Off";
+        readerToggle.setAttribute("aria-pressed", enabled ? "true" : "false");
+        readerToggle.classList.toggle("is-on", enabled);
+    }
+    if (!enabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+    announce(enabled ? "Screen reader enabled." : "Screen reader disabled.");
+    if (enabled) {
+        readPageContent();
+    }
+    saveSettings();
+}
+
+function speakText(text) {
+    const normalized = String(text || "").replace(/\s+/g, " ").trim();
+    if (!normalized || !("speechSynthesis" in window)) {
+        return;
+    }
+
+    const now = Date.now();
+    if (normalized === lastSpoken && now - lastSpeechAt < 1300) {
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(normalized.slice(0, 280));
+    utterance.lang = settings.language === "en" ? "en-US" : settings.language;
+    utterance.rate = 0.97;
+    utterance.pitch = 1;
+    window.speechSynthesis.speak(utterance);
+    lastSpoken = normalized;
+    lastSpeechAt = now;
+}
+
+function announceSetting(text) {
+    announce(text);
+    if (readerEnabled) {
+        speakText(text);
+    }
+}
+
+function getReadableTextFromElement(element) {
+    if (!(element instanceof HTMLElement)) {
+        return "";
+    }
+    const aria = element.getAttribute("aria-label");
+    if (aria && aria.trim() !== "") {
+        return aria.trim();
+    }
+    if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
+        if (element.labels && element.labels.length > 0) {
+            return `${element.labels[0].textContent || "Input"}: ${element.value || element.placeholder || ""}`;
+        }
+        return element.value || element.placeholder || element.name || "Input field";
+    }
+    return element.textContent ? element.textContent.trim() : "";
+}
+
+function isInsideA11yWidget(node) {
+    if (!shell || !(node instanceof Node)) {
+        return false;
+    }
+    return shell.contains(node);
+}
+
+function speakSelectionIfAny() {
+    if (!readerEnabled) {
+        return;
+    }
+    const selection = window.getSelection();
+    if (!selection) {
+        return;
+    }
+    const text = selection.toString().trim();
+    if (text.length > 1) {
+        speakText(text);
+        announce("Reading highlighted text.");
+    }
+}
+
+function readPageContent() {
+    if (!readerEnabled) {
+        return;
+    }
+    const chunks = [];
+    const sourceRoot = document.querySelector("main") || document.body;
+    const nodes = sourceRoot.querySelectorAll("h1, h2, h3, p, li, label, button, a");
+    nodes.forEach((node) => {
+        if (isInsideA11yWidget(node)) {
             return;
         }
+        const text = node.textContent ? node.textContent.trim() : "";
+        if (text.length > 1) {
+            chunks.push(text);
+        }
+    });
+    if (chunks.length === 0) {
+        return;
+    }
+    speakText(chunks.slice(0, 45).join(". "));
+    announce("Reading page content.");
+}
+
+function setSeizureSafeMotion(disable) {
+    const carousels = document.querySelectorAll(".carousel");
+    carousels.forEach((carousel) => {
+        if (!(carousel instanceof HTMLElement)) {
+            return;
+        }
+        if (disable) {
+            if (!carousel.dataset.a11yOriginalRide) {
+                carousel.dataset.a11yOriginalRide = carousel.getAttribute("data-bs-ride") || "";
+            }
+            if (!carousel.dataset.a11yOriginalInterval) {
+                carousel.dataset.a11yOriginalInterval = carousel.getAttribute("data-bs-interval") || "";
+            }
+            carousel.setAttribute("data-bs-ride", "false");
+            carousel.setAttribute("data-bs-interval", "false");
+            if (window.bootstrap && window.bootstrap.Carousel) {
+                const instance = window.bootstrap.Carousel.getOrCreateInstance(carousel);
+                instance.pause();
+            }
+            return;
+        }
+        if (carousel.dataset.a11yOriginalRide) {
+            carousel.setAttribute("data-bs-ride", carousel.dataset.a11yOriginalRide);
+        }
+        if (carousel.dataset.a11yOriginalInterval) {
+            carousel.setAttribute("data-bs-interval", carousel.dataset.a11yOriginalInterval);
+        }
+    });
+}
+
+function applyProfile(profile) {
+    settings.profile = profile;
+    applyProfileVisualStates(profile);
+
+    if (profile === "vision") {
+        setContrastMode("high");
+        setDyslexia(true);
+        setCursorMode("large");
+        setFontScale(1.2);
+        announceSetting("Vision impaired profile enabled.");
+    }
+    if (profile === "seizure") {
+        setContrastMode("normal");
+        setDyslexia(false);
+        setCursorMode("medium");
+        root.classList.add("a11y-reduce-motion");
+        setSeizureSafeMotion(true);
+        announceSetting("Seizure safe profile enabled.");
+    }
+    if (profile === "adhd") {
+        setContrastMode("normal");
+        setDyslexia(false);
+        setCursorMode("medium");
+        setFontScale(1.06);
+        root.classList.add("a11y-focus-mode");
+        announceSetting("ADHD friendly profile enabled.");
+    }
+    if (profile === "motor") {
+        setContrastMode("normal");
+        setDyslexia(false);
+        setCursorMode("large");
+        setFontScale(1.08);
+        root.classList.add("a11y-motor");
+        announceSetting("Motor impaired profile enabled.");
+    }
+    if (profile === "color_blind") {
+        setContrastMode("high");
+        setDyslexia(false);
+        setCursorMode("medium");
+        setFontScale(1.05);
+        root.classList.add("a11y-colorblind");
+        announceSetting("Color blind friendly profile enabled.");
+    }
+    if (profile === "dyslexic") {
+        setContrastMode("normal");
+        setDyslexia(true);
+        setCursorMode("medium");
+        setFontScale(1.15);
+        announceSetting("Dyslexic friendly profile enabled.");
+    }
+    if (profile === "none") {
+        setContrastMode("normal");
+        setDyslexia(false);
+        setCursorMode("medium");
+        setFontScale(1);
+        announceSetting("Accessibility profile reset.");
+    }
+
+    setActiveButton(profileButtons, "data-profile", profile);
+    syncDyslexiaToggleAvailability();
+    saveSettings();
+}
+
+function applyProfileVisualStates(profile) {
+    root.classList.remove("a11y-reduce-motion", "a11y-focus-mode", "a11y-motor", "a11y-colorblind");
+    setSeizureSafeMotion(false);
+
+    if (profile === "seizure") {
+        root.classList.add("a11y-reduce-motion");
+        setSeizureSafeMotion(true);
+    }
+    if (profile === "adhd") {
+        root.classList.add("a11y-focus-mode");
+    }
+    if (profile === "motor") {
+        root.classList.add("a11y-motor");
+    }
+    if (profile === "color_blind") {
+        root.classList.add("a11y-colorblind");
+    }
+}
+
+function readPageAloud() {
+    if (!readerEnabled) {
+        announce("Enable screen reader first.");
+        return;
+    }
+    const selection = window.getSelection();
+    const selected = selection ? selection.toString().trim() : "";
+    if (selected.length > 1) {
+        speakText(selected);
+        announce("Reading highlighted text.");
+        return;
+    }
+    readPageContent();
+}
+
+function setLanguage(lang) {
+    settings.language = lang;
+    root.setAttribute("lang", lang);
+    if (languageSelect) {
+        languageSelect.value = lang;
+    }
+    saveSettings();
+    applyGoogleTranslate(lang);
+}
+
+function applyGoogleTranslate(lang) {
+    if (!googleTranslateReady) {
+        return;
+    }
+    const combo = document.querySelector(".goog-te-combo");
+    if (!combo) {
+        return;
+    }
+    combo.value = lang;
+    combo.dispatchEvent(new Event("change"));
+}
+
+function loadGoogleTranslate() {
+    if (window.google && window.google.translate && window.google.translate.TranslateElement) {
+        initGoogleTranslate();
+        return;
+    }
+    window.googleTranslateElementInit = () => {
+        initGoogleTranslate();
+    };
+    const script = document.createElement("script");
+    script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+    script.defer = true;
+    document.body.appendChild(script);
+}
+
+function initGoogleTranslate() {
+    const host = document.getElementById("google_translate_element");
+    if (!host) {
+        return;
+    }
+    // @ts-ignore
+    new window.google.translate.TranslateElement(
+        {
+            pageLanguage: "en",
+            autoDisplay: false,
+            includedLanguages: "en,zh-CN,ms,ta,es"
+        },
+        "google_translate_element"
+    );
+    googleTranslateReady = true;
+    setTimeout(() => applyGoogleTranslate(settings.language), 350);
+}
+
+function resetAll() {
+    settings = { ...defaults };
+    applySettings();
+}
+
+function applySettings() {
+    setContrastMode(settings.contrastMode);
+    setPlacement(settings.placement);
+    setCursorMode(settings.cursorMode || "medium");
+    setFontScale(settings.fontScale || 1);
+    setDyslexia(Boolean(settings.dyslexia));
+    setReader(Boolean(settings.screenReader));
+    applyProfileVisualStates(settings.profile || "none");
+    setActiveButton(profileButtons, "data-profile", settings.profile || "none");
+    setLanguage(settings.language);
+}
+
+    if (shell && trigger && panel) {
+    trigger.addEventListener("click", () => {
+        setPanelOpen(!panel.classList.contains("is-open"));
+    });
+
+    if (closeBtn) {
+        closeBtn.addEventListener("click", () => setPanelOpen(false));
+    }
+
+    document.addEventListener("click", (event) => {
         const target = event.target;
         if (!(target instanceof Node)) {
             return;
         }
-        if (a11yTopbar.contains(target) || a11yMobileToggle.contains(target)) {
+        if (shell.contains(target)) {
             return;
         }
-        a11yTopbar.classList.remove("is-open");
-        a11yMobileToggle.setAttribute("aria-expanded", "false");
-    });
-
-    window.addEventListener("resize", () => {
-        if (window.innerWidth > 767.98) {
-            a11yTopbar.classList.remove("is-open");
-            a11yMobileToggle.setAttribute("aria-expanded", "false");
-        }
+        setPanelOpen(false);
     });
 
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
-            a11yTopbar.classList.remove("is-open");
-            a11yMobileToggle.setAttribute("aria-expanded", "false");
+            setPanelOpen(false);
+            return;
+        }
+        if (event.key === "Tab" && readerEnabled) {
+            window.setTimeout(() => {
+                const target = document.activeElement;
+                const text = getReadableTextFromElement(target);
+                if (text) {
+                    speakText(text);
+                    announce(`Reading focused item: ${text.slice(0, 60)}.`);
+                }
+            }, 0);
         }
     });
+
+    document.addEventListener("selectionchange", () => {
+        speakSelectionIfAny();
+    });
+
+    document.addEventListener("mouseup", () => {
+        speakSelectionIfAny();
+    });
+
+    shell.addEventListener("click", (event) => {
+        if (!readerEnabled) {
+            return;
+        }
+        const target = event.target;
+        const text = getReadableTextFromElement(target);
+        if (text) {
+            speakText(text);
+            announce(`Reading menu item: ${text.slice(0, 70)}.`);
+        }
+    });
+
+    contrastButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const mode = button.getAttribute("data-contrast-mode") || "normal";
+            setContrastMode(mode);
+            const modeLabel = mode === "invert" ? "Inverted contrast mode enabled." : `${mode.charAt(0).toUpperCase()}${mode.slice(1)} mode enabled.`;
+            announceSetting(modeLabel);
+        });
+    });
+
+    placementButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const pos = button.getAttribute("data-widget-pos") || "br";
+            setPlacement(pos);
+            announceSetting(`Widget moved to ${button.textContent || "selected"} position.`);
+        });
+    });
+
+    if (a11yChatbotPanel instanceof HTMLElement) {
+        const syncPositionAgainstChatbot = () => {
+            applyPlacementForLayout();
+        };
+        const observer = new MutationObserver(syncPositionAgainstChatbot);
+        observer.observe(a11yChatbotPanel, { attributes: true, attributeFilter: ["hidden"] });
+        document.addEventListener("chatbot:toggle", syncPositionAgainstChatbot);
+    }
+
+    cursorButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const mode = button.getAttribute("data-cursor-mode") || "medium";
+            setCursorMode(mode);
+            announceSetting(`${mode.charAt(0).toUpperCase()}${mode.slice(1)} cursor enabled.`);
+        });
+    });
+
+    fontButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const scale = button.getAttribute("data-font-scale") || "1";
+            setFontScale(scale);
+            announceSetting(`Font size set to ${scale} times.`);
+        });
+    });
+
+    profileButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const profile = button.getAttribute("data-profile") || "none";
+            applyProfile(profile);
+        });
+    });
+
+    if (dyslexiaToggle) {
+        dyslexiaToggle.addEventListener("click", () => {
+            if (settings.profile === "dyslexic") {
+                announceSetting("Dyslexia mode is included in Dyslexic profile.");
+                return;
+            }
+            const enabled = !settings.dyslexia;
+            setDyslexia(enabled);
+            announceSetting(enabled ? "Dyslexia friendly mode enabled." : "Dyslexia friendly mode disabled.");
+        });
+    }
+
+    if (readerToggle) {
+        readerToggle.addEventListener("click", () => {
+            const enabled = !settings.screenReader;
+            setReader(enabled);
+        });
+    }
+
+    if (readPageBtn) {
+        readPageBtn.addEventListener("click", readPageAloud);
+    }
+
+    if (stopReadBtn) {
+        stopReadBtn.addEventListener("click", () => {
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+            announce("Reading stopped.");
+        });
+    }
+
+    if (languageSelect) {
+        languageSelect.addEventListener("change", () => {
+            setLanguage(languageSelect.value);
+        });
+    }
+
+    if (resetBtn) {
+        resetBtn.addEventListener("click", resetAll);
+    }
+
+    applySettings();
+    syncDyslexiaToggleAvailability();
+    suppressSync = false;
+    loadGoogleTranslate();
 }
-
-fontButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-        const scale = button.dataset.font || "1";
-        setFontScale(scale);
-    });
-});
-
-cursorButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-        const mode = button.dataset.cursor || "default";
-        setCursor(mode);
-    });
-});
-
-loadA11ySettings();

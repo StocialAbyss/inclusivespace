@@ -4,6 +4,8 @@ require_once "inc/auth.php";
 require_once "inc/database.php";
 requireAdmin();
 $users = getAllUsers();
+$adminUsers = array_values(array_filter($users, static fn($u) => ($u["role"] ?? "user") === "admin"));
+$regularUsers = array_values(array_filter($users, static fn($u) => ($u["role"] ?? "user") !== "admin"));
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -60,33 +62,73 @@ $users = getAllUsers();
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm">
+    <div class="alert alert-success d-none" id="adminUsersNotice" role="status" aria-live="polite"></div>
+
+    <div class="card border-0 shadow-sm mb-4">
         <div class="card-body">
-            <h2 class="h5">All Users</h2>
+            <h2 class="h5">Admin Users</h2>
             <div class="table-responsive">
-                <table class="table align-middle">
-                    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
-                    <tbody>
-                    <?php foreach ($users as $user): ?>
+                <table class="table align-middle sortable-users-table" data-table-name="admin">
+                    <thead><tr><th data-sort="string">Name</th><th data-sort="string">Email</th><th data-sort="string">Role</th><th data-sort="string">Status</th><th>Actions</th></tr></thead>
+                    <tbody id="adminUsersBody">
+                    <?php foreach ($adminUsers as $user): ?>
                         <tr>
-                            <form action="actions/admin_dashboard/process_admin_update_user.php" method="post" class="d-contents">
+                            <form action="actions/admin_dashboard/process_admin_update_user.php" method="post" class="d-contents admin-user-update-form" data-user-row data-user-id="<?php echo (int) $user['id']; ?>">
                                 <input type="hidden" name="user_id" value="<?php echo (int) $user['id']; ?>">
                                 <td><input class="form-control form-control-sm" name="user_name" value="<?php echo htmlspecialchars($user['name']); ?>" aria-label="Edit full name for <?php echo htmlspecialchars($user['email']); ?>" required></td>
                                 <td><input class="form-control form-control-sm" name="user_email" type="email" value="<?php echo htmlspecialchars($user['email']); ?>" aria-label="Edit email for <?php echo htmlspecialchars($user['name']); ?>" required></td>
                                 <td>
-                                    <select class="form-select form-select-sm" name="user_role" aria-label="Edit role for <?php echo htmlspecialchars($user['name']); ?>">
+                                    <select class="form-select form-select-sm admin-user-role" name="user_role" aria-label="Edit role for <?php echo htmlspecialchars($user['name']); ?>">
                                         <option value="user" <?php echo $user['role'] === 'user' ? 'selected' : ''; ?>>User</option>
                                         <option value="admin" <?php echo $user['role'] === 'admin' ? 'selected' : ''; ?>>Admin</option>
                                     </select>
                                 </td>
                                 <td>
-                                    <select class="form-select form-select-sm" name="user_status" aria-label="Edit account status for <?php echo htmlspecialchars($user['name']); ?>">
+                                    <select class="form-select form-select-sm admin-user-status" name="user_status" aria-label="Edit account status for <?php echo htmlspecialchars($user['name']); ?>">
                                         <option value="active" <?php echo ($user['status'] ?? 'active') === 'active' ? 'selected' : ''; ?>>Active</option>
                                         <option value="suspended" <?php echo ($user['status'] ?? 'active') === 'suspended' ? 'selected' : ''; ?>>Suspended</option>
                                     </select>
                                 </td>
                                 <td class="d-flex gap-2">
-                                    <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary admin-user-save-btn">Save</button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger user-delete-btn" data-user-id="<?php echo (int) $user['id']; ?>" data-user-name="<?php echo htmlspecialchars($user['name']); ?>">Delete</button>
+                                </td>
+                            </form>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <h2 class="h5">Regular Users</h2>
+            <div class="table-responsive">
+                <table class="table align-middle sortable-users-table" data-table-name="regular">
+                    <thead><tr><th data-sort="string">Name</th><th data-sort="string">Email</th><th data-sort="string">Role</th><th data-sort="string">Status</th><th>Actions</th></tr></thead>
+                    <tbody id="regularUsersBody">
+                    <?php foreach ($regularUsers as $user): ?>
+                        <tr>
+                            <form action="actions/admin_dashboard/process_admin_update_user.php" method="post" class="d-contents admin-user-update-form" data-user-row data-user-id="<?php echo (int) $user['id']; ?>">
+                                <input type="hidden" name="user_id" value="<?php echo (int) $user['id']; ?>">
+                                <td><input class="form-control form-control-sm" name="user_name" value="<?php echo htmlspecialchars($user['name']); ?>" aria-label="Edit full name for <?php echo htmlspecialchars($user['email']); ?>" required></td>
+                                <td><input class="form-control form-control-sm" name="user_email" type="email" value="<?php echo htmlspecialchars($user['email']); ?>" aria-label="Edit email for <?php echo htmlspecialchars($user['name']); ?>" required></td>
+                                <td>
+                                    <select class="form-select form-select-sm admin-user-role" name="user_role" aria-label="Edit role for <?php echo htmlspecialchars($user['name']); ?>">
+                                        <option value="user" <?php echo $user['role'] === 'user' ? 'selected' : ''; ?>>User</option>
+                                        <option value="admin" <?php echo $user['role'] === 'admin' ? 'selected' : ''; ?>>Admin</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <select class="form-select form-select-sm admin-user-status" name="user_status" aria-label="Edit account status for <?php echo htmlspecialchars($user['name']); ?>">
+                                        <option value="active" <?php echo ($user['status'] ?? 'active') === 'active' ? 'selected' : ''; ?>>Active</option>
+                                        <option value="suspended" <?php echo ($user['status'] ?? 'active') === 'suspended' ? 'selected' : ''; ?>>Suspended</option>
+                                    </select>
+                                </td>
+                                <td class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary admin-user-save-btn">Save</button>
                                     <button type="button" class="btn btn-sm btn-outline-danger user-delete-btn" data-user-id="<?php echo (int) $user['id']; ?>" data-user-name="<?php echo htmlspecialchars($user['name']); ?>">Delete</button>
                                 </td>
                             </form>
@@ -113,6 +155,6 @@ $users = getAllUsers();
     </div>
 </main>
 <?php include "inc/footer.inc.php"; ?>
-<script src="assets/js/admin-users.js" defer></script>
+<script src="assets/js/admin-users.js?v=3" defer></script>
 </body>
 </html>

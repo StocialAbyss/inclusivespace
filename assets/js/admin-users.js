@@ -1,6 +1,9 @@
 const deleteUserModal = document.getElementById("deleteUserModal");
 const deleteUserId = document.getElementById("deleteUserId");
 const deleteUserMessage = document.getElementById("deleteUserMessage");
+const adminUsersBody = document.getElementById("adminUsersBody");
+const regularUsersBody = document.getElementById("regularUsersBody");
+const adminUsersNotice = document.getElementById("adminUsersNotice");
 
 document.querySelectorAll(".user-delete-btn").forEach((button) => {
     button.addEventListener("click", () => {
@@ -18,4 +21,153 @@ document.querySelectorAll(".user-delete-btn").forEach((button) => {
         const modal = new bootstrap.Modal(deleteUserModal);
         modal.show();
     });
+});
+
+function showUsersNotice(message) {
+    if (!adminUsersNotice) {
+        return;
+    }
+    adminUsersNotice.textContent = message;
+    adminUsersNotice.classList.remove("d-none");
+    window.setTimeout(() => {
+        adminUsersNotice.classList.add("d-none");
+    }, 2200);
+}
+
+function sortUsersTable(table, colIndex, type, ascending) {
+    const tbody = table.querySelector("tbody");
+    if (!tbody) {
+        return;
+    }
+    const rows = Array.from(tbody.querySelectorAll("tr"));
+
+    const extractComparableText = (row) => {
+        const cells = row.querySelectorAll("td");
+        const cell = cells[colIndex];
+        if (!cell) {
+            return "";
+        }
+        const input = cell.querySelector("input, select, textarea");
+        if (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement) {
+            return (input.value || "").trim();
+        }
+        if (input instanceof HTMLSelectElement) {
+            return (input.value || "").trim();
+        }
+        return (cell.textContent || "").trim();
+    };
+
+    rows.sort((a, b) => {
+        const aText = extractComparableText(a);
+        const bText = extractComparableText(b);
+        if (type === "number") {
+            const aNum = Number(aText.replace(/[^0-9.]/g, "")) || 0;
+            const bNum = Number(bText.replace(/[^0-9.]/g, "")) || 0;
+            return ascending ? aNum - bNum : bNum - aNum;
+        }
+        return ascending ? aText.localeCompare(bText) : bText.localeCompare(aText);
+    });
+    rows.forEach((row) => tbody.appendChild(row));
+}
+
+function setupTableSort(table) {
+    const headers = Array.from(table.querySelectorAll("th[data-sort]"));
+    table.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) {
+            return;
+        }
+        const header = target.closest("th[data-sort]");
+        if (!(header instanceof HTMLTableCellElement)) {
+            return;
+        }
+        const index = headers.indexOf(header);
+        if (index < 0) {
+            return;
+        }
+        const type = header.dataset.sort || "string";
+        const ascending = !header.classList.contains("sort-asc");
+        headers.forEach((h) => h.classList.remove("sort-asc", "sort-desc"));
+        header.classList.add(ascending ? "sort-asc" : "sort-desc");
+        sortUsersTable(table, index, type, ascending);
+    });
+}
+
+async function persistUserForm(form) {
+    const formData = new FormData(form);
+    const response = await fetch(form.action, {
+        method: "POST",
+        headers: {
+            "X-Requested-With": "XMLHttpRequest"
+        },
+        body: formData
+    });
+
+    let payload = null;
+    try {
+        payload = await response.json();
+    } catch {
+        payload = null;
+    }
+
+    if (!response.ok || !payload || !payload.ok) {
+        throw new Error("Unable to update user");
+    }
+
+    return payload;
+}
+
+function moveRowToTargetTable(form, roleValue) {
+    const row = form.closest("tr");
+    if (!row) {
+        return;
+    }
+
+    if (roleValue === "admin" && adminUsersBody) {
+        adminUsersBody.appendChild(row);
+        return;
+    }
+    if (regularUsersBody) {
+        regularUsersBody.appendChild(row);
+    }
+}
+
+document.querySelectorAll(".sortable-users-table").forEach(setupTableSort);
+
+document.querySelectorAll(".admin-user-update-form").forEach((form) => {
+    const roleSelect = form.querySelector(".admin-user-role");
+    const statusSelect = form.querySelector(".admin-user-status");
+    const saveButton = form.querySelector(".admin-user-save-btn");
+
+    const submitUpdate = async () => {
+        if (!(roleSelect instanceof HTMLSelectElement)) {
+            return;
+        }
+        if (saveButton instanceof HTMLButtonElement) {
+            saveButton.disabled = true;
+        }
+        try {
+            await persistUserForm(form);
+            moveRowToTargetTable(form, roleSelect.value);
+            showUsersNotice("User details updated.");
+        } catch {
+            showUsersNotice("Update failed. Please try again.");
+        } finally {
+            if (saveButton instanceof HTMLButtonElement) {
+                saveButton.disabled = false;
+            }
+        }
+    };
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        submitUpdate();
+    });
+
+    if (roleSelect) {
+        roleSelect.addEventListener("change", submitUpdate);
+    }
+    if (statusSelect) {
+        statusSelect.addEventListener("change", submitUpdate);
+    }
 });

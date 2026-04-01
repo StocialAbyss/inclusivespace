@@ -42,9 +42,11 @@ if ($flow === 'login') {
     $_SESSION["lname"] = "";
     $_SESSION["email"] = $_SESSION["pending_email"];
     $_SESSION["role"] = $_SESSION["pending_role"];
+    $_SESSION["a11y_profile"] = $_SESSION["pending_a11y_profile"] ?? "none";
+    $_SESSION["a11y_settings_json"] = $_SESSION["pending_a11y_settings_json"] ?? "";
 
     // Clear pending data
-    unset($_SESSION['pending_user_id'], $_SESSION['pending_fname'], $_SESSION['pending_lname'], $_SESSION['pending_email'], $_SESSION['pending_role']);
+    unset($_SESSION['pending_user_id'], $_SESSION['pending_fname'], $_SESSION['pending_lname'], $_SESSION['pending_email'], $_SESSION['pending_role'], $_SESSION['pending_a11y_profile'], $_SESSION['pending_a11y_settings_json']);
     unset($_SESSION['login_otp'], $_SESSION['login_otp_time']);
 
     header("Location: ../../index.php");
