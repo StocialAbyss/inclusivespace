@@ -71,11 +71,11 @@
                                                 </button>
                                             </div>
                                             <div class="progress mt-2" style="height: 5px;">
-                                                <div id="password-strength-bar" class="progress-bar" role="progressbar" style="width: 0%; transition: width 0.3s ease, background-color 0.3s ease;"></div>
+                                               <div id="password-strength-bar" class="progress-bar" role="progressbar" aria-label="Password strength" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%; transition: width 0.3s ease, background-color 0.3s ease;"></div>
                                             </div>
                                             <div id="password-strength-text" class="form-text small mt-1 mb-0">Must be 8 to 45 characters long.</div>
-                                            <div class="invalid-feedback">Password is required (8–45 characters).</div>
-                                        </div>
+                                            <div class="invalid-feedback" id="password-feedback">Password is required.</div>
+                                            </div>
                                         <div class="col-md-6">
                                             <label for="confirm_password" class="form-label small fw-semibold">Confirm Password</label>
                                             <div class="input-group">
@@ -120,6 +120,28 @@
         const forms = document.querySelectorAll('form');
         forms.forEach(form => {
             form.addEventListener('submit', event => {
+                const pwdField = document.getElementById('reg_password');
+                const feedback = document.getElementById('password-feedback');
+                if (pwdField) {
+                    const v = pwdField.value;
+                    const isStrong = v.length >= 8 && /[A-Z]/.test(v) && /[a-z]/.test(v) && /[0-9]/.test(v) && /[^a-zA-Z0-9]/.test(v);
+                    if (!v) {
+                        pwdField.setCustomValidity('Password is required.');
+                        if (feedback) feedback.textContent = 'Password is required.';
+                    } else if (!isStrong) {
+                        const missing = [];
+                        if (v.length < 8) missing.push('8+ characters');
+                        if (!/[A-Z]/.test(v)) missing.push('uppercase letter');
+                        if (!/[a-z]/.test(v)) missing.push('lowercase letter');
+                        if (!/[0-9]/.test(v)) missing.push('number');
+                        if (!/[^a-zA-Z0-9]/.test(v)) missing.push('special character');
+                        pwdField.setCustomValidity('Password needs: ' + missing.join(', '));
+                        if (feedback) feedback.textContent = 'Password needs: ' + missing.join(', ');
+                    } else {
+                        pwdField.setCustomValidity('');
+                    }
+                }
+
                 if (!form.checkValidity()) {
                     event.preventDefault();
                     event.stopPropagation();
@@ -133,28 +155,54 @@
     const pwd = document.getElementById('reg_password');
     const bar = document.getElementById('password-strength-bar');
     const txt = document.getElementById('password-strength-text');
+    const pwdFeedback = document.getElementById('password-feedback');
 
     if (pwd && bar) {
         pwd.addEventListener('input', e => {
             const v = e.target.value;
 
-            // 1. Green/Red Box Validation (Minimum 8 chars)
-            if (v.length >= 8) {
+            const hasLength = v.length >= 8;
+            const hasUpper = /[A-Z]/.test(v);
+            const hasLower = /[a-z]/.test(v);
+            const hasNumber = /[0-9]/.test(v);
+            const hasSymbol = /[^a-zA-Z0-9]/.test(v);
+            const score = hasLength + hasUpper + hasLower + hasNumber + hasSymbol;
+            const isStrong = hasLength && hasUpper && hasLower && hasNumber && hasSymbol;
+
+            const missing = [];
+            if (!hasLength) missing.push('8+ characters');
+            if (!hasUpper) missing.push('uppercase letter');
+            if (!hasLower) missing.push('lowercase letter');
+            if (!hasNumber) missing.push('number');
+            if (!hasSymbol) missing.push('special character (!@#$%)');
+
+            if (isStrong) {
+                pwd.setCustomValidity('');
                 pwd.classList.remove('is-invalid');
                 pwd.classList.add('is-valid');
+            } else if (v.length === 0) {
+                pwd.setCustomValidity('Password is required.');
+                if (pwdFeedback) pwdFeedback.textContent = 'Password is required.';
             } else {
+                pwd.setCustomValidity('Password needs: ' + missing.join(', '));
+                if (pwdFeedback) pwdFeedback.textContent = 'Password needs: ' + missing.join(', ');
                 pwd.classList.remove('is-valid');
                 pwd.classList.add('is-invalid');
             }
 
-            // 2. Password Strength Progress Bar
-            const score = (v.length >= 8) + /[A-Z]/.test(v) + /[0-9]/.test(v) + /[^a-zA-Z0-9]/.test(v);
-            const colors = ['bg-danger', 'bg-danger', 'bg-warning', 'bg-info', 'bg-success'];
-            const msgs = ['Must be 8 to 45 characters long.', 'Weak (Add numbers/caps)', 'Fair (Add symbols)', 'Good', 'Strong!'];
-            
-            bar.style.width = (v ? score * 25 : 0) + '%';
+            const colors = ['bg-danger', 'bg-danger', 'bg-danger', 'bg-warning', 'bg-info', 'bg-success'];
+            const labels = ['', 'Very weak', 'Weak', 'Fair', 'Good', 'Strong!'];
+
+            bar.style.width = (v ? score * 20 : 0) + '%';
             bar.className = 'progress-bar ' + (v ? colors[score] : '');
-            txt.textContent = v ? msgs[score] : msgs[0];
+
+            if (!v) {
+                txt.textContent = 'Must be 8 to 45 characters long.';
+            } else if (missing.length === 0) {
+                txt.textContent = 'Strong!';
+            } else {
+                txt.textContent = labels[score] + ' — Add: ' + missing.join(', ');
+            }
         });
     }
 

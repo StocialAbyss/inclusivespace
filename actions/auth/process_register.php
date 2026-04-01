@@ -10,11 +10,6 @@
 </head>
 <body>
 
-<?php
-include "../../inc/nav.inc.php";
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-?>
 
 <main class="container">
 <?php
@@ -29,7 +24,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
     if (!empty($_POST["first_name"]))
     {
         $first_name = sanitize_input($_POST["first_name"]);
+        if (strlen($first_name) > 45) {
+            $errorMsg .= "First name must be 45 characters or less.<br>";
+            $success = false;
+        }
+        if (!preg_match('/^[a-zA-Z0-9\s\-]+$/', $first_name)) {
+            $errorMsg .= "First name can only contain letters, spaces, and hyphens.<br>";
+            $success = false;
+        }
     }
+    
 
    
     if (empty($_POST["last_name"]))
@@ -40,6 +44,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
     else
     {
         $last_name = sanitize_input($_POST["last_name"]);
+        if (strlen($last_name) > 45) {
+            $errorMsg .= "Last name must be 45 characters or less.<br>";
+            $success = false;
+        }
+       if (!preg_match('/^[a-zA-Z0-9\s\-]+$/', $last_name)) {
+            $errorMsg .= "Last name can only contain letters, numbers, spaces, and hyphens.<br>";
+            $success = false;
+        }
     }
 
     if (empty($_POST["email"]))
@@ -73,9 +85,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
         $errorMsg .= "Passwords do not match.<br>";
         $success = false;
     }
+    // Only strong password is accepted
     else
     {
-        $pwd_hashed = password_hash($_POST["password"], PASSWORD_DEFAULT);
+        $pwd = $_POST["password"];
+        if (strlen($pwd) < 8 ||
+            !preg_match('/[A-Z]/', $pwd) ||
+            !preg_match('/[a-z]/', $pwd) ||
+            !preg_match('/[0-9]/', $pwd) ||
+            !preg_match('/[^a-zA-Z0-9]/', $pwd)) {
+            $errorMsg .= "Password must have at least 8 characters with uppercase, lowercase, number, and special character.<br>";
+            $success = false;
+        } else {
+            $pwd_hashed = password_hash($pwd, PASSWORD_DEFAULT);
+        }
     }
 
     $role = "user";
@@ -115,7 +138,6 @@ else
     echo '</div>';
 }
 }
-
 else
 {
     echo '<div class="row justify-content-center align-items-center" style="min-height:60vh;">';

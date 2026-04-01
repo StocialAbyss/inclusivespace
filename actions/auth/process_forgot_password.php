@@ -2,17 +2,16 @@
 declare(strict_types=1);
 session_start();
 
-// Master OTP key for testing/assessment purposes
+// for assessment testing purpose
 define('MASTER_OTP', '123456');
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: ../forget_password.php");
+    header("Location: ../../forget_password.php");
     exit();
 }
 
 $email = trim($_POST["email"] ?? "");
 
-// Validate email
 if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     header("Location: ../../forget_password.php?error=invalid_email");
     exit();
@@ -20,7 +19,6 @@ if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
 $email = htmlspecialchars($email);
 
-// Check if email exists in database
 $config = parse_ini_file('/var/www/private/db-config.ini');
 if (!$config) {
     header("Location: ../../forget_password.php?error=db_error");
@@ -39,7 +37,7 @@ if ($conn->connect_error) {
     exit();
 }
 
-$stmt = $conn->prepare("SELECT id, email FROM Users WHERE email = ?");
+$stmt = $conn->prepare("SELECT id, name, email FROM Users WHERE email = ?");
 $stmt->bind_param("s", $email);
 $stmt->execute();
 $result = $stmt->get_result();
@@ -51,22 +49,23 @@ if ($result->num_rows === 0) {
     exit();
 }
 
+$user = $result->fetch_assoc();
 $stmt->close();
 $conn->close();
 
-// Generate a 6-digit OTP
 $otp = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
 
-// Store OTP and email in session
 $_SESSION['reset_otp'] = $otp;
 $_SESSION['reset_email'] = $email;
 $_SESSION['reset_otp_time'] = time();
 
-// will implement send $otp via email ltr.
-// For testing/assessment, use the master OTP: 123456
-// The generated OTP is also stored in session for reference.
+require_once '../../inc/mailer.php';
+$mailSent = sendOTP($email, $user['name'] ?? 'User', $otp, 'Your Password Reset OTP - InclusiveSpace', 'We received a request to reset your password. Use the OTP below:');
 
-// Redirect to reset password page
-header("Location: ../../reset_password.php");
+if ($mailSent) {
+    header("Location: ../../verify_otp.php?flow=reset&sent=1");
+} else {
+    header("Location: ../../verify_otp.php?flow=reset&sent=0");
+}
 exit();
 ?>
