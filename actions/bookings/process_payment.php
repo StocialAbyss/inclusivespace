@@ -6,6 +6,7 @@ session_start();
 
 require_once "../../inc/auth.php";
 require_once "../../inc/database.php";
+require_once "../../inc/mailer.php";
 requireLogin();
 
 // Load Stripe
@@ -53,7 +54,6 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['session_id'])) {
 
         $conn->begin_transaction();
 
-        // change to update instead
         $updateStmt = $conn->prepare("UPDATE Bookings SET status = 'confirmed' WHERE id = ? AND status = 'pending'");
         
         foreach ($bookingIdsToUpdate as $dbId) {
@@ -69,6 +69,63 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['session_id'])) {
         $insertTxn->close();
 
         $conn->commit();
+
+        // 1. Fetch the user's email and name
+        $userStmt = $conn->prepare("SELECT name, email FROM Users WHERE id = ?");
+        $userStmt->bind_param("i", $userId);
+        $userStmt->execute();
+        $userRes = $userStmt->get_result();
+        
+        if ($userRow = $userRes->fetch_assoc()) {
+            
+            // 2. Fetch the Room Name and Date from the database
+            $roomName = 'InclusiveSpace Room';
+            $bookingDate = 'N/A';
+            
+            $bookingInfoStmt = $conn->prepare("
+                SELECT r.name as room_name, DATE(b.start_time) as b_date 
+                FROM Bookings b 
+                JOIN Rooms r ON b.room_id = r.id 
+                WHERE b.id = ?
+            ");
+            $bookingInfoStmt->bind_param("i", $firstBookingId);
+            $bookingInfoStmt->execute();
+            $bookingInfoRes = $bookingInfoStmt->get_result();
+            
+            if ($bRow = $bookingInfoRes->fetch_assoc()) {
+                $roomName = $bRow['room_name'];
+                $bookingDate = date("F j, Y", strtotime($bRow['b_date']));
+            }
+            $bookingInfoStmt->close();
+
+            // 3. Fetch all specific time slots for these confirmed bookings
+            $slots = [];
+            $slotsStmt = $conn->prepare("SELECT start_time, end_time FROM Bookings WHERE id = ?");
+            foreach ($bookingIdsToUpdate as $bId) {
+                $slotsStmt->bind_param("i", $bId);
+                $slotsStmt->execute();
+                $slotsRes = $slotsStmt->get_result();
+                if ($slotRow = $slotsRes->fetch_assoc()) {
+                    $start = date("g:i A", strtotime($slotRow['start_time']));
+                    $end = date("g:i A", strtotime($slotRow['end_time']));
+                    $slots[] = $start . ' - ' . $end;
+                }
+            }
+            $slotsStmt->close();
+            
+            // 4. Send the confirmation email
+            sendBookingConfirmationEmail(
+                $userRow['email'], 
+                $userRow['name'], 
+                $roomName, 
+                $bookingDate, 
+                $slots, 
+                $amountPaid,
+                $transactionId
+            );
+        }
+        $userStmt->close();
+
         unset($_SESSION["pending_bookings"][$token]);
 
         header("Location: ../../user_dashboard.php?payment=success");

@@ -13,6 +13,7 @@
 
 <main class="container">
 <?php
+require_once "../../inc/mailer.php";
 
     $email = $first_name = $last_name = $pwd = $pwd_confirm = $errorMsg = "";
     $pwd_hashed = "";
@@ -111,6 +112,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
     
     if ($success)
 {
+    sendWelcomeEmail($email, $first_name . " " . $last_name);
+    
     echo '<div class="row justify-content-center align-items-center" style="min-height:60vh;">';
     echo '  <div class="col-md-8 col-lg-5">';
     echo '    <div class="card border-0 shadow-sm text-center p-5">';
