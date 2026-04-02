@@ -43,8 +43,13 @@ function authenticateUser() {
                 $fname = $row["name"];
                 $lname = "";
                 $pwd_hashed = $row["password"];
+
+                if (isset($row['status']) && $row['status'] === 'suspended') {
+                    $errorMsg = "Your account is suspended. Please contact admin support.";
+                    $success = false;
+                }
                 
-                if (!password_verify($_POST["password"], $pwd_hashed)) {
+                elseif (!password_verify($_POST["password"], $pwd_hashed)) {
                     $errorMsg = "Email not found or password doesn't match...";
                     $success = false;
                 }

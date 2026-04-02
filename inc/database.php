@@ -579,4 +579,29 @@ function getAllContactMessages() {
     $conn->close();
     return $messages;
 }
+
+function getAllUsersWithBookings() {
+    $conn = dbConnect();
+    if (!$conn) {
+        return [];
+    }
+
+    $result = $conn->query("
+        SELECT u.id, u.name, u.email, u.role, u.status, u.created_at,
+               (SELECT COUNT(*) FROM Bookings b WHERE b.user_id = u.id) AS history_count
+        FROM Users u 
+        ORDER BY u.id DESC
+    ");
+    
+    $users = [];
+    if ($result && $result->num_rows > 0) {
+        while ($row = $result->fetch_assoc()) {
+            $users[] = $row;
+        }
+    }
+
+    $conn->close();
+    return $users;
+}
+
 ?>
