@@ -152,10 +152,6 @@ window.serverA11ySettings = <?php echo json_encode($serverA11yPayload, JSON_UNES
                     <a class="nav-link <?php echo $currentPage === 'room_booking.php' ? 'active' : ''; ?>"
                         href="room_booking.php">Room Booking</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link <?php echo $currentPage === 'index.php' ? 'active' : ''; ?>"
-                        href="index.php#about">About</a>
-                </li>
                 <?php if ($loggedIn): ?>
                     <li class="nav-item">
                         <a class="nav-link <?php echo $currentPage === 'user_dashboard.php' ? 'active' : ''; ?>"
@@ -179,9 +175,15 @@ window.serverA11ySettings = <?php echo json_encode($serverA11yPayload, JSON_UNES
                         </ul>
                     </li>
                 <?php endif; ?>
+            </ul> 
+            <ul class="navbar-nav mb-2 mb-lg-0 align-items-lg-center">
+                <li class="nav-item me-lg-3">
+                    <a class="nav-link <?php echo $currentPage === 'about.php' ? 'active' : ''; ?>"
+                        href="about.php">About Us</a>
+                </li>
             </ul>
 
-            <div class="d-flex flex-column flex-lg-row gap-2 ms-lg-2 mt-3 mt-lg-0">
+            <div class="d-flex flex-column flex-lg-row gap-2 mt-3 mt-lg-0">
                 <?php if ($loggedIn): ?>
                     <a class="btn btn-outline-dark btn-sm" href="actions/auth/process_logout.php">Log Out</a>
                 <?php else: ?>
