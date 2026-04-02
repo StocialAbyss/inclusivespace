@@ -27,9 +27,9 @@
 }
 
 .slot-check .form-check-input:checked + .form-check-label {
-    background: #0f1b2d;
+    background: #FFF4D1;
     color: #fff;
-    border-color: #0f1b2d;
+    border-color: #FFF4D1;
 }
 
 .slot-check .form-check-input:disabled + .form-check-label {

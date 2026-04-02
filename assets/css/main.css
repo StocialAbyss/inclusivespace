@@ -199,8 +199,8 @@ html:not(.a11y-dark):not(.a11y-contrast):not(.a11y-invert) .logo-contrast {
 
 .btn-warning,
 .btn.btn-warning {
-    background: #2b7fff !important;
-    border-color: #2b7fff !important;
+    background: #0057ff !important;
+    border-color: #0057ff !important;
     color: #fff !important;
 }
 
@@ -653,7 +653,7 @@ html[data-a11y-pos="bl"] .a11y-widget-shell.pos-bl {
 }
 
 .a11y-dark .btn-outline-light {
-    color: #dbe7ff !important;
+    color: #fff !important;
     border-color: #8ab0ff !important;
     background: transparent !important;
 }
