@@ -50,9 +50,12 @@ $settings = array_merge($defaults, $settings);
 
         <div class="card border-0 shadow-sm">
             <div class="card-body p-4">
-                <form method="post" action="actions/auth/process_profile.php" id="profileA11yForm" class="row g-3">
+                <form method="post" action="actions/auth/process_profile.php" id="profileA11yForm" class="row g-3 profile-a11y-form">
+                    <div class="col-12">
+                        <p class="a11y-widget-label mb-1">Accessibility Profiles</p>
+                    </div>
                     <div class="col-md-6">
-                        <label for="accessibility_profile" class="form-label">Accessibility Profile</label>
+                        <label for="accessibility_profile" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9h9V3Zm0 18a9 9 0 0 0 9-9h-9v9Z"/></svg></span> Accessibility Profile</label>
                         <select id="accessibility_profile" name="accessibility_profile" class="form-select" required>
                             <option value="none" <?php echo $profile === "none" ? "selected" : ""; ?>>No profile</option>
                             <option value="vision" <?php echo $profile === "vision" ? "selected" : ""; ?>>Vision Impaired</option>
@@ -64,7 +67,7 @@ $settings = array_merge($defaults, $settings);
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label for="contrast_mode" class="form-label">Default Contrast</label>
+                        <label for="contrast_mode" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18V3Z"/></svg></span> Default Contrast</label>
                         <select id="contrast_mode" class="form-select">
                             <option value="normal" <?php echo $settings["contrastMode"] === "normal" ? "selected" : ""; ?>>Normal</option>
                             <option value="dark" <?php echo $settings["contrastMode"] === "dark" ? "selected" : ""; ?>>Dark</option>
@@ -72,8 +75,11 @@ $settings = array_merge($defaults, $settings);
                             <option value="invert" <?php echo $settings["contrastMode"] === "invert" ? "selected" : ""; ?>>Invert</option>
                         </select>
                     </div>
+                    <div class="col-12 mt-2">
+                        <p class="a11y-widget-label mb-1">Visual and Reading</p>
+                    </div>
                     <div class="col-md-4">
-                        <label for="language" class="form-label">Language</label>
+                        <label for="language" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Z"/></svg></span> Language</label>
                         <select id="language" class="form-select">
                             <option value="en" <?php echo $settings["language"] === "en" ? "selected" : ""; ?>>English</option>
                             <option value="zh-CN" <?php echo $settings["language"] === "zh-CN" ? "selected" : ""; ?>>Chinese (Simplified)</option>
@@ -83,7 +89,7 @@ $settings = array_merge($defaults, $settings);
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label for="placement" class="form-label">Widget Placement</label>
+                        <label for="placement" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3Zm10 0h8v8h-8V3ZM3 13h8v8H3v-8Zm10 8v-8h8v8h-8Z"/></svg></span> Widget Placement</label>
                         <select id="placement" class="form-select">
                             <option value="br" <?php echo $settings["placement"] === "br" ? "selected" : ""; ?>>Bottom Right</option>
                             <option value="bl" <?php echo $settings["placement"] === "bl" ? "selected" : ""; ?>>Bottom Left</option>
@@ -92,7 +98,7 @@ $settings = array_merge($defaults, $settings);
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label for="cursor_mode" class="form-label">Cursor Size</label>
+                        <label for="cursor_mode" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3v18l5.8-5.8h4.4L9.9 9H15L4 3Z"/></svg></span> Cursor Size</label>
                         <select id="cursor_mode" class="form-select">
                             <option value="default" <?php echo $settings["cursorMode"] === "default" ? "selected" : ""; ?>>Default</option>
                             <option value="medium" <?php echo $settings["cursorMode"] === "medium" ? "selected" : ""; ?>>Medium</option>
@@ -100,19 +106,19 @@ $settings = array_merge($defaults, $settings);
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label for="font_scale" class="form-label">Font Scale</label>
+                        <label for="font_scale" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h7v2H4V6Zm0 5h10v2H4v-2Zm0 5h7v2H4v-2Zm12-9h4v2h-4V7Zm0 8h4v2h-4v-2Z"/></svg></span> Font Scale</label>
                         <input id="font_scale" type="number" min="0.9" max="1.8" step="0.01" class="form-control" value="<?php echo htmlspecialchars((string) $settings["fontScale"]); ?>">
                     </div>
                     <div class="col-md-4 d-flex align-items-end">
                         <div class="form-check" id="dyslexia_field_wrap">
                             <input id="dyslexia" class="form-check-input" type="checkbox" <?php echo !empty($settings["dyslexia"]) ? "checked" : ""; ?>>
-                            <label class="form-check-label" for="dyslexia" id="dyslexia_label">Dyslexia Friendly</label>
+                            <label class="form-check-label" for="dyslexia" id="dyslexia_label"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v3H4V4Zm0 6h12v3H4v-3Zm0 6h16v3H4v-3Z"/></svg></span> Dyslexia Friendly</label>
                         </div>
                     </div>
                     <div class="col-md-4 d-flex align-items-end">
                         <div class="form-check">
                             <input id="screen_reader" class="form-check-input" type="checkbox" <?php echo !empty($settings["screenReader"]) ? "checked" : ""; ?>>
-                            <label class="form-check-label" for="screen_reader">Screen Reader Enabled</label>
+                            <label class="form-check-label" for="screen_reader"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 8.9 8.9 0 0 1 8.8 7h-2.1A6.9 6.9 0 0 0 12 5a7 7 0 0 0-6.9 6h2.4l-3.5 4-3.4-4H3Z"/></svg></span> Screen Reader Enabled</label>
                         </div>
                     </div>
                     <div class="col-12">

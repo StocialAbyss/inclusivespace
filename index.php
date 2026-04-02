@@ -150,11 +150,15 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
                         <p class="small text-uppercase fw-semibold text-muted mb-2">Step 1</p>
                         <h3 class="h5">Browse Rooms</h3>
                         <p class="mb-3">Use filters to find rooms by capacity, equipment, and accessibility features.</p>
-                        <div class="step-image-set" role="img" aria-label="Browse rooms walkthrough image">
-                            <img src="assets/images/browse_rooms_normal.png" alt="Browse rooms view in normal mode" class="step-illustration contrast-image normal">
-                            <img src="assets/images/browse_rooms_dark.png" alt="Browse rooms view in dark mode" class="step-illustration contrast-image dark">
-                            <img src="assets/images/browse_rooms_high.png" alt="Browse rooms view in high contrast mode" class="step-illustration contrast-image high">
-                            <img src="assets/images/browse_rooms_inverted.png" alt="Browse rooms view in inverted mode" class="step-illustration contrast-image inverted">
+                        <div class="timeline-image-frame" data-step="1" role="img" aria-label="Browse rooms walkthrough image">
+                            <img
+                                src="assets/images/browse_rooms_normal.png"
+                                alt="Browse rooms image"
+                                class="timeline-card-img contrast-aware-image"
+                                data-normal-src="assets/images/browse_rooms_normal.png"
+                                data-dark-src="assets/images/browse_rooms_dark.png"
+                                data-high-src="assets/images/browse_rooms_high.png"
+                                data-inverted-src="assets/images/browse_rooms_inverted.png">
                         </div>
                     </div>
                 </article>
@@ -166,11 +170,15 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
                         <p class="small text-uppercase fw-semibold text-muted mb-2">Step 2</p>
                         <h3 class="h5">Pick Date & Time</h3>
                         <p class="mb-3">Select available slots and avoid conflicts with real-time booking availability.</p>
-                        <div class="step-image-set" role="img" aria-label="Book rooms timeline image">
-                            <img src="assets/images/book_rooms_normal.png" alt="Book rooms view in normal mode" class="step-illustration contrast-image normal">
-                            <img src="assets/images/book_rooms_dark.png" alt="Book rooms view in dark mode" class="step-illustration contrast-image dark">
-                            <img src="assets/images/book_rooms_high.png" alt="Book rooms view in high contrast mode" class="step-illustration contrast-image high">
-                            <img src="assets/images/book_rooms_inverted.png" alt="Book rooms view in inverted mode" class="step-illustration contrast-image inverted">
+                        <div class="timeline-image-frame" data-step="2" role="img" aria-label="Book rooms timeline image">
+                            <img
+                                src="assets/images/book_rooms_normal.png"
+                                alt="Book rooms image"
+                                class="timeline-card-img contrast-aware-image"
+                                data-normal-src="assets/images/book_rooms_normal.png"
+                                data-dark-src="assets/images/book_rooms_dark.png"
+                                data-high-src="assets/images/book_rooms_high.png"
+                                data-inverted-src="assets/images/book_rooms_inverted.png">
                         </div>
                     </div>
                 </article>
@@ -182,11 +190,15 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
                         <p class="small text-uppercase fw-semibold text-muted mb-2">Step 3</p>
                         <h3 class="h5">Confirm Details</h3>
                         <p class="mb-3">Review room details, pricing, and accessibility support before submission.</p>
-                        <div class="step-image-set" role="img" aria-label="Book rooms confirmation image">
-                            <img src="assets/images/book_rooms_normal.png" alt="Booking confirmation in normal mode" class="step-illustration contrast-image normal">
-                            <img src="assets/images/book_rooms_dark.png" alt="Booking confirmation in dark mode" class="step-illustration contrast-image dark">
-                            <img src="assets/images/book_rooms_high.png" alt="Booking confirmation in high contrast mode" class="step-illustration contrast-image high">
-                            <img src="assets/images/book_rooms_inverted.png" alt="Booking confirmation in inverted mode" class="step-illustration contrast-image inverted">
+                        <div class="timeline-image-frame" data-step="3" role="img" aria-label="Book rooms confirmation image">
+                            <img
+                                src="assets/images/confirm_booking_normal.png"
+                                alt="Confirm booking image"
+                                class="timeline-card-img contrast-aware-image"
+                                data-normal-src="assets/images/confirm_booking_normal.png"
+                                data-dark-src="assets/images/confirm_booking_dark.png"
+                                data-high-src="assets/images/confirm_booking_high.png"
+                                data-inverted-src="assets/images/confirm_booking_inverted.png">
                         </div>
                     </div>
                 </article>
@@ -198,11 +210,15 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
                         <p class="small text-uppercase fw-semibold text-muted mb-2">Step 4</p>
                         <h3 class="h5">Manage Booking</h3>
                         <p class="mb-3">Track upcoming reservations in your dashboard and update when needed.</p>
-                        <div class="step-image-set" role="img" aria-label="Manage booking image">
-                            <img src="assets/images/manage_bookings_normal.png" alt="Manage bookings view in normal mode" class="step-illustration contrast-image normal">
-                            <img src="assets/images/manage_bookings_dark.png" alt="Manage bookings view in dark mode" class="step-illustration contrast-image dark">
-                            <img src="assets/images/manage_bookings_high.png" alt="Manage bookings view in high contrast mode" class="step-illustration contrast-image high">
-                            <img src="assets/images/manage_bookings_inverted.png" alt="Manage bookings view in inverted mode" class="step-illustration contrast-image inverted">
+                        <div class="timeline-image-frame" data-step="4" role="img" aria-label="Manage booking image">
+                            <img
+                                src="assets/images/manage_bookings_normal.png"
+                                alt="Manage bookings image"
+                                class="timeline-card-img contrast-aware-image"
+                                data-normal-src="assets/images/manage_bookings_normal.png"
+                                data-dark-src="assets/images/manage_bookings_dark.png"
+                                data-high-src="assets/images/manage_bookings_high.png"
+                                data-inverted-src="assets/images/manage_bookings_inverted.png">
                         </div>
                     </div>
                 </article>
@@ -213,6 +229,35 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
     <?php
         include "inc/footer.inc.php";
     ?>
+    <script>
+    (() => {
+        const html = document.documentElement;
+        const imgs = document.querySelectorAll(".contrast-aware-image");
+        if (!imgs.length) return;
+
+        const resolveMode = () => {
+            if (html.classList.contains("a11y-invert")) return "inverted";
+            if (html.classList.contains("a11y-contrast")) return "high";
+            if (html.classList.contains("a11y-dark")) return "dark";
+            return "normal";
+        };
+
+        const syncImages = () => {
+            const mode = resolveMode();
+            imgs.forEach((img) => {
+                const nextSrc = img.dataset[`${mode}Src`];
+                if (nextSrc && img.getAttribute("src") !== nextSrc) {
+                    img.setAttribute("src", nextSrc);
+                }
+            });
+        };
+
+        syncImages();
+        window.addEventListener("a11yModeChanged", syncImages);
+        window.addEventListener("a11yContrastChanged", syncImages);
+        new MutationObserver(syncImages).observe(html, { attributes: true, attributeFilter: ["class"] });
+    })();
+    </script>
 
 </body>
 

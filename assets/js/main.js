@@ -21,6 +21,9 @@ const placementButtons = document.querySelectorAll("[data-widget-pos]");
 const cursorButtons = document.querySelectorAll("[data-cursor-mode]");
 const fontButtons = document.querySelectorAll("[data-font-scale]");
 const a11yChatbotPanel = document.getElementById("chatbotPanel");
+const chatbotShell = document.querySelector(".chatbot-shell");
+const navBar = document.querySelector(".app-nav");
+const panelBody = panel ? panel.querySelector(".a11y-widget-body") : null;
 const serverPayload = typeof window.serverA11ySettings === "object" && window.serverA11ySettings !== null ? window.serverA11ySettings : null;
 
 const storageKey = "a11y_widget_settings_v2";
@@ -109,6 +112,7 @@ function syncServerSettings() {
 function setPanelOpen(isOpen) {
     panel.classList.toggle("is-open", isOpen);
     trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    updateWidgetGeometry();
 }
 
 function setActiveButton(nodeList, matchAttr, value) {
@@ -171,6 +175,107 @@ function applyPlacementForLayout() {
     shell.classList.remove("pos-br", "pos-bl", "pos-tr", "pos-tl");
     shell.classList.add(`pos-${effectivePlacement}`);
     root.setAttribute("data-a11y-pos", effectivePlacement);
+    updateWidgetGeometry();
+}
+
+function getActivePlacement() {
+    if (!shell) {
+        return "br";
+    }
+    if (shell.classList.contains("pos-bl")) return "bl";
+    if (shell.classList.contains("pos-tr")) return "tr";
+    if (shell.classList.contains("pos-tl")) return "tl";
+    return "br";
+}
+
+function getChatbotRect() {
+    if (!(chatbotShell instanceof HTMLElement)) {
+        return null;
+    }
+    const style = window.getComputedStyle(chatbotShell);
+    if (style.display === "none" || style.visibility === "hidden") {
+        return null;
+    }
+    const rect = chatbotShell.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+        return null;
+    }
+    return rect;
+}
+
+function updateWidgetGeometry() {
+    if (!(shell instanceof HTMLElement) || !(panel instanceof HTMLElement) || !(trigger instanceof HTMLElement)) {
+        return;
+    }
+
+    const placement = getActivePlacement();
+    const isBottomPlacement = placement === "br" || placement === "bl";
+    const isRightPlacement = placement === "br" || placement === "tr";
+    const viewportW = window.innerWidth;
+    const viewportH = window.innerHeight;
+    const margin = viewportW <= 768 ? 12 : 16;
+
+    const navBottom = navBar instanceof HTMLElement ? Math.ceil(navBar.getBoundingClientRect().bottom) : 0;
+    const topSafe = Math.max(margin, navBottom + 8);
+    const chatbotRect = getChatbotRect();
+
+    shell.style.removeProperty("top");
+    shell.style.removeProperty("right");
+    shell.style.removeProperty("bottom");
+    shell.style.removeProperty("left");
+
+    if (isRightPlacement) {
+        shell.style.setProperty("right", `${margin}px`, "important");
+    } else {
+        shell.style.setProperty("left", `${margin}px`, "important");
+    }
+
+    if (isBottomPlacement) {
+        let bottomOffset = margin;
+        if (chatbotRect) {
+            const reserve = Math.max(0, viewportH - chatbotRect.top + 10);
+            bottomOffset = Math.max(bottomOffset, reserve);
+        }
+        shell.style.setProperty("bottom", `${bottomOffset}px`, "important");
+    } else {
+        shell.style.setProperty("top", `${topSafe}px`, "important");
+    }
+
+    if (panel.classList.contains("is-open")) {
+        const bottomReserve = chatbotRect ? Math.max(margin, viewportH - chatbotRect.top + 8) : margin;
+        const panelTop = topSafe;
+        const panelWidth = Math.min(390, viewportW - margin * 2);
+        let panelLeft = isRightPlacement ? viewportW - margin - panelWidth : margin;
+
+        if (chatbotRect) {
+            const overlapsVertically = chatbotRect.bottom > panelTop && chatbotRect.top < viewportH - bottomReserve;
+            if (overlapsVertically) {
+                if (isRightPlacement && chatbotRect.left < panelLeft + panelWidth + 8) {
+                    panelLeft = Math.max(margin, chatbotRect.left - panelWidth - 12);
+                }
+                if (!isRightPlacement && chatbotRect.right > panelLeft - 8) {
+                    panelLeft = Math.min(viewportW - margin - panelWidth, chatbotRect.right + 12);
+                }
+            }
+        }
+
+        panelLeft = Math.max(margin, Math.min(panelLeft, viewportW - margin - panelWidth));
+        const panelMaxHeight = Math.max(220, viewportH - panelTop - bottomReserve);
+
+        panel.style.setProperty("position", "fixed", "important");
+        panel.style.setProperty("left", `${Math.round(panelLeft)}px`, "important");
+        panel.style.setProperty("right", "auto", "important");
+        panel.style.setProperty("top", `${Math.round(panelTop)}px`, "important");
+        panel.style.setProperty("bottom", "auto", "important");
+        panel.style.setProperty("width", `${Math.round(panelWidth)}px`, "important");
+        panel.style.setProperty("max-height", `${Math.round(panelMaxHeight)}px`, "important");
+
+        if (panelBody instanceof HTMLElement) {
+            const bodyMax = Math.max(150, panelMaxHeight - 78);
+            panelBody.style.setProperty("max-height", `${Math.round(bodyMax)}px`, "important");
+            panelBody.style.setProperty("overflow", "auto", "important");
+        }
+    }
 }
 
 function setCursorMode(mode) {
@@ -605,12 +710,16 @@ function applySettings() {
 
     if (a11yChatbotPanel instanceof HTMLElement) {
         const syncPositionAgainstChatbot = () => {
-            applyPlacementForLayout();
+            updateWidgetGeometry();
         };
         const observer = new MutationObserver(syncPositionAgainstChatbot);
         observer.observe(a11yChatbotPanel, { attributes: true, attributeFilter: ["hidden"] });
         document.addEventListener("chatbot:toggle", syncPositionAgainstChatbot);
     }
+
+    window.addEventListener("resize", updateWidgetGeometry);
+    window.addEventListener("orientationchange", updateWidgetGeometry);
+    window.addEventListener("scroll", updateWidgetGeometry, { passive: true });
 
     cursorButtons.forEach((button) => {
         button.addEventListener("click", () => {
@@ -678,6 +787,7 @@ function applySettings() {
     }
 
     applySettings();
+    updateWidgetGeometry();
     syncDyslexiaToggleAvailability();
     suppressSync = false;
     loadGoogleTranslate();
