@@ -88,6 +88,19 @@ textarea:focus-visible {
     color: var(--brand-primary) !important;
 }
 
+.auth-side-panel {
+    background: linear-gradient(135deg, #0f1b2d 0%, #1d3557 60%, #2c4a74 100%);
+}
+
+.auth-side-subtitle {
+    color: rgba(255, 255, 255, 0.92) !important;
+    opacity: 1 !important;
+}
+
+.auth-side-panel small {
+    color: rgba(255, 255, 255, 0.92);
+}
+
 .logo-contrast {
     display: none;
 }
@@ -651,6 +664,15 @@ html[data-a11y-pos="bl"] .a11y-widget-shell.pos-bl {
     color: #fff !important;
 }
 
+.a11y-dark .auth-side-panel {
+    background: linear-gradient(135deg, #0c1732 0%, #153160 58%, #214b8c 100%) !important;
+}
+
+.a11y-dark .auth-side-subtitle,
+.a11y-dark .auth-side-panel small {
+    color: #f0f5ff !important;
+}
+
 .a11y-contrast,
 .a11y-contrast body,
 .a11y-contrast .hero-section,
@@ -753,6 +775,16 @@ html[data-a11y-pos="bl"] .a11y-widget-shell.pos-bl {
     border: 1px solid #39ff14 !important;
     color: #39ff14 !important;
     box-shadow: 0 0 0 2px #39ff14 !important;
+}
+
+.a11y-contrast .auth-side-panel {
+    background: #000 !important;
+    border-right: 1px solid #39ff14 !important;
+}
+
+.a11y-contrast .auth-side-subtitle,
+.a11y-contrast .auth-side-panel small {
+    color: #fff !important;
 }
 
 .a11y-contrast .logo-default,
@@ -1146,6 +1178,9 @@ th.sort-desc::after {
     border: 1px solid #cfe0ff;
     color: #1645a0;
     margin-bottom: 0.65rem;
+    font-weight: 800;
+    font-size: 1rem;
+    line-height: 1;
 }
 
 .booking-step-icon svg {
@@ -1163,23 +1198,7 @@ th.sort-desc::after {
 }
 
 .timeline-image-frame::before {
-    content: attr(data-step);
-    position: absolute;
-    top: 0.55rem;
-    left: 0.55rem;
-    z-index: 2;
-    width: 1.65rem;
-    height: 1.65rem;
-    border-radius: 999px;
-    background: #0057ff;
-    color: #fff;
-    font-weight: 800;
-    font-size: 0.85rem;
-    line-height: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+    content: none;
 }
 
 .timeline-card-img {

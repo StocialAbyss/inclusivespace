@@ -22,9 +22,9 @@
             <div class="col-lg-10">
                 <div class="card border-0 shadow-sm overflow-hidden">
                     <div class="row g-0">
-                        <div class="col-md-5 d-none d-md-flex flex-column justify-content-center text-white p-5" style="background:linear-gradient(135deg,#0f1b2d 0%,#1d3557 60%,#2c4a74 100%);">
+                        <div class="col-md-5 d-none d-md-flex flex-column justify-content-center text-white p-5 auth-side-panel">
                             <h2 class="fw-bold mb-3">Welcome back</h2>
-                            <p class="mb-4 opacity-75">Sign in to manage your accessible room bookings and reservations.</p>
+                            <p class="mb-4 auth-side-subtitle">Sign in to manage your accessible room bookings and reservations.</p>
                             <div class="d-flex align-items-center gap-2 mb-3">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#f4a261" viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm3.5 7.5h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3a.5.5 0 0 1 1 0v3h3a.5.5 0 0 1 0 1z"/></svg>
                                 <small>Browse &amp; book rooms instantly</small>

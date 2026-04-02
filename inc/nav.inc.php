@@ -152,6 +152,10 @@ window.serverA11ySettings = <?php echo json_encode($serverA11yPayload, JSON_UNES
                     <a class="nav-link <?php echo $currentPage === 'room_booking.php' ? 'active' : ''; ?>"
                         href="room_booking.php">Room Booking</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link <?php echo $currentPage === 'index.php' ? 'active' : ''; ?>"
+                        href="index.php#about">About</a>
+                </li>
                 <?php if ($loggedIn): ?>
                     <li class="nav-item">
                         <a class="nav-link <?php echo $currentPage === 'user_dashboard.php' ? 'active' : ''; ?>"

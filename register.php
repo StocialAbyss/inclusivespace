@@ -22,9 +22,9 @@
             <div class="col-lg-10">
                 <div class="card border-0 shadow-sm overflow-hidden">
                     <div class="row g-0">
-                        <div class="col-md-5 d-none d-md-flex flex-column justify-content-center text-white p-5" style="background:linear-gradient(135deg,#0f1b2d 0%,#1d3557 60%,#2c4a74 100%);">
+                        <div class="col-md-5 d-none d-md-flex flex-column justify-content-center text-white p-5 auth-side-panel">
                             <h2 class="fw-bold mb-3">Join InclusiveSpace</h2>
-                            <p class="mb-4 opacity-75">Create an account to start booking accessible rooms and workspaces.</p>
+                            <p class="mb-4 auth-side-subtitle">Create an account to start booking accessible rooms and workspaces.</p>
                             <div class="d-flex align-items-center gap-2 mb-3">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#f4a261" viewBox="0 0 16 16"><path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v13.5a.5.5 0 0 1-.777.416L8 13.101l-5.223 2.815A.5.5 0 0 1 2 15.5V2zm2-1a1 1 0 0 0-1 1v12.566l4.723-2.482a.5.5 0 0 1 .554 0L13 14.566V2a1 1 0 0 0-1-1H4z"/></svg>
                                 <small>Quick and easy registration</small>

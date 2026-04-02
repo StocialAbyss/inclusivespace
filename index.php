@@ -144,9 +144,7 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
             <div class="booking-timeline mb-4" role="group" aria-label="Booking steps timeline">
                 <article class="card section-card booking-step-card booking-timeline-item">
                     <div class="card-body">
-                        <span class="booking-step-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24"><path d="M3 5h18v2H3V5Zm2 4h14v10H5V9Zm2 2v6h10v-6H7Z"/></svg>
-                        </span>
+                        <span class="booking-step-icon" aria-hidden="true">1</span>
                         <p class="small text-uppercase fw-semibold text-muted mb-2">Step 1</p>
                         <h3 class="h5">Browse Rooms</h3>
                         <p class="mb-3">Use filters to find rooms by capacity, equipment, and accessibility features.</p>
@@ -164,9 +162,7 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
                 </article>
                 <article class="card section-card booking-step-card booking-timeline-item">
                     <div class="card-body">
-                        <span class="booking-step-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v18H4V4h3V2Zm11 8H6v10h12V10Z"/></svg>
-                        </span>
+                        <span class="booking-step-icon" aria-hidden="true">2</span>
                         <p class="small text-uppercase fw-semibold text-muted mb-2">Step 2</p>
                         <h3 class="h5">Pick Date & Time</h3>
                         <p class="mb-3">Select available slots and avoid conflicts with real-time booking availability.</p>
@@ -184,9 +180,7 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
                 </article>
                 <article class="card section-card booking-step-card booking-timeline-item">
                     <div class="card-body">
-                        <span class="booking-step-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 8-4v6h2V7L12 2Zm-6 9v5l6 3 6-3v-5l-6 3-6-3Z"/></svg>
-                        </span>
+                        <span class="booking-step-icon" aria-hidden="true">3</span>
                         <p class="small text-uppercase fw-semibold text-muted mb-2">Step 3</p>
                         <h3 class="h5">Confirm Details</h3>
                         <p class="mb-3">Review room details, pricing, and accessibility support before submission.</p>
@@ -204,9 +198,7 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
                 </article>
                 <article class="card section-card booking-step-card booking-timeline-item">
                     <div class="card-body">
-                        <span class="booking-step-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24"><path d="M20 6h-3.2A5 5 0 0 0 7.2 6H4v16h16V6Zm-8-2a3 3 0 0 1 2.8 2H9.2A3 3 0 0 1 12 4Zm6 16H6V8h12v12Z"/></svg>
-                        </span>
+                        <span class="booking-step-icon" aria-hidden="true">4</span>
                         <p class="small text-uppercase fw-semibold text-muted mb-2">Step 4</p>
                         <h3 class="h5">Manage Booking</h3>
                         <p class="mb-3">Track upcoming reservations in your dashboard and update when needed.</p>
