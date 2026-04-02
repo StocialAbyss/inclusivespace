@@ -175,9 +175,14 @@ window.serverA11ySettings = <?php echo json_encode($serverA11yPayload, JSON_UNES
                         </ul>
                     </li>
                 <?php endif; ?>
+            </ul> <ul class="navbar-nav mb-2 mb-lg-0 align-items-lg-center">
+                <li class="nav-item me-lg-3">
+                    <a class="nav-link <?php echo $currentPage === 'about.php' ? 'active' : ''; ?>"
+                        href="about.php">About Us</a>
+                </li>
             </ul>
 
-            <div class="d-flex flex-column flex-lg-row gap-2 ms-lg-2 mt-3 mt-lg-0">
+            <div class="d-flex flex-column flex-lg-row gap-2 mt-3 mt-lg-0">
                 <?php if ($loggedIn): ?>
                     <a class="btn btn-outline-dark btn-sm" href="actions/auth/process_logout.php">Log Out</a>
                 <?php else: ?>

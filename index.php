@@ -126,18 +126,6 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
             <?php endif; ?>
         </section>
 
-        <section id="about" class="py-5 bg-white border-top border-bottom">
-            <div class="container">
-                <div class="row g-4 align-items-center">
-                    <div class="col-lg-7">
-                        <h2>About InclusiveSpace</h2>
-                        <p class="lead mb-3">InclusiveSpace provides accessible rooms and workspaces designed for people with diverse mobility, sensory, and communication needs.</p>
-                        <p class="mb-0">Use filters to find wheelchair-friendly rooms, quiet spaces, hearing assistance, and other accessibility features tailored to every user.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <section id="how-booking-works" class="container py-5">
             <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
                 <div>
