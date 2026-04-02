@@ -561,4 +561,22 @@ function saveContactMessage($name, $email, $subject, $message) {
     return $success;
 }
 
+function getAllContactMessages() {
+    $conn = dbConnect();
+    if (!$conn) {
+        return [];
+    }
+
+    $result = $conn->query("SELECT * FROM ContactMessages ORDER BY created_at DESC");
+    
+    $messages = [];
+    if ($result && $result->num_rows > 0) {
+        while ($row = $result->fetch_assoc()) {
+            $messages[] = $row;
+        }
+    }
+
+    $conn->close();
+    return $messages;
+}
 ?>

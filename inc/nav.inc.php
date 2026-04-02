@@ -4,7 +4,7 @@ require_once __DIR__ . "/auth.php";
 $currentPage = basename($_SERVER["PHP_SELF"] ?? "");
 $loggedIn = isLoggedIn();
 $admin = isAdmin();
-$isAdminArea = in_array($currentPage, ["admin_dashboard.php", "admin_dashboard_users.php", "admin_dashboard_rooms.php", "admin_dashboard_bookings.php", "admin_edit_room.php"], true);
+$isAdminArea = in_array($currentPage, ["admin_dashboard.php", "admin_dashboard_users.php", "admin_dashboard_rooms.php", "admin_dashboard_bookings.php", "admin_edit_room.php", "admin_dashboard_messages.php"], true);
 $serverA11yPayload = null;
 if ($loggedIn) {
     $sessionProfile = (string) ($_SESSION["a11y_profile"] ?? "none");
@@ -172,6 +172,8 @@ window.serverA11ySettings = <?php echo json_encode($serverA11yPayload, JSON_UNES
                             <li><a class="dropdown-item" href="admin_dashboard_users.php">Users</a></li>
                             <li><a class="dropdown-item" href="admin_dashboard_rooms.php">Rooms</a></li>
                             <li><a class="dropdown-item" href="admin_dashboard_bookings.php">Bookings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="admin_dashboard_messages.php">Messages</a></li>
                         </ul>
                     </li>
                 <?php endif; ?>
