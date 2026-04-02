@@ -153,7 +153,7 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
                     <p class="mb-0">Your selected options are saved to your account, so when you log in again, your preferred contrast mode, reading support, cursor style, and other accessibility settings are already applied.</p>
                 </div>
             </div>
-            <div class="booking-timeline mb-4" aria-label="Booking steps timeline">
+            <div class="booking-timeline mb-4" role="group" aria-label="Booking steps timeline">
                 <article class="card section-card booking-step-card booking-timeline-item">
                     <div class="card-body">
                         <span class="booking-step-icon" aria-hidden="true">

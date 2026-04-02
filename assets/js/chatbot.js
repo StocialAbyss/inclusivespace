@@ -28,7 +28,7 @@ function appendMessage(role, text, rooms = [], bookingItems = []) {
         return;
     }
 
-    const message = document.createElement("article");
+    const message = document.createElement("div");
     message.className = `chatbot-message chatbot-message-${role}`;
 
     const paragraph = document.createElement("p");

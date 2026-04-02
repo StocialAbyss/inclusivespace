@@ -9,7 +9,7 @@
                     <a href="room_booking.php" class="btn btn-light btn-lg hero-btn-main">Book a Room</a>
                     <a href="index.php#how-booking-works" class="btn btn-outline-light btn-lg">See How It Works</a>
                 </div>
-                <div class="hero-pills" aria-label="Key accessibility highlights">
+                <div class="hero-pills" role="group" aria-label="Key accessibility highlights">
                     <span class="hero-pill">High-contrast ready</span>
                     <span class="hero-pill">Multi-language support</span>
                     <span class="hero-pill">Screen-reader tools</span>
