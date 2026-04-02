@@ -7,7 +7,87 @@ const chatbotMessages = document.getElementById("chatbotMessages");
 const chatbotStatus = document.getElementById("chatbotStatus");
 const chatbotSend = document.getElementById("chatbotSend");
 
+const CHATBOT_STORAGE_KEY = "inclusiveSpaceChatStateV1";
 const chatHistory = [];
+const chatTranscript = [];
+
+function persistChatState() {
+    try {
+        const payload = {
+            open: chatbotPanel ? !chatbotPanel.hidden : false,
+            history: chatHistory.slice(-6),
+            transcript: chatTranscript.slice(-20)
+        };
+        localStorage.setItem(CHATBOT_STORAGE_KEY, JSON.stringify(payload));
+    } catch (error) {
+        // Ignore storage errors gracefully.
+    }
+}
+
+function restoreChatState() {
+    if (!chatbotMessages) {
+        return;
+    }
+
+    try {
+        const raw = localStorage.getItem(CHATBOT_STORAGE_KEY);
+        if (!raw) {
+            return;
+        }
+
+        const saved = JSON.parse(raw);
+        const savedTranscript = Array.isArray(saved?.transcript) ? saved.transcript : [];
+        const savedHistory = Array.isArray(saved?.history) ? saved.history : [];
+        const shouldOpen = Boolean(saved?.open);
+
+        if (savedTranscript.length > 0) {
+            chatbotMessages.innerHTML = "";
+            chatTranscript.length = 0;
+            chatHistory.length = 0;
+
+            savedTranscript.forEach((entry) => {
+                const role = entry?.role === "user" ? "user" : "assistant";
+                const text = typeof entry?.text === "string" ? entry.text : "";
+                const rooms = Array.isArray(entry?.rooms) ? entry.rooms : [];
+                const bookingItems = Array.isArray(entry?.bookingItems) ? entry.bookingItems : [];
+
+                if (!text.trim()) {
+                    return;
+                }
+
+                appendMessage(role, text, rooms, bookingItems, false);
+                chatTranscript.push({ role, text, rooms, bookingItems });
+            });
+        }
+
+        if (savedHistory.length > 0) {
+            savedHistory.forEach((entry) => {
+                if (!entry || (entry.role !== "assistant" && entry.role !== "user")) {
+                    return;
+                }
+                const content = typeof entry.content === "string" ? entry.content.trim() : "";
+                if (!content) {
+                    return;
+                }
+                chatHistory.push({ role: entry.role, content });
+            });
+        } else if (chatTranscript.length > 0) {
+            chatTranscript.forEach((entry) => {
+                chatHistory.push({ role: entry.role, content: entry.text });
+            });
+        }
+
+        while (chatHistory.length > 6) {
+            chatHistory.shift();
+        }
+
+        if (shouldOpen) {
+            setChatbotOpen(true);
+        }
+    } catch (error) {
+        // Ignore invalid saved state.
+    }
+}
 
 function setChatbotOpen(isOpen) {
     if (!chatbotLauncher || !chatbotPanel) {
@@ -17,13 +97,14 @@ function setChatbotOpen(isOpen) {
     chatbotLauncher.setAttribute("aria-expanded", isOpen ? "true" : "false");
     chatbotPanel.hidden = !isOpen;
     document.dispatchEvent(new CustomEvent("chatbot:toggle", { detail: { open: isOpen } }));
+    persistChatState();
 
     if (isOpen && chatbotInput) {
         chatbotInput.focus();
     }
 }
 
-function appendMessage(role, text, rooms = [], bookingItems = []) {
+function appendMessage(role, text, rooms = [], bookingItems = [], persist = true) {
     if (!chatbotMessages) {
         return;
     }
@@ -90,6 +171,14 @@ function appendMessage(role, text, rooms = [], bookingItems = []) {
 
     chatbotMessages.appendChild(message);
     chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+
+    if (persist) {
+        chatTranscript.push({ role, text, rooms, bookingItems });
+        while (chatTranscript.length > 20) {
+            chatTranscript.shift();
+        }
+        persistChatState();
+    }
 }
 
 async function handleChatSubmit(event) {
@@ -106,6 +195,7 @@ async function handleChatSubmit(event) {
 
     appendMessage("user", message);
     chatHistory.push({ role: "user", content: message });
+    persistChatState();
     chatbotInput.value = "";
     chatbotSend.disabled = true;
     chatbotStatus.textContent = "Thinking...";
@@ -136,6 +226,7 @@ async function handleChatSubmit(event) {
             chatHistory.shift();
         }
 
+        persistChatState();
         chatbotStatus.textContent = "Ask another question or refine the room criteria.";
     } catch (error) {
         chatbotStatus.textContent = "The chatbot request failed. Please try again.";
@@ -171,3 +262,5 @@ if (chatbotInput && chatbotForm) {
         chatbotForm.requestSubmit();
     });
 }
+
+restoreChatState();
