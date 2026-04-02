@@ -119,4 +119,33 @@ function sendBookingConfirmationEmail($toEmail, $toName, $roomName, $date, $slot
         return false;
     }
 }
+
+function sendContactConfirmationEmail($toEmail, $toName, $subjectText) {
+    try {
+        $mail = getMailer();
+        $mail->setFrom('inf1005p7group10@gmail.com', 'InclusiveSpace Support');
+        $mail->addAddress($toEmail, $toName);
+        $mail->isHTML(true);
+        $mail->Subject = 'We received your message: ' . $subjectText;
+
+        $mail->Body = '
+            <div style="font-family:Arial,sans-serif;max-width:500px;margin:0 auto;padding:20px;">
+                <div style="background:linear-gradient(135deg,#0f1b2d,#1d3557);padding:20px;border-radius:8px 8px 0 0;text-align:center;">
+                    <h1 style="color:#fff;margin:0;font-size:20px;">Message Received</h1>
+                </div>
+                <div style="background:#fff;padding:30px;border:1px solid #e3e3e3;border-radius:0 0 8px 8px;">
+                    <p style="color:#333;font-size:15px;">Hi ' . htmlspecialchars($toName) . ',</p>
+                    <p style="color:#555;font-size:14px;">Thank you for reaching out to InclusiveSpace. We have received your message regarding "<strong>' . htmlspecialchars($subjectText) . '</strong>".</p>
+                    <p style="color:#555;font-size:14px;">Our support team will review it and get back to you as soon as possible.</p>
+                    <hr style="border:none;border-top:1px solid #eee;margin:20px 0;">
+                    <p style="color:#999;font-size:12px;text-align:center;">InclusiveSpace - Accessible spaces for everyone</p>
+                </div>
+            </div>';
+        $mail->send();
+        return true;
+    } catch (Exception $e) {
+        error_log("Contact Mail error: " . $e->getMessage());
+        return false;
+    }
+}
 ?>

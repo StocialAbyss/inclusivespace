@@ -539,4 +539,26 @@ function getBookedSlotsForRoomDate($roomId, $bookingDate) {
     return $bookedSlots;
 }
 
+function saveContactMessage($name, $email, $subject, $message) {
+    $conn = dbConnect();
+    if (!$conn) {
+        return false;
+    }
+
+    $stmt = $conn->prepare("INSERT INTO ContactMessages (name, email, subject, message) VALUES (?, ?, ?, ?)");
+    if (!$stmt) {
+        $conn->close();
+        return false;
+    }
+
+    $stmt->bind_param("ssss", $name, $email, $subject, $message);
+    
+    $success = $stmt->execute();
+    
+    $stmt->close();
+    $conn->close();
+    
+    return $success;
+}
+
 ?>
