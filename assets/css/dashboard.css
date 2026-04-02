@@ -160,4 +160,53 @@
     border-color: #66e3a6 !important;
     background: #66e3a6 !important;
 }
+
+/* Admin users modal dark mode tuning */
+.a11y-dark #smartDeleteModal .bg-danger-subtle {
+    background: #f3b8bf !important;
+    border-color: #d92d20 !important;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0.75rem 0.85rem !important;
+}
+
+.a11y-dark #smartDeleteModal .modal-body,
+.a11y-dark #smartDeleteModal .modal-footer,
+.a11y-dark #smartDeleteModal .modal-title,
+.a11y-dark #smartDeleteModal #deleteUserMessage,
+.a11y-dark #smartDeleteModal .bg-danger-subtle,
+.a11y-dark #smartDeleteModal .bg-danger-subtle .form-check-label,
+.a11y-dark #smartDeleteModal .bg-danger-subtle .text-danger {
+    color: #eef3ff !important;
+}
+
+/* Permanent delete mode: no pink message panel; keep standard dark-modal text */
+.a11y-dark #smartDeleteModal .modal-content.border-danger #deleteUserMessage {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    color: #eef3ff !important;
+}
+
+.a11y-dark #smartDeleteModal .bg-danger-subtle .form-check-input {
+    margin: 0.2rem 0 0 0 !important;
+    flex: 0 0 auto;
+}
+
+.a11y-dark #smartDeleteModal .bg-danger-subtle .form-check-label {
+    margin: 0 !important;
+    line-height: 1.4;
+}
+
+.a11y-dark #smartDeleteModal .bg-danger-subtle .form-check-label,
+.a11y-dark #smartDeleteModal .bg-danger-subtle .text-danger {
+    color: #2f0a10 !important;
+}
+
+.a11y-dark #smartDeleteModal .btn-close {
+    filter: invert(1) grayscale(100%) brightness(1.8) !important;
+    opacity: 1 !important;
+}
 @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
