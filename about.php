@@ -73,6 +73,10 @@ $currentPage = 'about.php'; // For potential nav highlighting
                         <div class="card shadow-sm border-0">
                             <div class="card-body p-4 p-md-5">
                                 <form action="actions/contact/process_contact.php" method="POST">
+                                    <div style="display: none;" aria-hidden="true">
+                                        <label for="website_url">Website URL</label>
+                                        <input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off">
+                                    </div>
                                     <div class="row g-3">
                                         <div class="col-md-6">
                                             <label for="contactName" class="form-label">Full Name</label>
