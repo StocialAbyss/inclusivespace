@@ -3,6 +3,15 @@ if (yearTarget) {
     yearTarget.textContent = new Date().getFullYear();
 }
 
+function initBootstrapTooltips() {
+    if (!window.bootstrap || !window.bootstrap.Tooltip) {
+        return;
+    }
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+        window.bootstrap.Tooltip.getOrCreateInstance(el);
+    });
+}
+
 const root = document.documentElement;
 const shell = document.getElementById("a11yWidgetShell");
 const trigger = document.getElementById("a11yWidgetTrigger");
@@ -20,6 +29,7 @@ const contrastButtons = document.querySelectorAll("[data-contrast-mode]");
 const placementButtons = document.querySelectorAll("[data-widget-pos]");
 const cursorButtons = document.querySelectorAll("[data-cursor-mode]");
 const fontButtons = document.querySelectorAll("[data-font-scale]");
+const speechRateButtons = document.querySelectorAll("[data-speech-rate]");
 const a11yChatbotPanel = document.getElementById("chatbotPanel");
 const chatbotShell = document.querySelector(".chatbot-shell");
 const navBar = document.querySelector(".app-nav");
@@ -35,10 +45,26 @@ const defaults = {
     language: "en",
     placement: "br",
     cursorMode: "medium",
-    fontScale: 1
+    fontScale: 1,
+    speechRate: 1.1
 };
 
 let settings = loadSettings();
+if (settings.profile === "dyslexic") {
+    settings.dyslexia = true;
+}
+if (settings.profile === "cognitive") {
+    settings.profile = "none";
+}
+if (settings.profile === "seizure") {
+    settings.profile = "none";
+}
+if (settings.contrastMode === "high") {
+    settings.contrastMode = "dark";
+}
+if (settings.contrastMode === "invert" || settings.contrastMode === "light") {
+    settings.contrastMode = "normal";
+}
 let readerEnabled = false;
 let googleTranslateReady = false;
 let lastSpoken = "";
@@ -130,22 +156,22 @@ function announce(text) {
 }
 
 function setContrastMode(mode) {
+    if (mode === "high") {
+        mode = "dark";
+    }
+    if (mode === "invert" || mode === "light") {
+        mode = "normal";
+    }
     settings.contrastMode = mode;
     root.classList.remove("a11y-dark", "a11y-contrast", "a11y-invert");
 
     if (mode === "dark") {
         root.classList.add("a11y-dark");
     }
-    if (mode === "high") {
-        root.classList.add("a11y-contrast");
-    }
-    if (mode === "invert") {
-        root.classList.add("a11y-invert");
-    }
 
     setActiveButton(contrastButtons, "data-contrast-mode", mode);
     saveSettings();
-    window.dispatchEvent(new CustomEvent("a11yContrastChanged", { detail: { enabled: mode === "high", mode } }));
+    window.dispatchEvent(new CustomEvent("a11yContrastChanged", { detail: { enabled: mode !== "normal", mode } }));
     window.dispatchEvent(new CustomEvent("a11yModeChanged", { detail: { mode } }));
 }
 
@@ -300,12 +326,20 @@ function setFontScale(scale) {
 }
 
 function setDyslexia(enabled) {
-    if (settings.profile === "dyslexic" && !enabled) {
-        enabled = true;
-    }
     settings.dyslexia = enabled;
     root.classList.toggle("a11y-dyslexia", enabled);
-    syncDyslexiaToggleAvailability();
+    if (dyslexiaToggle) {
+        dyslexiaToggle.textContent = enabled ? "On" : "Off";
+        dyslexiaToggle.setAttribute("aria-pressed", enabled ? "true" : "false");
+        dyslexiaToggle.classList.toggle("is-on", enabled);
+    }
+    saveSettings();
+}
+
+function setSpeechRate(rate) {
+    const normalized = Math.max(0.85, Math.min(1.55, Number(rate) || 1.1));
+    settings.speechRate = normalized;
+    setActiveButton(speechRateButtons, "data-speech-rate", String(normalized));
     saveSettings();
 }
 
@@ -313,15 +347,8 @@ function syncDyslexiaToggleAvailability() {
     if (!dyslexiaToggle) {
         return;
     }
-    const lockedByProfile = settings.profile === "dyslexic";
-    dyslexiaToggle.disabled = lockedByProfile;
-    dyslexiaToggle.classList.toggle("is-locked", lockedByProfile);
-    if (lockedByProfile) {
-        dyslexiaToggle.textContent = "Included";
-        dyslexiaToggle.setAttribute("aria-pressed", "true");
-        dyslexiaToggle.classList.add("is-on");
-        return;
-    }
+    dyslexiaToggle.disabled = false;
+    dyslexiaToggle.classList.remove("is-locked");
     dyslexiaToggle.textContent = settings.dyslexia ? "On" : "Off";
     dyslexiaToggle.setAttribute("aria-pressed", settings.dyslexia ? "true" : "false");
     dyslexiaToggle.classList.toggle("is-on", settings.dyslexia);
@@ -341,7 +368,7 @@ function setReader(enabled) {
     }
     announce(enabled ? "Screen reader enabled." : "Screen reader disabled.");
     if (enabled) {
-        readPageContent();
+        window.setTimeout(() => readPageContent(), 120);
     }
     saveSettings();
 }
@@ -353,14 +380,14 @@ function speakText(text) {
     }
 
     const now = Date.now();
-    if (normalized === lastSpoken && now - lastSpeechAt < 1300) {
+    if (normalized === lastSpoken && now - lastSpeechAt < 60) {
         return;
     }
 
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(normalized.slice(0, 280));
     utterance.lang = settings.language === "en" ? "en-US" : settings.language;
-    utterance.rate = 0.97;
+    utterance.rate = Math.max(0.85, Math.min(1.55, Number(settings.speechRate) || 1.1));
     utterance.pitch = 1;
     window.speechSynthesis.speak(utterance);
     lastSpoken = normalized;
@@ -471,19 +498,16 @@ function applyProfile(profile) {
     applyProfileVisualStates(profile);
 
     if (profile === "vision") {
-        setContrastMode("high");
-        setDyslexia(true);
-        setCursorMode("large");
-        setFontScale(1.2);
-        announceSetting("Vision impaired profile enabled.");
-    }
-    if (profile === "seizure") {
-        setContrastMode("normal");
+        setContrastMode("dark");
         setDyslexia(false);
-        setCursorMode("medium");
-        root.classList.add("a11y-reduce-motion");
-        setSeizureSafeMotion(true);
-        announceSetting("Seizure safe profile enabled.");
+        setCursorMode("large");
+        setFontScale(1.45);
+        root.classList.add("a11y-vision");
+        announceSetting("Low vision profile enabled.");
+    }
+    if (profile === "blind") {
+        setReader(true);
+        announceSetting("Blind profile enabled. Screen reader activated.");
     }
     if (profile === "adhd") {
         setContrastMode("normal");
@@ -491,7 +515,9 @@ function applyProfile(profile) {
         setCursorMode("medium");
         setFontScale(1.06);
         root.classList.add("a11y-focus-mode");
-        announceSetting("ADHD friendly profile enabled.");
+        root.classList.add("a11y-adhd");
+        root.classList.add("a11y-reduce-motion");
+        announceSetting("ADHD profile enabled.");
     }
     if (profile === "motor") {
         setContrastMode("normal");
@@ -502,19 +528,19 @@ function applyProfile(profile) {
         announceSetting("Motor impaired profile enabled.");
     }
     if (profile === "color_blind") {
-        setContrastMode("high");
+        setContrastMode("normal");
         setDyslexia(false);
         setCursorMode("medium");
         setFontScale(1.05);
         root.classList.add("a11y-colorblind");
-        announceSetting("Color blind friendly profile enabled.");
+        announceSetting("Color blind profile enabled.");
     }
     if (profile === "dyslexic") {
         setContrastMode("normal");
         setDyslexia(true);
         setCursorMode("medium");
         setFontScale(1.15);
-        announceSetting("Dyslexic friendly profile enabled.");
+        announceSetting("Dyslexia profile enabled.");
     }
     if (profile === "none") {
         setContrastMode("normal");
@@ -530,15 +556,16 @@ function applyProfile(profile) {
 }
 
 function applyProfileVisualStates(profile) {
-    root.classList.remove("a11y-reduce-motion", "a11y-focus-mode", "a11y-motor", "a11y-colorblind");
+    root.classList.remove("a11y-reduce-motion", "a11y-focus-mode", "a11y-motor", "a11y-colorblind", "a11y-seizure", "a11y-vision", "a11y-blind", "a11y-adhd");
     setSeizureSafeMotion(false);
 
-    if (profile === "seizure") {
-        root.classList.add("a11y-reduce-motion");
-        setSeizureSafeMotion(true);
+    if (profile === "vision") {
+        root.classList.add("a11y-vision");
     }
     if (profile === "adhd") {
         root.classList.add("a11y-focus-mode");
+        root.classList.add("a11y-adhd");
+        root.classList.add("a11y-reduce-motion");
     }
     if (profile === "motor") {
         root.classList.add("a11y-motor");
@@ -623,10 +650,12 @@ function resetAll() {
 }
 
 function applySettings() {
+    settings.dyslexia = settings.profile === "dyslexic";
     setContrastMode(settings.contrastMode);
     setPlacement(settings.placement);
     setCursorMode(settings.cursorMode || "medium");
     setFontScale(settings.fontScale || 1);
+    setSpeechRate(settings.speechRate || 1.1);
     setDyslexia(Boolean(settings.dyslexia));
     setReader(Boolean(settings.screenReader));
     applyProfileVisualStates(settings.profile || "none");
@@ -671,12 +700,17 @@ function applySettings() {
         }
     });
 
-    document.addEventListener("selectionchange", () => {
+    document.addEventListener("mouseup", () => {
         speakSelectionIfAny();
     });
 
-    document.addEventListener("mouseup", () => {
-        speakSelectionIfAny();
+    document.addEventListener("keyup", (event) => {
+        if (!readerEnabled) {
+            return;
+        }
+        if (event.key === "Shift" || event.key.startsWith("Arrow")) {
+            speakSelectionIfAny();
+        }
     });
 
     shell.addEventListener("click", (event) => {
@@ -695,7 +729,7 @@ function applySettings() {
         button.addEventListener("click", () => {
             const mode = button.getAttribute("data-contrast-mode") || "normal";
             setContrastMode(mode);
-            const modeLabel = mode === "invert" ? "Inverted contrast mode enabled." : `${mode.charAt(0).toUpperCase()}${mode.slice(1)} mode enabled.`;
+            const modeLabel = mode === "normal" ? "Light contrast mode enabled." : `${mode.charAt(0).toUpperCase()}${mode.slice(1)} mode enabled.`;
             announceSetting(modeLabel);
         });
     });
@@ -737,6 +771,14 @@ function applySettings() {
         });
     });
 
+    speechRateButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const rate = button.getAttribute("data-speech-rate") || "1.1";
+            setSpeechRate(rate);
+            announceSetting(`Screen reader pace set to ${button.textContent || "selected"}.`);
+        });
+    });
+
     profileButtons.forEach((button) => {
         button.addEventListener("click", () => {
             const profile = button.getAttribute("data-profile") || "none";
@@ -746,10 +788,6 @@ function applySettings() {
 
     if (dyslexiaToggle) {
         dyslexiaToggle.addEventListener("click", () => {
-            if (settings.profile === "dyslexic") {
-                announceSetting("Dyslexia mode is included in Dyslexic profile.");
-                return;
-            }
             const enabled = !settings.dyslexia;
             setDyslexia(enabled);
             announceSetting(enabled ? "Dyslexia friendly mode enabled." : "Dyslexia friendly mode disabled.");
@@ -791,4 +829,5 @@ function applySettings() {
     syncDyslexiaToggleAvailability();
     suppressSync = false;
     loadGoogleTranslate();
+    initBootstrapTooltips();
 }

@@ -59,7 +59,7 @@ class BookingCalendar {
         let html = `<h4>Bookings for ${niceDate}</h4>`;
         
         bookings.forEach(b => {
-            html += `<p><strong>${b.room_name}</strong> &mdash; ${b.time}</p>`;
+            html += `<p><strong>${b.room_name}</strong> - ${b.time}</p>`;
         });
         
         this.detailsPanel.innerHTML = html;
@@ -75,7 +75,7 @@ class BookingCalendar {
         
         const prevBtn = document.createElement('button');
         prevBtn.className = 'cal-btn';
-        prevBtn.innerHTML = '←';
+        prevBtn.innerHTML = '&larr;';
         prevBtn.onclick = () => this.changeMonth(-1);
 
         const title = document.createElement('h2');
@@ -83,7 +83,7 @@ class BookingCalendar {
 
         const nextBtn = document.createElement('button');
         nextBtn.className = 'cal-btn';
-        nextBtn.innerHTML = '→';
+        nextBtn.innerHTML = '&rarr;';
         nextBtn.onclick = () => this.changeMonth(1);
 
         header.appendChild(prevBtn);

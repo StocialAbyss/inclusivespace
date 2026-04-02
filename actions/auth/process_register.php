@@ -72,7 +72,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
         }
     }
 
-    $allowedProfiles = ["none", "vision", "seizure", "adhd", "motor", "color_blind", "dyslexic"];
+    $allowedProfiles = ["none", "vision", "adhd", "motor", "color_blind", "blind", "dyslexic"];
     if (!empty($_POST["accessibility_profile"])) {
         $candidateProfile = sanitize_input($_POST["accessibility_profile"]);
         if (in_array($candidateProfile, $allowedProfiles, true)) {
@@ -222,11 +222,12 @@ function saveMemberToDB()
             $checkStmt->close();
 
             $full_name = trim($first_name . " " . $last_name);
+            $dbProfile = normalizeProfileForDb($accessibility_profile);
             $stmt = $conn->prepare("INSERT INTO Users
                 (name, email, password, role, accessibility_profile, a11y_settings_json) VALUES (?, ?, ?, ?, ?, ?)");
 
-           
-            $stmt->bind_param("ssssss", $full_name, $email, $pwd_hashed, $role, $accessibility_profile, $a11y_settings_json);
+
+            $stmt->bind_param("ssssss", $full_name, $email, $pwd_hashed, $role, $dbProfile, $a11y_settings_json);
             try {
                 $stmt->execute();
             } catch (mysqli_sql_exception $e) {
@@ -258,25 +259,40 @@ function buildDefaultAccessibilitySettings(string $profile): string
         "language" => "en",
         "placement" => "br",
         "cursorMode" => "medium",
-        "fontScale" => 1
+        "fontScale" => 1,
+        "speechRate" => 1.1
     ];
 
     if ($profile === "vision") {
-        $settings["contrastMode"] = "high";
-        $settings["dyslexia"] = true;
-        $settings["fontScale"] = 1.2;
+        $settings["contrastMode"] = "dark";
+        $settings["fontScale"] = 1.35;
+        $settings["screenReader"] = true;
+        $settings["cursorMode"] = "large";
     }
 
     if ($profile === "motor") {
         $settings["cursorMode"] = "large";
     }
 
-    if ($profile === "dyslexic") {
-        $settings["dyslexia"] = true;
+    if ($profile === "blind") {
+        $settings["contrastMode"] = "normal";
+        $settings["screenReader"] = true;
+        $settings["cursorMode"] = "large";
         $settings["fontScale"] = 1.2;
     }
 
+    if ($profile === "dyslexic") {
+        $settings["dyslexia"] = true;
+        $settings["fontScale"] = 1.15;
+    }
+
     return json_encode($settings, JSON_UNESCAPED_UNICODE) ?: "{}";
+}
+
+function normalizeProfileForDb(string $profile): string
+{
+    $supported = ["none", "vision", "blind", "adhd", "motor", "color_blind", "dyslexic"];
+    return in_array($profile, $supported, true) ? $profile : "none";
 }
     
 ?>

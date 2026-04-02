@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once "inc/database.php";
-$currentPage = 'about.php'; // For potential nav highlighting
+$currentPage = 'about.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -14,19 +14,19 @@ $currentPage = 'about.php'; // For potential nav highlighting
     <link rel="stylesheet" href="assets/css/main.css">
 </head>
 
-<body>
+<body class="about-page">
     <nav aria-label="Skip navigation">
         <a href="#mainContent" class="visually-hidden-focusable">Skip to main content</a>
     </nav>
-    
+
     <?php include "inc/nav.inc.php"; ?>
 
-    <header class="bg-dark text-white py-5">
+    <header class="about-hero py-5">
         <div class="container py-4 text-center">
-            <p class="text-uppercase fw-semibold text-muted mb-2">Our Mission</p>
-            <h1 class="fw-bold mb-3">Inclusive Access First</h1>
-            <p class="lead mx-auto" style="max-width: 700px;">
-                We believe that finding an accessible space shouldn't be a challenge. InclusiveSpace is dedicated to providing room booking with a cleaner, smarter, and truly accessible experience for everyone.
+            <p class="about-hero-kicker mb-2">Our Mission</p>
+            <h1 class="about-hero-title fw-bold mb-3">Inclusive Access First</h1>
+            <p class="about-hero-lead lead mx-auto mb-0">
+                We believe that finding an accessible space should not be a challenge. InclusiveSpace is built to make room booking cleaner, smarter, and genuinely accessible for everyone.
             </p>
         </div>
     </header>
@@ -35,42 +35,48 @@ $currentPage = 'about.php'; // For potential nav highlighting
         <section class="container py-5">
             <div class="row g-5 align-items-center">
                 <div class="col-lg-6">
-                    <h2 class="mb-4">Bridging the Accessibility Gap</h2>
-                    <p>Traditional booking platforms often overlook diverse mobility, sensory, and communication needs. It can be incredibly difficult to know if a room truly accommodates specific requirements before you arrive.</p>
-                    <p><strong>Our Solution:</strong> We have built a platform that allows you to easily find sensory-friendly environments, wheelchair-accessible rooms, and spaces equipped with specific assistive technologies. We integrate support features directly into your booking journey.</p>
+                    <article class="card section-card border-0 h-100 about-content-card">
+                        <div class="card-body p-4 p-md-5">
+                            <h2 class="mb-3">Bridging the Accessibility Gap</h2>
+                            <p>Traditional booking platforms often overlook mobility, sensory, and communication needs. It can be hard to verify if a room truly supports your requirements before arrival.</p>
+                            <p class="mb-0"><strong>Our solution:</strong> InclusiveSpace helps users quickly identify sensory-friendly, wheelchair-accessible, and assistive-tech-ready rooms while keeping accessibility options integrated into the booking flow.</p>
+                        </div>
+                    </article>
                 </div>
                 <div class="col-lg-6">
-                    <div class="card bg-light border-0 p-4">
-                        <h3 class="h5 mb-3">Core Values</h3>
-                        <ul class="list-unstyled mb-0">
-                            <li class="mb-3">
-                                <strong>✓ Radical Transparency</strong><br>
-                                <span class="text-muted">We provide detailed, up-to-date maintenance notes for all rooms so you know exactly what to expect.</span>
-                            </li>
-                            <li class="mb-3">
-                                <strong>✓ Universal Design</strong><br>
-                                <span class="text-muted">Our interface itself adapts to you—featuring contrast modes, dyslexia-friendly reading, and screen-reader tools.</span>
-                            </li>
-                            <li>
-                                <strong>✓ Empowerment</strong><br>
-                                <span class="text-muted">Saving your accessibility profile means your preferences are ready the moment you log in.</span>
-                            </li>
-                        </ul>
-                    </div>
+                    <article class="card section-card border-0 h-100 about-values-card">
+                        <div class="card-body p-4 p-md-5">
+                            <h3 class="h5 mb-3">Core Values</h3>
+                            <ul class="list-unstyled mb-0 about-values-list">
+                                <li class="mb-3">
+                                    <strong>Transparency</strong>
+                                    <span>Detailed maintenance notes keep expectations clear before booking.</span>
+                                </li>
+                                <li class="mb-3">
+                                    <strong>Universal Design</strong>
+                                    <span>The interface adapts with contrast modes, reading aids, and screen reader support.</span>
+                                </li>
+                                <li class="mb-0">
+                                    <strong>Empowerment</strong>
+                                    <span>Saved accessibility profiles restore user preferences every time they log in.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </article>
                 </div>
             </div>
         </section>
 
-        <section class="bg-light py-5 border-top border-bottom">
+        <section class="about-contact-band py-5 border-top border-bottom">
             <div class="container">
                 <div class="row justify-content-center">
                     <div class="col-lg-8">
                         <div class="text-center mb-4">
                             <h2>Get In Touch</h2>
-                            <p class="text-muted">Have a question about a room's accessibility features or need support? Send us a message.</p>
+                            <p class="about-contact-subtitle">Have a question about room accessibility features or need support? Send us a message.</p>
                         </div>
-                        
-                        <div class="card shadow-sm border-0">
+
+                        <div class="card shadow-sm border-0 about-contact-card">
                             <div class="card-body p-4 p-md-5">
                                 <form action="actions/contact/process_contact.php" method="POST">
                                     <div style="display: none;" aria-hidden="true">

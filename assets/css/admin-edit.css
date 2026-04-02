@@ -63,3 +63,12 @@
     background: #fdebed;
     color: #ab2434;
 }
+
+.a11y-dark .status-pill {
+    border: 1px solid #9dbdff;
+}
+
+.a11y-dark .status-offline {
+    background: #ffd9dd !important;
+    color: #4a0911 !important;
+}

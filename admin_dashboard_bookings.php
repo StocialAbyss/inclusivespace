@@ -54,7 +54,15 @@ $bookings = getAllBookings();
                     </thead>
                     <tbody>
                     <?php foreach ($bookings as $booking): ?>
-                        <?php $statusClass = $booking['status'] === 'confirmed' ? 'status-online' : 'status-offline'; ?>
+                        <?php
+                        $statusValue = strtolower((string) ($booking['status'] ?? ''));
+                        $statusClass = match ($statusValue) {
+                            'confirmed' => 'status-confirmed',
+                            'pending' => 'status-pending',
+                            'cancelled' => 'status-cancelled',
+                            default => 'status-cancelled'
+                        };
+                        ?>
                         <tr>
                             <td data-sort="<?php echo (int) $booking['id']; ?>">
                                 #BK-<?php echo (int) $booking['id']; ?>
@@ -71,7 +79,7 @@ $bookings = getAllBookings();
                             <td data-sort="<?php echo strtotime($booking['start_time']); ?>">
                                 <?php echo htmlspecialchars(date('g:i A', strtotime($booking['start_time']))); ?> - <?php echo htmlspecialchars(date('g:i A', strtotime($booking['end_time']))); ?>
                             </td>
-                            <td data-sort="<?php echo htmlspecialchars(strtolower($booking['status'])); ?>">
+                            <td data-sort="<?php echo htmlspecialchars($statusValue); ?>">
                                 <span class="<?php echo $statusClass; ?>"><?php echo htmlspecialchars(ucfirst($booking['status'])); ?></span>
                             </td>
                         </tr>

@@ -45,6 +45,7 @@
 .booking-calendar-wrapper { max-width: 600px; margin: 0 auto; }
 
 .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.cal-header h2,
 .cal-header h3 { margin: 0; font-size: 1.25rem; font-weight: 700; color: #0f172a; }
 .cal-btn { background: none; border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 0.25rem 0.75rem; cursor: pointer; transition: all 0.2s; }
 .cal-btn:hover { background: #f1f5f9; }
@@ -64,12 +65,99 @@
 .cal-details p { margin: 0 0 0.5rem 0; font-size: 0.9rem; color: #475569; }
 
 .a11y-dark .cal-details {
-    background: #e9edf6;
-    border-color: #c7d3e8;
+    background: #122247;
+    border-color: #5d81c8;
 }
 
 .a11y-dark .cal-details h4,
 .a11y-dark .cal-details p {
-    color: #0f172a !important;
+    color: #edf3ff !important;
+}
+
+.a11y-dark .booking-calendar-wrapper {
+    background: #0f1831;
+    border: 1px solid #4f6fae;
+    border-radius: 0.75rem;
+    padding: 0.8rem;
+}
+
+.a11y-dark .cal-header h2,
+.a11y-dark .cal-header h3 {
+    color: #edf3ff !important;
+}
+
+.a11y-dark .cal-btn {
+    background: #1a2b55 !important;
+    border-color: #7fa2e7 !important;
+    color: #eef3ff !important;
+}
+
+.a11y-dark .cal-btn:hover {
+    background: #24417a !important;
+    color: #ffffff !important;
+}
+
+.a11y-dark .cal-day-name {
+    color: #cad9f6 !important;
+}
+
+.a11y-dark .cal-day {
+    color: #e6efff !important;
+}
+
+.a11y-dark .cal-day.has-booking {
+    background-color: #1c3464 !important;
+    color: #f4f8ff !important;
+    border-color: #8fb1f3 !important;
+}
+
+.a11y-dark .cal-day.has-booking:hover {
+    background-color: #2b4f90 !important;
+    color: #ffffff !important;
+}
+
+.a11y-dark .nav-tabs .nav-link {
+    color: #d8e6ff !important;
+    border-color: #3e5b95 !important;
+    background: #16264d !important;
+}
+
+.a11y-dark .nav-tabs .nav-link.active {
+    color: #0c1836 !important;
+    background: #b3cbff !important;
+    border-color: #b3cbff !important;
+}
+
+.a11y-dark #bookingTabsContent .text-muted,
+.a11y-dark #bookingTabsContent .small.text-muted,
+.a11y-dark .list-group-item.text-muted,
+.a11y-dark .list-group-item .text-muted {
+    color: #d9e8ff !important;
+}
+
+.a11y-dark .table > :not(caption) > * > * {
+    background-color: #0f1831 !important;
+    color: #eef3ff !important;
+    border-color: #4f6fae !important;
+}
+
+.a11y-dark .table-hover > tbody > tr:hover > * {
+    background-color: #1a2b55 !important;
+    color: #ffffff !important;
+}
+
+/* Admin users page: dark mode Save buttons as green outline */
+.a11y-dark .sortable-users-table .btn-outline-primary {
+    color: #b8f5d2 !important;
+    border-color: #2fb171 !important;
+    background: transparent !important;
+}
+
+.a11y-dark .sortable-users-table .btn-outline-primary:hover,
+.a11y-dark .sortable-users-table .btn-outline-primary:focus,
+.a11y-dark .sortable-users-table .btn-outline-primary:active {
+    color: #052814 !important;
+    border-color: #66e3a6 !important;
+    background: #66e3a6 !important;
 }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }

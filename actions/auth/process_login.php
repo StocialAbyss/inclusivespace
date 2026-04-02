@@ -32,7 +32,7 @@ function authenticateUser() {
             $errorMsg = "Connection failed: " . $conn->connect_error;
             $success = false;
         } else {
-            $stmt = $conn->prepare("SELECT * FROM Users WHERE email=?");
+            $stmt = $conn->prepare("SELECT * FROM Users WHERE LOWER(email) = LOWER(?) LIMIT 1");
             $stmt->bind_param("s", $email);
             $stmt->execute();
             $result = $stmt->get_result();
@@ -102,10 +102,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION["login_otp_time"] = time();
 
         require_once '../../inc/mailer.php';
-        sendOTP($email, $user_row["name"] ?? 'User', $otp, 'Your Login OTP - InclusiveSpace', 'Use the OTP below to complete your login:');
+        $mailSent = sendOTP($email, $user_row["name"] ?? 'User', $otp, 'Your Login OTP - InclusiveSpace', 'Use the OTP below to complete your login:');
+        if (!$mailSent) {
+            unset(
+                $_SESSION["pending_user_id"],
+                $_SESSION["pending_fname"],
+                $_SESSION["pending_lname"],
+                $_SESSION["pending_email"],
+                $_SESSION["pending_role"],
+                $_SESSION["pending_a11y_profile"],
+                $_SESSION["pending_a11y_settings_json"],
+                $_SESSION["login_otp"],
+                $_SESSION["login_otp_time"]
+            );
+            $errorMsg = "Unable to send login OTP email right now. Please try again later.";
+            $success = false;
+        }
 
-        header("Location: ../../verify_otp.php?flow=login");
-        exit();
+        if ($success) {
+            header("Location: ../../verify_otp.php?flow=login");
+            exit();
+        }
     }
 }
 ?>

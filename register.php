@@ -97,12 +97,12 @@
                                             <label for="accessibility_profile" class="form-label small fw-semibold">Accessibility Profile</label>
                                             <select class="form-select" id="accessibility_profile" name="accessibility_profile" required>
                                                 <option value="none" selected>No profile</option>
-                                                <option value="vision">Vision Impaired</option>
-                                                <option value="seizure">Seizure Safe</option>
-                                                <option value="adhd">ADHD Friendly</option>
+                                                <option value="vision">Low Vision</option>
+                                                <option value="blind">Blind</option>
+                                                <option value="adhd">ADHD</option>
                                                 <option value="motor">Motor Impaired</option>
-                                                <option value="color_blind">Color Blind Friendly</option>
-                                                <option value="dyslexic">Dyslexic Friendly</option>
+                                                <option value="color_blind">Color Blind</option>
+                                                <option value="dyslexic">Dyslexia</option>
                                             </select>
                                             <div class="form-text">You can change this later in your profile page.</div>
                                             <div class="invalid-feedback">Please choose an accessibility profile.</div>

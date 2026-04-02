@@ -26,7 +26,7 @@ if (!is_array($payload)) {
     exit();
 }
 
-$allowedProfiles = ["none", "vision", "seizure", "adhd", "motor", "color_blind", "dyslexic"];
+$allowedProfiles = ["none", "vision", "adhd", "motor", "color_blind", "blind", "dyslexic"];
 $profile = (string) ($payload["profile"] ?? "none");
 if (!in_array($profile, $allowedProfiles, true)) {
     $profile = "none";
@@ -36,16 +36,27 @@ $incoming = $payload["settings"] ?? [];
 if (!is_array($incoming)) {
     $incoming = [];
 }
+$incomingContrast = (string) ($incoming["contrastMode"] ?? "normal");
+if ($incomingContrast === "high") {
+    $incomingContrast = "dark";
+}
+if ($incomingContrast === "invert") {
+    $incomingContrast = "normal";
+}
+if ($incomingContrast === "light") {
+    $incomingContrast = "normal";
+}
 
 $cleanSettings = [
-    "contrastMode" => in_array(($incoming["contrastMode"] ?? "normal"), ["normal", "dark", "high", "invert"], true) ? (string) $incoming["contrastMode"] : "normal",
+    "contrastMode" => in_array($incomingContrast, ["normal", "dark"], true) ? $incomingContrast : "normal",
     "profile" => $profile,
     "dyslexia" => !empty($incoming["dyslexia"]),
     "screenReader" => !empty($incoming["screenReader"]),
     "language" => in_array(($incoming["language"] ?? "en"), ["en", "zh-CN", "ms", "ta", "es"], true) ? (string) $incoming["language"] : "en",
     "placement" => in_array(($incoming["placement"] ?? "br"), ["br", "bl", "tr", "tl"], true) ? (string) $incoming["placement"] : "br",
     "cursorMode" => in_array(($incoming["cursorMode"] ?? "medium"), ["default", "medium", "large"], true) ? (string) $incoming["cursorMode"] : "medium",
-    "fontScale" => max(0.9, min(1.8, (float) ($incoming["fontScale"] ?? 1)))
+    "fontScale" => max(0.9, min(1.8, (float) ($incoming["fontScale"] ?? 1))),
+    "speechRate" => max(0.85, min(1.55, (float) ($incoming["speechRate"] ?? 1.1)))
 ];
 
 $settingsJson = json_encode($cleanSettings, JSON_UNESCAPED_UNICODE);

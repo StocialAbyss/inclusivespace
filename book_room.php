@@ -118,7 +118,7 @@ $timeSlots = [
                 </article>
             </div>
 
-            <aside class="col-lg-5" aria-labelledby="summaryHeading">>
+            <aside class="col-lg-5" aria-labelledby="summaryHeading">
                 <section class="card border-0 shadow-sm">
                     <div class="card-body">
                         <h2 id="summaryHeading" class="h5 mb-3">Booking Summary</h2>

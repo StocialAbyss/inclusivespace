@@ -155,7 +155,6 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
                                 class="timeline-card-img contrast-aware-image"
                                 data-normal-src="assets/images/browse_rooms_normal.png"
                                 data-dark-src="assets/images/browse_rooms_dark.png"
-                                data-high-src="assets/images/browse_rooms_high.png"
                                 data-inverted-src="assets/images/browse_rooms_inverted.png">
                         </div>
                     </div>
@@ -173,7 +172,6 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
                                 class="timeline-card-img contrast-aware-image"
                                 data-normal-src="assets/images/book_rooms_normal.png"
                                 data-dark-src="assets/images/book_rooms_dark.png"
-                                data-high-src="assets/images/book_rooms_high.png"
                                 data-inverted-src="assets/images/book_rooms_inverted.png">
                         </div>
                     </div>
@@ -191,7 +189,6 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
                                 class="timeline-card-img contrast-aware-image"
                                 data-normal-src="assets/images/confirm_booking_normal.png"
                                 data-dark-src="assets/images/confirm_booking_dark.png"
-                                data-high-src="assets/images/confirm_booking_high.png"
                                 data-inverted-src="assets/images/confirm_booking_inverted.png">
                         </div>
                     </div>
@@ -209,7 +206,6 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
                                 class="timeline-card-img contrast-aware-image"
                                 data-normal-src="assets/images/manage_bookings_normal.png"
                                 data-dark-src="assets/images/manage_bookings_dark.png"
-                                data-high-src="assets/images/manage_bookings_high.png"
                                 data-inverted-src="assets/images/manage_bookings_inverted.png">
                         </div>
                     </div>
@@ -229,8 +225,8 @@ $featuredSlidesMobile = array_chunk($featuredRooms, 1);
 
         const resolveMode = () => {
             if (html.classList.contains("a11y-invert")) return "inverted";
-            if (html.classList.contains("a11y-contrast")) return "high";
             if (html.classList.contains("a11y-dark")) return "dark";
+            if (html.classList.contains("a11y-contrast")) return "dark";
             return "normal";
         };
 

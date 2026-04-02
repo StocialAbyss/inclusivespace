@@ -1,9 +1,8 @@
-
 .table th {
     cursor: pointer;
     position: relative;
     user-select: none;
-    padding-right: 25px; 
+    padding-right: 25px;
 }
 
 .table th:hover {
@@ -11,23 +10,77 @@
 }
 
 .table th::after {
-    content: '↕'; 
+    content: "\2195";
     font-size: 0.8rem;
-    color: #ccc;
+    color: #c7cdd8;
     position: absolute;
     right: 8px;
     top: 50%;
     transform: translateY(-50%);
 }
 
-.table th.sort-asc::after { 
-    content: '↑'; 
-    color: #0f172a; 
-    font-weight: bold; 
+.table th.sort-asc::after {
+    content: "\2191";
+    color: #0f172a;
+    font-weight: 700;
 }
 
-.table th.sort-desc::after { 
-    content: '↓'; 
-    color: #0f172a; 
-    font-weight: bold; 
+.table th.sort-desc::after {
+    content: "\2193";
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.a11y-dark .table th:hover {
+    background-color: #0046d1;
+}
+
+.a11y-dark .table th::after {
+    color: #dbe8ff;
+}
+
+.a11y-dark .table th.sort-asc::after,
+.a11y-dark .table th.sort-desc::after {
+    color: #ffffff;
+}
+
+.a11y-invert .table th:hover {
+    background-color: #0f3f58;
+}
+
+.a11y-invert .table th::after {
+    color: #8edff2;
+}
+
+.a11y-invert .table th.sort-asc::after,
+.a11y-invert .table th.sort-desc::after {
+    color: #dff8ff;
+}
+
+/* Booking status semantic colors (light + dark mode) */
+#bookingsTable .status-confirmed {
+    color: #198754 !important;
+    font-weight: 700;
+}
+
+#bookingsTable .status-pending {
+    color: #8a3d00 !important;
+    font-weight: 700;
+}
+
+#bookingsTable .status-cancelled {
+    color: #dc3545 !important;
+    font-weight: 700;
+}
+
+.a11y-dark #bookingsTable .status-confirmed {
+    color: #4ade80 !important;
+}
+
+.a11y-dark #bookingsTable .status-pending {
+    color: #fb923c !important;
+}
+
+.a11y-dark #bookingsTable .status-cancelled {
+    color: #f87171 !important;
 }

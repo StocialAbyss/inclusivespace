@@ -27,9 +27,9 @@
 }
 
 .slot-check .form-check-input:checked + .form-check-label {
-    background: #FFF4D1;
+    background: #0f1b2d;
     color: #fff;
-    border-color: #FFF4D1;
+    border-color: #0f1b2d;
 }
 
 .slot-check .form-check-input:disabled + .form-check-label {
@@ -44,4 +44,102 @@
     background: #e5e7eb;
     border-color: #d1d5db;
     color: #6b7280;
+}
+
+.a11y-dark #mainContent .card,
+.a11y-dark #mainContent .card-body {
+    background: #0f1d3d !important;
+    color: #edf3ff !important;
+    border: 1px solid #5d7fc0 !important;
+    border-color: #5d7fc0 !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+.a11y-dark #mainContent h1,
+.a11y-dark #mainContent h2,
+.a11y-dark #mainContent h3,
+.a11y-dark #mainContent p,
+.a11y-dark #mainContent label,
+.a11y-dark #mainContent dt,
+.a11y-dark #mainContent dd,
+.a11y-dark #mainContent .form-label,
+.a11y-dark #mainContent .small,
+.a11y-dark #mainContent .text-muted,
+.a11y-dark #bookingFeedback {
+    color: #e7efff !important;
+}
+
+.a11y-dark #mainContent .text-muted *,
+.a11y-dark #mainContent .small.text-muted,
+.a11y-dark #mainContent .small.text-muted * {
+    color: #e7efff !important;
+}
+
+.a11y-dark #mainContent i,
+.a11y-dark #mainContent svg {
+    color: #e7efff !important;
+    fill: currentColor !important;
+}
+
+.a11y-dark .room-badge {
+    background: #1f3669 !important;
+    color: #f3f8ff !important;
+    border: 1px solid #7ea5ff !important;
+}
+
+.a11y-dark #bookRoomForm .form-control,
+.a11y-dark #bookRoomForm .form-select,
+.a11y-dark #bookRoomForm input[type="date"] {
+    background: #12264d !important;
+    color: #edf3ff !important;
+    border-color: #6c91df !important;
+}
+
+.a11y-dark #bookRoomForm input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) brightness(1.3);
+    opacity: 1;
+    cursor: pointer;
+}
+
+.a11y-dark #bookRoomForm input[type="date"]::-moz-focus-inner {
+    border: 0;
+}
+
+.a11y-dark .slot-check .form-check-label {
+    background: #13284f !important;
+    color: #eaf2ff !important;
+    border-color: #6d93e2 !important;
+}
+
+.a11y-dark .slot-check .form-check-input:checked + .form-check-label {
+    background: #0057ff !important;
+    color: #ffffff !important;
+    border-color: #9ab9ff !important;
+}
+
+.a11y-dark .slot-check .form-check-input:disabled + .form-check-label,
+.a11y-dark .slot-check .form-check-input:disabled + .form-check-label:hover {
+    background: #223a69 !important;
+    border-color: #4e6ea9 !important;
+    color: #b7caee !important;
+}
+
+.a11y-dark #mainContent .btn-outline-dark,
+.a11y-dark #mainContent .btn-outline-secondary {
+    color: #edf3ff !important;
+    border-color: #83a7f1 !important;
+    background: transparent !important;
+}
+
+.a11y-dark #mainContent .btn-outline-dark:hover,
+.a11y-dark #mainContent .btn-outline-secondary:hover {
+    background: #1f3f79 !important;
+    color: #ffffff !important;
+    border-color: #9fc0ff !important;
+}
+
+.a11y-dark #mainContent .btn-warning {
+    background: #0057ff !important;
+    border-color: #0057ff !important;
+    color: #ffffff !important;
 }

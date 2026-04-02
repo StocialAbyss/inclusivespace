@@ -125,31 +125,34 @@ $rooms = getFilteredRooms($selectedCapacity, $selectedEquipment, $selectedVisibi
                     <div class="col-md-6 col-lg-4 room-item"
                         data-capacity="<?php echo (int) $room["capacity"]; ?>"
                         data-equipment="<?php echo htmlspecialchars($dataEquipment); ?>">
-                        <div class="card room-card h-100 <?php echo $isAvailable ? "" : "room-card-disabled"; ?>">
-                            <img class="card-img-top"
-                                src="<?php echo htmlspecialchars((string) $room["image_url"]); ?>"
-                                alt="<?php echo htmlspecialchars((string) ($room["image_alt"] ?? $room["name"])); ?>">
-                            <div class="card-body d-flex flex-column">
-                                <h3 class="h5"><?php echo htmlspecialchars((string) $room["name"]); ?></h3>
-                                <p class="mb-2">Capacity: <?php echo (int) $room["capacity"]; ?> |
-                                    $<?php echo number_format((float) $room["hourly_rate"], 2); ?>/hr</p>
-                                <p class="small mb-2">
-                                    Status:
-                                    <span class="<?php echo $isAvailable ? "status-online" : "status-offline"; ?>">
-                                        <?php echo htmlspecialchars(ucfirst($room["status"])); ?>
+                        <a class="room-card-link" href="book_room.php?room_id=<?php echo (int) $room["id"]; ?>"
+                            aria-label="<?php echo htmlspecialchars(($isAvailable ? "Book room: " : "View room details: ") . (string) $room["name"]); ?>">
+                            <div class="card room-card h-100 <?php echo $isAvailable ? "" : "room-card-disabled"; ?>">
+                                <img class="card-img-top"
+                                    src="<?php echo htmlspecialchars((string) $room["image_url"]); ?>"
+                                    alt="<?php echo htmlspecialchars((string) ($room["image_alt"] ?? $room["name"])); ?>">
+                                <div class="card-body d-flex flex-column">
+                                    <h3 class="h5"><?php echo htmlspecialchars((string) $room["name"]); ?></h3>
+                                    <p class="mb-2">Capacity: <?php echo (int) $room["capacity"]; ?> |
+                                        $<?php echo number_format((float) $room["hourly_rate"], 2); ?>/hr</p>
+                                    <p class="small mb-2">
+                                        Status:
+                                        <span class="<?php echo $isAvailable ? "status-online" : "status-offline"; ?>">
+                                            <?php echo htmlspecialchars(ucfirst($room["status"])); ?>
+                                        </span>
+                                    </p>
+                                    <p class="small text-muted">
+                                        <?php echo htmlspecialchars(count($equipmentList) ? implode(", ", $equipmentList) : "No equipment listed"); ?>
+                                    </p>
+                                    <?php if (!$isAvailable && !empty($room["maintenance_notes"])): ?>
+                                        <p class="small text-muted mb-3">Maintenance: <?php echo htmlspecialchars($room["maintenance_notes"]); ?></p>
+                                    <?php endif; ?>
+                                    <span class="btn btn-warning mt-auto room-card-cta">
+                                        <?php echo $isAvailable ? "Book Room" : "View Details"; ?>
                                     </span>
-                                </p>
-                                <p class="small text-muted">
-                                    <?php echo htmlspecialchars(count($equipmentList) ? implode(", ", $equipmentList) : "No equipment listed"); ?>
-                                </p>
-                                <?php if (!$isAvailable && !empty($room["maintenance_notes"])): ?>
-                                    <p class="small text-muted mb-3">Maintenance: <?php echo htmlspecialchars($room["maintenance_notes"]); ?></p>
-                                <?php endif; ?>
-                                <a class="btn btn-warning mt-auto" href="book_room.php?room_id=<?php echo (int) $room["id"]; ?>">
-                                    <?php echo $isAvailable ? "Book Room" : "View Details"; ?>
-                                </a>
+                                </div>
                             </div>
-                        </div>
+                        </a>
                     </div>
                 <?php endforeach; ?>
             <?php else: ?>

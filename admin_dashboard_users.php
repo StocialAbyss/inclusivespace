@@ -139,9 +139,9 @@ foreach ($allUsers as $user) {
         <div class="card-body">
             <h2 class="h5">Standard Users</h2>
             <div class="table-responsive">
-                <table class="table align-middle">
-                    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
-                    <tbody>
+                <table class="table align-middle sortable-users-table" data-table-name="regular">
+                    <thead><tr><th data-sort="string">Name</th><th data-sort="string">Email</th><th data-sort="string">Role</th><th data-sort="string">Status</th><th>Actions</th></tr></thead>
+                    <tbody id="regularUsersBody">
                     <?php foreach ($standardUsers as $user): ?>
                         
                         <form id="standardUpdateForm_<?php echo $user['id']; ?>" action="actions/admin_dashboard/process_admin_update_user.php" method="post" class="d-none">

@@ -10,6 +10,16 @@ if (!isAdmin()) {
 
 $currentPage = 'admin_dashboard_messages.php';
 $messages = getAllContactMessages();
+
+function sanitizeMessageContent(string $message): string {
+    $cleaned = preg_replace('/<body[^>]*>\s*<div[^>]*VIpgJd-ZVi9od-vH1Gmf[^>]*>.*?<\/div>\s*<\/body>/is', '', $message);
+    if (!is_string($cleaned)) {
+        $cleaned = $message;
+    }
+    $cleaned = strip_tags($cleaned);
+    $cleaned = preg_replace('/\s+/', ' ', $cleaned);
+    return trim((string) $cleaned);
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -67,7 +77,7 @@ $messages = getAllContactMessages();
                                             <?php echo htmlspecialchars($msg['subject']); ?>
                                         </td>
                                         <td style="max-width: 300px; white-space: normal; overflow-wrap: break-word;">
-                                            <?php echo nl2br(htmlspecialchars($msg['message'])); ?>
+                                            <?php echo nl2br(htmlspecialchars(sanitizeMessageContent((string) $msg['message']))); ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

@@ -19,9 +19,19 @@ $defaults = [
     "language" => "en",
     "placement" => "br",
     "cursorMode" => "medium",
-    "fontScale" => 1
+    "fontScale" => 1,
+    "speechRate" => 1.1
 ];
 $settings = array_merge($defaults, $settings);
+if (($settings["contrastMode"] ?? "normal") === "high") {
+    $settings["contrastMode"] = "dark";
+}
+if (($settings["contrastMode"] ?? "normal") === "invert" || ($settings["contrastMode"] ?? "normal") === "light") {
+    $settings["contrastMode"] = "normal";
+}
+if ($profile === "cognitive") {
+    $profile = "none";
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -54,32 +64,30 @@ $settings = array_merge($defaults, $settings);
                     <div class="col-12">
                         <p class="a11y-widget-label mb-1">Accessibility Profiles</p>
                     </div>
-                    <div class="col-md-6">
-                        <label for="accessibility_profile" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9h9V3Zm0 18a9 9 0 0 0 9-9h-9v9Z"/></svg></span> Accessibility Profile</label>
-                        <select id="accessibility_profile" name="accessibility_profile" class="form-select" required>
-                            <option value="none" <?php echo $profile === "none" ? "selected" : ""; ?>>No profile</option>
-                            <option value="vision" <?php echo $profile === "vision" ? "selected" : ""; ?>>Vision Impaired</option>
-                            <option value="seizure" <?php echo $profile === "seizure" ? "selected" : ""; ?>>Seizure Safe</option>
-                            <option value="adhd" <?php echo $profile === "adhd" ? "selected" : ""; ?>>ADHD Friendly</option>
-                            <option value="motor" <?php echo $profile === "motor" ? "selected" : ""; ?>>Motor Impaired</option>
-                            <option value="color_blind" <?php echo $profile === "color_blind" ? "selected" : ""; ?>>Color Blind Friendly</option>
-                            <option value="dyslexic" <?php echo $profile === "dyslexic" ? "selected" : ""; ?>>Dyslexic Friendly</option>
-                        </select>
+                    <div class="col-12">
+                        <input type="hidden" id="accessibility_profile" name="accessibility_profile" value="<?php echo htmlspecialchars($profile); ?>" required>
+                        <div class="profile-profile-grid" role="group" aria-label="Accessibility profile choices">
+                            <button type="button" class="profile-profile-card" data-profile-choice="none">No profile</button>
+                            <button type="button" class="profile-profile-card" data-profile-choice="vision"><span class="a11y-ui-icon" aria-hidden="true"><i class="fa-solid fa-eye"></i></span>Low Vision</button>
+                            <button type="button" class="profile-profile-card" data-profile-choice="blind"><span class="a11y-ui-icon" aria-hidden="true"><i class="fa-solid fa-wave-square"></i></span>Blind</button>
+                            <button type="button" class="profile-profile-card" data-profile-choice="adhd"><span class="a11y-ui-icon" aria-hidden="true"><i class="fa-solid fa-bullseye"></i></span>ADHD</button>
+                            <button type="button" class="profile-profile-card" data-profile-choice="motor"><span class="a11y-ui-icon" aria-hidden="true"><i class="fa-solid fa-wheelchair"></i></span>Motor Impaired</button>
+                            <button type="button" class="profile-profile-card" data-profile-choice="color_blind"><span class="a11y-ui-icon" aria-hidden="true"><i class="fa-solid fa-circle-half-stroke"></i></span>Color Blind</button>
+                            <button type="button" class="profile-profile-card" data-profile-choice="dyslexic"><span class="a11y-ui-icon" aria-hidden="true"><i class="fa-solid fa-font"></i></span>Dyslexia</button>
+                        </div>
                     </div>
                     <div class="col-md-6">
-                        <label for="contrast_mode" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18V3Z"/></svg></span> Default Contrast</label>
+                        <label for="contrast_mode" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><i class="fa-solid fa-circle-half-stroke"></i></span> Default Contrast</label>
                         <select id="contrast_mode" class="form-select">
-                            <option value="normal" <?php echo $settings["contrastMode"] === "normal" ? "selected" : ""; ?>>Normal</option>
+                            <option value="normal" <?php echo $settings["contrastMode"] === "normal" ? "selected" : ""; ?>>Light</option>
                             <option value="dark" <?php echo $settings["contrastMode"] === "dark" ? "selected" : ""; ?>>Dark</option>
-                            <option value="high" <?php echo $settings["contrastMode"] === "high" ? "selected" : ""; ?>>High Contrast</option>
-                            <option value="invert" <?php echo $settings["contrastMode"] === "invert" ? "selected" : ""; ?>>Invert</option>
                         </select>
                     </div>
                     <div class="col-12 mt-2">
                         <p class="a11y-widget-label mb-1">Visual and Reading</p>
                     </div>
                     <div class="col-md-4">
-                        <label for="language" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Z"/></svg></span> Language</label>
+                        <label for="language" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><i class="fa-solid fa-language"></i></span> Language</label>
                         <select id="language" class="form-select">
                             <option value="en" <?php echo $settings["language"] === "en" ? "selected" : ""; ?>>English</option>
                             <option value="zh-CN" <?php echo $settings["language"] === "zh-CN" ? "selected" : ""; ?>>Chinese (Simplified)</option>
@@ -89,7 +97,7 @@ $settings = array_merge($defaults, $settings);
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label for="placement" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3Zm10 0h8v8h-8V3ZM3 13h8v8H3v-8Zm10 8v-8h8v8h-8Z"/></svg></span> Widget Placement</label>
+                        <label for="placement" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><i class="fa-solid fa-up-down-left-right"></i></span> Widget Placement</label>
                         <select id="placement" class="form-select">
                             <option value="br" <?php echo $settings["placement"] === "br" ? "selected" : ""; ?>>Bottom Right</option>
                             <option value="bl" <?php echo $settings["placement"] === "bl" ? "selected" : ""; ?>>Bottom Left</option>
@@ -98,7 +106,7 @@ $settings = array_merge($defaults, $settings);
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label for="cursor_mode" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3v18l5.8-5.8h4.4L9.9 9H15L4 3Z"/></svg></span> Cursor Size</label>
+                        <label for="cursor_mode" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><i class="fa-solid fa-arrow-pointer"></i></span> Cursor Size</label>
                         <select id="cursor_mode" class="form-select">
                             <option value="default" <?php echo $settings["cursorMode"] === "default" ? "selected" : ""; ?>>Default</option>
                             <option value="medium" <?php echo $settings["cursorMode"] === "medium" ? "selected" : ""; ?>>Medium</option>
@@ -106,19 +114,21 @@ $settings = array_merge($defaults, $settings);
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label for="font_scale" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h7v2H4V6Zm0 5h10v2H4v-2Zm0 5h7v2H4v-2Zm12-9h4v2h-4V7Zm0 8h4v2h-4v-2Z"/></svg></span> Font Scale</label>
+                        <label for="font_scale" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><i class="fa-solid fa-text-height"></i></span> Font Scale</label>
                         <input id="font_scale" type="number" min="0.9" max="1.8" step="0.01" class="form-control" value="<?php echo htmlspecialchars((string) $settings["fontScale"]); ?>">
                     </div>
-                    <div class="col-md-4 d-flex align-items-end">
-                        <div class="form-check" id="dyslexia_field_wrap">
-                            <input id="dyslexia" class="form-check-input" type="checkbox" <?php echo !empty($settings["dyslexia"]) ? "checked" : ""; ?>>
-                            <label class="form-check-label" for="dyslexia" id="dyslexia_label"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v3H4V4Zm0 6h12v3H4v-3Zm0 6h16v3H4v-3Z"/></svg></span> Dyslexia Friendly</label>
-                        </div>
+                    <div class="col-md-4">
+                        <label for="speech_rate" class="form-label"><span class="a11y-ui-icon" aria-hidden="true"><i class="fa-solid fa-gauge-high"></i></span> Reader Pace</label>
+                        <select id="speech_rate" class="form-select">
+                            <option value="0.9" <?php echo (string) $settings["speechRate"] === "0.9" ? "selected" : ""; ?>>Slow</option>
+                            <option value="1.1" <?php echo (string) $settings["speechRate"] === "1.1" ? "selected" : ""; ?>>Normal</option>
+                            <option value="1.35" <?php echo (string) $settings["speechRate"] === "1.35" ? "selected" : ""; ?>>Fast</option>
+                        </select>
                     </div>
                     <div class="col-md-4 d-flex align-items-end">
-                        <div class="form-check">
+                        <div class="profile-toggle-card">
                             <input id="screen_reader" class="form-check-input" type="checkbox" <?php echo !empty($settings["screenReader"]) ? "checked" : ""; ?>>
-                            <label class="form-check-label" for="screen_reader"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 8.9 8.9 0 0 1 8.8 7h-2.1A6.9 6.9 0 0 0 12 5a7 7 0 0 0-6.9 6h2.4l-3.5 4-3.4-4H3Z"/></svg></span> Screen Reader Enabled</label>
+                            <label class="profile-toggle-label" for="screen_reader"><span class="a11y-ui-icon" aria-hidden="true"><i class="fa-solid fa-volume-high"></i></span> Screen Reader Enabled</label>
                         </div>
                     </div>
                     <div class="col-12">
@@ -148,36 +158,42 @@ $settings = array_merge($defaults, $settings);
         const payloadInput = document.getElementById("a11y_settings_json");
         const loadBtn = document.getElementById("loadLocalA11y");
         const root = document.documentElement;
-        const profileSelect = document.getElementById("accessibility_profile");
+        const profileInput = document.getElementById("accessibility_profile");
+        const profileCards = document.querySelectorAll("[data-profile-choice]");
         const contrastSelect = document.getElementById("contrast_mode");
         const languageSelect = document.getElementById("language");
         const placementSelect = document.getElementById("placement");
         const cursorSelect = document.getElementById("cursor_mode");
         const fontScaleInput = document.getElementById("font_scale");
-        const dyslexiaCheckbox = document.getElementById("dyslexia");
-        const dyslexiaLabel = document.getElementById("dyslexia_label");
+        const speechRateSelect = document.getElementById("speech_rate");
+        const normalizeContrast = (mode) => {
+            if (mode === "high") return "dark";
+            if (mode === "invert" || mode === "light") return "normal";
+            return mode === "dark" ? "dark" : "normal";
+        };
 
         function buildPayload() {
             return {
                 contrastMode: contrastSelect.value,
-                profile: profileSelect.value,
-                dyslexia: dyslexiaCheckbox.checked,
+                profile: profileInput.value,
+                dyslexia: profileInput.value === "dyslexic",
                 screenReader: document.getElementById("screen_reader").checked,
                 language: languageSelect.value,
                 placement: placementSelect.value,
                 cursorMode: cursorSelect.value,
-                fontScale: Number(fontScaleInput.value || 1)
+                fontScale: Number(fontScaleInput.value || 1),
+                speechRate: Number(speechRateSelect.value || 1.1)
             };
         }
 
         function applyProfilePreset(profile) {
             const presets = {
                 none: { contrastMode: "normal", dyslexia: false, cursorMode: "medium", fontScale: 1 },
-                vision: { contrastMode: "high", dyslexia: true, cursorMode: "large", fontScale: 1.2, screenReader: true },
-                seizure: { contrastMode: "normal", dyslexia: false, cursorMode: "medium", fontScale: 1 },
+                vision: { contrastMode: "dark", dyslexia: false, cursorMode: "large", fontScale: 1.45, screenReader: true },
+                blind: { contrastMode: "normal", dyslexia: false, cursorMode: "medium", fontScale: 1, screenReader: true },
                 adhd: { contrastMode: "normal", dyslexia: false, cursorMode: "medium", fontScale: 1.06 },
                 motor: { contrastMode: "normal", dyslexia: false, cursorMode: "large", fontScale: 1.08 },
-                color_blind: { contrastMode: "high", dyslexia: false, cursorMode: "medium", fontScale: 1.05 },
+                color_blind: { contrastMode: "normal", dyslexia: false, cursorMode: "medium", fontScale: 1.05 },
                 dyslexic: { contrastMode: "normal", dyslexia: true, cursorMode: "medium", fontScale: 1.15 }
             };
             const preset = presets[profile];
@@ -188,42 +204,42 @@ $settings = array_merge($defaults, $settings);
             contrastSelect.value = preset.contrastMode;
             cursorSelect.value = preset.cursorMode;
             fontScaleInput.value = String(preset.fontScale);
-            dyslexiaCheckbox.checked = Boolean(preset.dyslexia);
             if (typeof preset.screenReader !== "undefined") {
                 document.getElementById("screen_reader").checked = Boolean(preset.screenReader);
             }
         }
 
-        function syncDyslexiaControl(profile) {
-            const lockedByProfile = profile === "dyslexic";
-            dyslexiaCheckbox.disabled = lockedByProfile;
-            if (lockedByProfile) {
-                dyslexiaCheckbox.checked = true;
-            }
-            if (dyslexiaLabel) {
-                dyslexiaLabel.textContent = lockedByProfile ? "Included in Dyslexic Profile" : "Dyslexia Friendly";
-            }
+        function syncProfileCards(profile) {
+            profileCards.forEach((card) => {
+                const isActive = card.getAttribute("data-profile-choice") === profile;
+                card.classList.toggle("is-active", isActive);
+                card.setAttribute("aria-pressed", isActive ? "true" : "false");
+            });
+        }
+
+        function setProfileSelection(profile) {
+            profileInput.value = profile;
+            syncProfileCards(profile);
         }
 
         function applyLivePreview() {
             const payload = buildPayload();
-            root.classList.remove("a11y-dark", "a11y-contrast", "a11y-invert", "a11y-dyslexia", "a11y-focus-mode", "a11y-reduce-motion", "a11y-motor", "a11y-colorblind", "a11y-cursor-medium", "a11y-cursor-large");
+            payload.contrastMode = normalizeContrast(payload.contrastMode);
+            root.classList.remove("a11y-dark", "a11y-contrast", "a11y-invert", "a11y-dyslexia", "a11y-focus-mode", "a11y-reduce-motion", "a11y-motor", "a11y-colorblind", "a11y-seizure", "a11y-cursor-medium", "a11y-cursor-large", "a11y-vision", "a11y-blind", "a11y-adhd");
             root.style.setProperty("--font-scale", String(Math.max(0.9, Math.min(1.8, Number(payload.fontScale) || 1))));
 
             if (payload.contrastMode === "dark") root.classList.add("a11y-dark");
-            if (payload.contrastMode === "high") root.classList.add("a11y-contrast");
-            if (payload.contrastMode === "invert") root.classList.add("a11y-invert");
             if (payload.dyslexia) root.classList.add("a11y-dyslexia");
             if (payload.cursorMode === "medium") root.classList.add("a11y-cursor-medium");
             if (payload.cursorMode === "large") root.classList.add("a11y-cursor-large");
 
-            if (payload.profile === "seizure") root.classList.add("a11y-reduce-motion");
             if (payload.profile === "adhd") root.classList.add("a11y-focus-mode");
+            if (payload.profile === "adhd") root.classList.add("a11y-adhd", "a11y-reduce-motion");
             if (payload.profile === "motor") root.classList.add("a11y-motor");
             if (payload.profile === "color_blind") root.classList.add("a11y-colorblind");
             if (payload.profile === "dyslexic") root.classList.add("a11y-dyslexia");
             if (payload.profile === "vision") {
-                root.classList.add("a11y-contrast", "a11y-dyslexia");
+                root.classList.add("a11y-vision");
             }
         }
 
@@ -241,36 +257,45 @@ $settings = array_merge($defaults, $settings);
                 }
                 try {
                     const data = JSON.parse(raw);
-                    if (data.contrastMode) contrastSelect.value = data.contrastMode;
-                    if (data.profile) profileSelect.value = data.profile;
+                    if (data.contrastMode) contrastSelect.value = normalizeContrast(data.contrastMode);
+                    if (data.profile) setProfileSelection(data.profile);
                     if (data.language) languageSelect.value = data.language;
                     if (data.placement) placementSelect.value = data.placement;
                     if (data.cursorMode) cursorSelect.value = data.cursorMode;
                     if (typeof data.fontScale !== "undefined") fontScaleInput.value = data.fontScale;
-                    dyslexiaCheckbox.checked = Boolean(data.dyslexia);
+                    if (typeof data.speechRate !== "undefined" && speechRateSelect) speechRateSelect.value = String(data.speechRate);
                     document.getElementById("screen_reader").checked = Boolean(data.screenReader);
                 } catch {}
-                syncDyslexiaControl(profileSelect.value);
                 applyLivePreview();
             });
         }
 
-        if (profileSelect) {
-            profileSelect.addEventListener("change", () => {
-                applyProfilePreset(profileSelect.value);
-                syncDyslexiaControl(profileSelect.value);
+        if (profileCards.length > 0) {
+            profileCards.forEach((card) => {
+                card.addEventListener("click", () => {
+                    const profile = card.getAttribute("data-profile-choice") || "none";
+                    setProfileSelection(profile);
+                    applyProfilePreset(profile);
+                    applyLivePreview();
+                });
+            });
+        }
+
+        if (profileInput) {
+            profileInput.addEventListener("change", () => {
+                applyProfilePreset(profileInput.value);
                 applyLivePreview();
             });
         }
 
-        ["contrast_mode", "accessibility_profile", "dyslexia", "screen_reader", "language", "placement", "cursor_mode", "font_scale"].forEach((id) => {
+        ["contrast_mode", "screen_reader", "language", "placement", "cursor_mode", "font_scale", "speech_rate"].forEach((id) => {
             const el = document.getElementById(id);
             if (!el) return;
             el.addEventListener("change", applyLivePreview);
             el.addEventListener("input", applyLivePreview);
         });
 
-        syncDyslexiaControl(profileSelect.value);
+        setProfileSelection(profileInput.value || "none");
         applyLivePreview();
     })();
     </script>

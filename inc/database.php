@@ -366,8 +366,17 @@ function getUserAccessibilitySettings(int $userId): array {
     ];
 }
 
+function normalizeA11yProfileForDb(string $profile): string {
+    $profile = trim(strtolower($profile));
+    $dbSupported = ["none", "vision", "blind", "adhd", "motor", "color_blind", "dyslexic"];
+    if (in_array($profile, $dbSupported, true)) {
+        return $profile;
+    }
+    return "none";
+}
+
 function updateUserAccessibilitySettings(int $userId, string $profile, string $settingsJson): bool {
-    $allowedProfiles = ["none", "vision", "seizure", "adhd", "motor", "color_blind", "dyslexic"];
+    $allowedProfiles = ["none", "vision", "adhd", "motor", "color_blind", "blind", "dyslexic"];
     if (!in_array($profile, $allowedProfiles, true)) {
         return false;
     }
@@ -377,8 +386,9 @@ function updateUserAccessibilitySettings(int $userId, string $profile, string $s
         return false;
     }
 
+    $dbProfile = normalizeA11yProfileForDb($profile);
     $stmt = $conn->prepare("UPDATE Users SET accessibility_profile = ?, a11y_settings_json = ? WHERE id = ?");
-    $stmt->bind_param("ssi", $profile, $settingsJson, $userId);
+    $stmt->bind_param("ssi", $dbProfile, $settingsJson, $userId);
     $ok = $stmt->execute();
     $stmt->close();
     $conn->close();
@@ -578,6 +588,23 @@ function getAllContactMessages() {
 
     $conn->close();
     return $messages;
+}
+
+function getContactMessagesCount(): int {
+    $conn = dbConnect();
+    if (!$conn) {
+        return 0;
+    }
+
+    $result = $conn->query("SELECT COUNT(*) AS total FROM ContactMessages");
+    $count = 0;
+    if ($result) {
+        $row = $result->fetch_assoc();
+        $count = (int) ($row["total"] ?? 0);
+    }
+
+    $conn->close();
+    return $count;
 }
 
 function getAllUsersWithBookings() {
