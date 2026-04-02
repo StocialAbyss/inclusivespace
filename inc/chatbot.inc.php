@@ -24,9 +24,9 @@
         </div>
 
         <div class="chatbot-messages" id="chatbotMessages" aria-live="polite">
-            <article class="chatbot-message chatbot-message-assistant">
+            <div class="chatbot-message chatbot-message-assistant">
                 <p class="mb-0">Ask me about booking steps, cancellation, accessibility features, or which room fits your needs.</p>
-            </article>
+            </div>
         </div>
 
         <form class="chatbot-form" id="chatbotForm" novalidate>

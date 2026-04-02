@@ -151,6 +151,48 @@ function extractChatRoomCriteria(string $message): array
 function buildRoomSearchContext(string $message, array $criteria): array
 {
     $normalized = strtolower($message);
+    $specificRoom = findRoomMentionedInMessage($message);
+    $isSpecificAvailabilityRequest = is_array($specificRoom)
+        && (string) ($criteria["requested_date"] ?? "") !== ""
+        && (string) ($criteria["requested_slot"] ?? "") !== ""
+        && preg_match("/\b(available|availability|free|vacant|booked|taken|occupied|can i book|book)\b/i", $message) === 1;
+
+    if ($isSpecificAvailabilityRequest) {
+        $slotSupported = (bool) ($criteria["slot_supported"] ?? false);
+        $requestedDate = (string) ($criteria["requested_date"] ?? "");
+        $requestedSlot = (string) ($criteria["requested_slot"] ?? "");
+
+        if (!$slotSupported) {
+            return [
+                "is_room_search" => true,
+                "verified_slot" => false,
+                "criteria" => $criteria,
+                "rooms" => [],
+                "specific_room_requested" => true,
+                "specific_room_name" => (string) ($specificRoom["name"] ?? "Selected room"),
+                "specific_room_available" => false
+            ];
+        }
+
+        $bookedSlots = getBookedSlotsForRoomDate((int) ($specificRoom["id"] ?? 0), $requestedDate);
+        $isAvailable = !in_array($requestedSlot, $bookedSlots, true);
+        $rooms = [];
+        if ($isAvailable) {
+            $specificRoom["availability_note"] = "Available for " . ($criteria["requested_date_label"] ?? $requestedDate) . " at " . ($criteria["requested_slot_label"] ?? formatSlotLabel($requestedSlot)) . ".";
+            $rooms[] = $specificRoom;
+        }
+
+        return [
+            "is_room_search" => true,
+            "verified_slot" => true,
+            "criteria" => $criteria,
+            "rooms" => $rooms,
+            "specific_room_requested" => true,
+            "specific_room_name" => (string) ($specificRoom["name"] ?? "Selected room"),
+            "specific_room_available" => $isAvailable
+        ];
+    }
+
     $isFaqRequest = isFaqStylePrompt($normalized);
     $hasSearchIntent = preg_match("/\b(room|book|booking|available|availability|capacity|projector|wheelchair|quiet|sensory|equipment|slot|time)\b/", $normalized) === 1;
     $hasStructuredCriteria = (int) ($criteria["capacity"] ?? 0) > 0
@@ -169,7 +211,10 @@ function buildRoomSearchContext(string $message, array $criteria): array
                 "is_room_search" => true,
                 "verified_slot" => false,
                 "criteria" => $criteria,
-                "rooms" => []
+                "rooms" => [],
+                "specific_room_requested" => false,
+                "specific_room_name" => "",
+                "specific_room_available" => false
             ];
         }
 
@@ -195,7 +240,10 @@ function buildRoomSearchContext(string $message, array $criteria): array
         "is_room_search" => $isRoomSearch,
         "verified_slot" => $verifiedSlot,
         "criteria" => $criteria,
-        "rooms" => $rooms
+        "rooms" => $rooms,
+        "specific_room_requested" => false,
+        "specific_room_name" => "",
+        "specific_room_available" => false
     ];
 }
 
@@ -208,9 +256,20 @@ function buildRoomSearchReply(array $searchContext): string
     $requestedTimeRaw = (string) ($criteria["requested_time_raw"] ?? "");
     $slotSupported = (bool) ($criteria["slot_supported"] ?? false);
     $verifiedSlot = (bool) ($searchContext["verified_slot"] ?? false);
+    $specificRoomRequested = (bool) ($searchContext["specific_room_requested"] ?? false);
+    $specificRoomName = (string) ($searchContext["specific_room_name"] ?? "Selected room");
+    $specificRoomAvailable = (bool) ($searchContext["specific_room_available"] ?? false);
 
     if ($requestedTimeRaw !== "" && !$slotSupported) {
         return "I could not verify " . $requestedTimeRaw . " because InclusiveSpace currently supports these booking slots: " . implode(", ", CHAT_BOOKING_SLOTS) . ". Try one of those slots instead, then I can suggest matching rooms.";
+    }
+
+    if ($specificRoomRequested) {
+        if ($specificRoomAvailable) {
+            return "Yes, " . $specificRoomName . " is available for " . $dateLabel . " at " . $slotLabel . ". I have listed the room below so you can continue with booking.";
+        }
+
+        return "No, " . $specificRoomName . " is not available for " . $dateLabel . " at " . $slotLabel . ". Please choose a different slot or room.";
     }
 
     $requestBits = [];
@@ -521,7 +580,7 @@ function extractRequestedSlot(string $message): array
         ];
     }
 
-    if (preg_match("/\b(\d{2}:\d{2}\s*-\s*\d{2}:\d{2})\b/i", $message, $match)) {
+    if (preg_match("/\b(\d{2}:\d{2}\s*(?:-|–|—|to)\s*\d{2}:\d{2})\b/i", $message, $match)) {
         $candidate = preg_replace("/\s+/", "", $match[1]);
         foreach (CHAT_BOOKING_SLOTS as $slot) {
             if (preg_replace("/\s+/", "", $slot) === $candidate) {
@@ -570,6 +629,31 @@ function formatSlotLabel(string $slot): string
     return date("g:i A", strtotime($start)) . " - " . date("g:i A", strtotime($end));
 }
 
+
+function normalizeChatText(string $text): string
+{
+    $text = strtolower($text);
+    $text = preg_replace("/[^a-z0-9]+/", " ", $text) ?? $text;
+    return trim(preg_replace("/\s+/", " ", $text) ?? $text);
+}
+
+function findRoomMentionedInMessage(string $message): ?array
+{
+    $normalizedMessage = normalizeChatText($message);
+    if ($normalizedMessage === "") {
+        return null;
+    }
+
+    $rooms = findRoomsForChat(["visibility" => "all"], 100);
+    foreach ($rooms as $room) {
+        $candidate = normalizeChatText((string) ($room["name"] ?? ""));
+        if ($candidate !== "" && str_contains($normalizedMessage, $candidate)) {
+            return $room;
+        }
+    }
+
+    return null;
+}
 function extractResponseText(array $responseData): string
 {
     $directText = trim((string) ($responseData["output_text"] ?? ""));
