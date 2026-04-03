@@ -31,7 +31,7 @@ if (!headers_sent()) {
         "connect-src 'self' https://translate-pa.googleapis.com https://translate.googleapis.com http://translate.googleapis.com https://translate.google.com https:; " .
         "frame-src 'self' https://translate.google.com https://translate.googleapis.com http://translate.googleapis.com; " .
         "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; " .
-        "form-action 'self' https://translate.googleapis.com http://translate.googleapis.com;"
+        "form-action 'self' http: https:;"
     );
 }
 

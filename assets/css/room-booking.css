@@ -85,6 +85,13 @@
     outline-offset: 2px;
 }
 
+/* Keep equipment filter button text readable when Bootstrap sets dark active background */
+#equipmentDropdown.btn-outline-dark:active,
+#equipmentDropdown.btn-outline-dark.show,
+.show > #equipmentDropdown.btn-outline-dark.dropdown-toggle {
+    color: #f8fbff !important;
+}
+
 @media (forced-colors: active) {
     .room-card,
     .card,

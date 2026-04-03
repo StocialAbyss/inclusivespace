@@ -27,9 +27,11 @@
 }
 
 .slot-check .form-check-input:checked + .form-check-label {
-    background: #0f1b2d;
-    color: #fff;
-    border-color: #0f1b2d;
+    background: #0f1b2d !important;
+    color: #f8fbff !important;
+    border-color: #0f1b2d !important;
+    border-width: 2px !important;
+    box-shadow: 0 0 0 2px rgba(15, 27, 45, 0.18) !important;
 }
 
 .slot-check .form-check-input:disabled + .form-check-label {
@@ -114,7 +116,9 @@
 .a11y-dark .slot-check .form-check-input:checked + .form-check-label {
     background: #0057ff !important;
     color: #ffffff !important;
-    border-color: #9ab9ff !important;
+    border-color: #c2d6ff !important;
+    border-width: 2px !important;
+    box-shadow: 0 0 0 2px rgba(194, 214, 255, 0.38) !important;
 }
 
 .a11y-dark .slot-check .form-check-input:disabled + .form-check-label,
