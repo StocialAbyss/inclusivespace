@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-session_start();
+require_once "../../inc/auth.php";
 
 define('MASTER_OTP', '123456');
 
@@ -8,6 +8,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: ../../login.php");
     exit();
 }
+requireCsrfToken("../../login.php");
 
 $flow = $_GET['flow'] ?? '';
 $submitted_otp = trim($_POST['otp'] ?? '');

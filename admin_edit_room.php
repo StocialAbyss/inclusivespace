@@ -70,6 +70,7 @@ $equipmentTags = getEquipmentTags();
                     <div class="card-body">
                         <h2 class="h5 mb-3">Update Room Details</h2>
                         <form id="editRoomForm" action="actions/admin_dashboard/process_edit_room.php" method="post" enctype="multipart/form-data" class="row g-3">
+                            <?php echo csrfInput(); ?>
                             <fieldset class="row g-3 border-0 p-0 m-0">
                                 <legend class="visually-hidden">Edit room fields</legend>
                                 <input type="hidden" name="room_id" value="<?php echo (int) ($selectedRoom["id"] ?? 0); ?>">
@@ -134,6 +135,11 @@ $equipmentTags = getEquipmentTags();
                                     </select>
                                 </div>
                                 <div class="col-12">
+                                    <label for="editDescription" class="form-label">Description</label>
+                                    <textarea id="editDescription" name="description" class="form-control"
+                                        rows="3" placeholder="Describe this room and its accessibility highlights." <?php echo $isRoomValid ? "" : "disabled"; ?>><?php echo htmlspecialchars((string) ($selectedRoom["description"] ?? "")); ?></textarea>
+                                </div>
+                                <div class="col-12">
                                     <label for="maintenanceReason" class="form-label">Maintenance Notes</label>
                                     <textarea id="maintenanceReason" name="maintenance_notes" class="form-control"
                                         rows="3" placeholder="Required only if room is offline." <?php echo $isRoomValid ? "" : "disabled"; ?>><?php echo htmlspecialchars((string) $maintenanceNotes); ?></textarea>
@@ -162,6 +168,7 @@ $equipmentTags = getEquipmentTags();
                     </div>
                     
                     <form id="deleteRoomForm" action="actions/admin_dashboard/process_delete_room.php" method="post">
+                        <?php echo csrfInput(); ?>
                         <div class="modal-body">
                             <p>Are you sure you want to delete <strong><?php echo htmlspecialchars((string) ($selectedRoom["name"] ?? "this room")); ?></strong>? This action is permanent and cannot be undone.</p>
                             

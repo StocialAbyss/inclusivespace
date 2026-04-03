@@ -1,4 +1,7 @@
 const bulkDeleteBtn = document.getElementById("bulkUnlistBtn");
+const bulkDeleteForm = document.getElementById("bulkDeleteForm");
+const bulkDeleteSelectedCount = document.getElementById("bulkDeleteSelectedCount");
+const bulkDeleteModalEl = document.getElementById("bulkDeleteConfirmModal");
 const roomSelects = document.querySelectorAll(".room-select");
 const selectAllRooms = document.getElementById("selectAllRooms");
 const roomsTable = document.getElementById("roomsTable");
@@ -139,6 +142,15 @@ if (selectAllRooms) {
             checkbox.checked = selectAllRooms.checked;
         });
         updateBulkButton();
+    });
+}
+
+if (bulkDeleteBtn && bulkDeleteModalEl) {
+    bulkDeleteBtn.addEventListener("click", () => {
+        const selectedCount = Array.from(roomSelects).filter((checkbox) => checkbox.checked).length;
+        if (bulkDeleteSelectedCount) {
+            bulkDeleteSelectedCount.textContent = `${selectedCount} room${selectedCount === 1 ? "" : "s"} selected.`;
+        }
     });
 }
 

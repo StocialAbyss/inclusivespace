@@ -188,6 +188,7 @@ $conn->close();
                     </div>
 
                     <form action="actions/bookings/create_stripe_session.php" method="post" id="paymentForm">
+                        <?php echo csrfInput(); ?>
                         <?php if ($checkoutToken && $pendingBooking): ?>
                             <input type="hidden" name="checkout_token" value="<?php echo htmlspecialchars($checkoutToken); ?>">
                         <?php elseif (count($bookingIds) > 0): ?>

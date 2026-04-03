@@ -53,6 +53,7 @@ foreach ($allUsers as $user) {
         <div class="card-body">
             <h2 class="h5">Add User</h2>
             <form class="row g-3" action="actions/admin_dashboard/process_admin_create_user.php" method="post" novalidate>
+                <?php echo csrfInput(); ?>
                 <div class="col-md-3">
                     <label class="form-label" for="userName">Full Name</label>
                     <input id="userName" class="form-control" name="user_name" type="text" required>
@@ -98,6 +99,7 @@ foreach ($allUsers as $user) {
                         
                         <form id="adminUpdateForm_<?php echo $user['id']; ?>" action="actions/admin_dashboard/process_admin_update_user.php" method="post" class="d-none">
                             <input type="hidden" name="user_id" value="<?php echo (int) $user['id']; ?>">
+                            <?php echo csrfInput(); ?>
                         </form>
                         
                         <tr>
@@ -146,6 +148,7 @@ foreach ($allUsers as $user) {
                         
                         <form id="standardUpdateForm_<?php echo $user['id']; ?>" action="actions/admin_dashboard/process_admin_update_user.php" method="post" class="d-none">
                             <input type="hidden" name="user_id" value="<?php echo (int) $user['id']; ?>">
+                            <?php echo csrfInput(); ?>
                         </form>
                         
                         <tr>
@@ -193,6 +196,7 @@ foreach ($allUsers as $user) {
             </div>
             <form id="deleteUserForm" action="actions/admin_dashboard/process_admin_delete_user.php" method="post">
                 <div class="modal-body">
+                    <?php echo csrfInput(); ?>
                     <p class="mb-0" id="deleteUserMessage"></p>
                     
                     <div class="form-check mt-4 p-3 bg-danger-subtle border border-danger rounded" id="hardDeleteWarning" style="display: none;">
@@ -234,6 +238,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const hardDeleteWarning = document.getElementById('hardDeleteWarning');
     const confirmHardDelete = document.getElementById('confirmHardDelete');
 
+    const buildDeleteMessage = (userName, historyCount, isHardDelete) => {
+        deleteUserMessage.textContent = '';
+        const strongName = document.createElement('strong');
+        strongName.textContent = userName;
+        deleteUserMessage.appendChild(strongName);
+
+        if (isHardDelete) {
+            deleteUserMessage.appendChild(document.createTextNode(' has no booking history.'));
+            deleteUserMessage.appendChild(document.createElement('br'));
+            deleteUserMessage.appendChild(document.createElement('br'));
+            deleteUserMessage.appendChild(document.createTextNode('Are you sure you want to permanently delete this account? This action cannot be undone.'));
+            return;
+        }
+
+        deleteUserMessage.appendChild(document.createTextNode(' has '));
+        const strongCount = document.createElement('strong');
+        strongCount.textContent = String(historyCount);
+        deleteUserMessage.appendChild(strongCount);
+        deleteUserMessage.appendChild(document.createTextNode(' past booking(s) or transaction(s).'));
+        deleteUserMessage.appendChild(document.createElement('br'));
+        deleteUserMessage.appendChild(document.createElement('br'));
+        deleteUserMessage.appendChild(document.createTextNode('To preserve financial records, this user cannot be permanently deleted. They will be '));
+        const strongSuspend = document.createElement('strong');
+        strongSuspend.textContent = 'Suspended';
+        deleteUserMessage.appendChild(strongSuspend);
+        deleteUserMessage.appendChild(document.createTextNode(' instead, which will lock them out of their account.'));
+    };
+
     deleteButtons.forEach(btn => {
         btn.addEventListener('click', function() {
             const userId = this.getAttribute('data-user-id');
@@ -247,7 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 modalHeader.className = "modal-header bg-warning text-dark";
                 modalContentBlock.className = "modal-content border-warning";
                 
-                deleteUserMessage.innerHTML = `<strong>${userName}</strong> has <strong>${historyCount}</strong> past booking(s) or transaction(s).<br><br>To preserve financial records, this user cannot be permanently deleted. They will be <strong>Suspended</strong> instead, which will lock them out of their account.`;
+                buildDeleteMessage(userName, historyCount, false);
                 
                 deleteActionType.value = "suspend";
                 modalSubmitBtn.className = "btn btn-warning fw-bold";
@@ -262,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 modalHeader.className = "modal-header bg-danger text-white";
                 modalContentBlock.className = "modal-content border-danger";
                 
-                deleteUserMessage.innerHTML = `<strong>${userName}</strong> has no booking history.<br><br>Are you sure you want to permanently delete this account? This action cannot be undone.`;
+                buildDeleteMessage(userName, historyCount, true);
                 
                 deleteActionType.value = "hard_delete";
                 modalSubmitBtn.className = "btn btn-danger fw-bold";

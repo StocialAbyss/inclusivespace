@@ -72,3 +72,8 @@
     background: #ffd9dd !important;
     color: #4a0911 !important;
 }
+
+.a11y-dark .status-online {
+    background: #d7f5e3 !important;
+    color: #0f4f31 !important;
+}

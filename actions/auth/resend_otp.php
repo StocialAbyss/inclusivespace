@@ -1,10 +1,15 @@
 <?php
 declare(strict_types=1);
-session_start();
+require_once "../../inc/auth.php";
 
 require_once '../../inc/mailer.php';
 
 $flow = $_GET['flow'] ?? '';
+$csrf = $_GET['csrf'] ?? '';
+if (!validateCsrfToken(is_string($csrf) ? $csrf : null)) {
+    header("Location: ../../login.php?error=csrf");
+    exit();
+}
 
 if ($flow === 'login' && isset($_SESSION['pending_user_id'])) {
     $email = $_SESSION['pending_email'] ?? '';

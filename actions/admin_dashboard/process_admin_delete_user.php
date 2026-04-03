@@ -8,6 +8,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: ../../admin_dashboard_users.php");
     exit();
 }
+requireCsrfToken("../../admin_dashboard_users.php");
 
 $userId = filter_input(INPUT_POST, "user_id", FILTER_VALIDATE_INT);
 $actionType = $_POST["action_type"] ?? "";

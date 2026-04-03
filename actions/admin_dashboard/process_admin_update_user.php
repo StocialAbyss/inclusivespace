@@ -27,6 +27,15 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit();
 }
 
+$csrfToken = $_POST["csrf_token"] ?? "";
+if (!validateCsrfToken(is_string($csrfToken) ? $csrfToken : null)) {
+    if (isAjaxRequest()) {
+        ajaxResponse(false, "Invalid CSRF token", 403);
+    }
+    header("Location: ../../admin_dashboard_users.php?error=csrf");
+    exit();
+}
+
 $userId = filter_input(INPUT_POST, "user_id", FILTER_VALIDATE_INT);
 $name = trim((string) ($_POST["user_name"] ?? ""));
 $email = trim((string) ($_POST["user_email"] ?? ""));

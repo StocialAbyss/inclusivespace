@@ -61,6 +61,7 @@ if ($profile === "cognitive") {
         <div class="card border-0 shadow-sm">
             <div class="card-body p-4">
                 <form method="post" action="actions/auth/process_profile.php" id="profileA11yForm" class="row g-3 profile-a11y-form">
+                    <?php echo csrfInput(); ?>
                     <div class="col-12">
                         <p class="a11y-widget-label mb-1">Accessibility Profiles</p>
                     </div>

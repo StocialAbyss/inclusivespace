@@ -1,11 +1,12 @@
 <?php
 declare(strict_types=1);
-session_start();
+require_once "../../inc/auth.php";
 
 require_once "../../inc/database.php";
 require_once "../../inc/mailer.php";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    requireCsrfToken("../../about.php");
     
     // If the hidden 'website_url' field is NOT empty, a bot filled it out.
     if (!empty($_POST['website_url'])) {

@@ -29,7 +29,7 @@ if (!$conn) {
 
 $placeholders = implode(",", array_fill(0, count($roomIds), "?"));
 $types = str_repeat("i", count($roomIds));
-$stmt = $conn->prepare("DELETE FROM Rooms WHERE id IN ($placeholders)");
+$stmt = $conn->prepare("UPDATE Rooms SET status = 'offline' WHERE id IN ($placeholders)");
 $stmt->bind_param($types, ...$roomIds);
 
 if ($stmt->execute()) {

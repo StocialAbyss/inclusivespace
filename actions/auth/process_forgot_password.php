@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-session_start();
+require_once "../../inc/auth.php";
 
 // for assessment testing purpose
 define('MASTER_OTP', '123456');
@@ -9,6 +9,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: ../../forget_password.php");
     exit();
 }
+requireCsrfToken("../../forget_password.php");
 
 $email = trim($_POST["email"] ?? "");
 

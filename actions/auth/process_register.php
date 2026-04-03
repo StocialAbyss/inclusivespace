@@ -1,3 +1,7 @@
+<?php
+require_once "../../inc/auth.php";
+require_once "../../inc/mailer.php";
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,8 +17,6 @@
 
 <main class="container">
 <?php
-require_once "../../inc/mailer.php";
-
     $email = $first_name = $last_name = $pwd = $pwd_confirm = $errorMsg = "";
     $accessibility_profile = "none";
     $a11y_settings_json = "";
@@ -23,6 +25,7 @@ require_once "../../inc/mailer.php";
 // Only process if the form has been submitted via POST.
 if ($_SERVER["REQUEST_METHOD"] == "POST")
 {
+    requireCsrfToken("../../register.php");
     
     if (!empty($_POST["first_name"]))
     {

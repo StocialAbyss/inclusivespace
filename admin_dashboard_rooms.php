@@ -24,10 +24,21 @@ $equipmentTags = getEquipmentTags();
         <p class="text-muted mb-0">Create and manage room listings.</p>
     </header>
 
+    <?php if (isset($_GET['bulk'])): ?>
+        <?php if ($_GET['bulk'] === 'success'): ?>
+            <div class="alert alert-success shadow-sm">Selected rooms were set to Offline.</div>
+        <?php elseif ($_GET['bulk'] === 'empty' || $_GET['bulk'] === 'invalid'): ?>
+            <div class="alert alert-warning shadow-sm">Please select at least one room to set Offline.</div>
+        <?php elseif ($_GET['bulk'] === 'error'): ?>
+            <div class="alert alert-danger shadow-sm">Bulk update failed. Please try again.</div>
+        <?php endif; ?>
+    <?php endif; ?>
+
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body">
             <h2 class="h5">Create Room</h2>
             <form class="row g-3" action="actions/admin_dashboard/process_create_room.php" method="post" enctype="multipart/form-data">
+                <?php echo csrfInput(); ?>
                 <div class="col-md-6"><label class="form-label" for="roomName">Room Name</label><input id="roomName" class="form-control" name="room_name" type="text" required></div>
                 <div class="col-md-3"><label class="form-label" for="roomCapacity">Capacity</label><input id="roomCapacity" class="form-control" name="capacity" type="number" min="1" required></div>
                 <div class="col-md-3"><label class="form-label" for="roomRate">Hourly Rate ($)</label><input id="roomRate" class="form-control" name="hourly_rate" type="number" min="1" step="0.01" required></div>
@@ -63,13 +74,10 @@ $equipmentTags = getEquipmentTags();
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h2 class="h5 mb-0">All Rooms</h2>
-                <!-- 
-
                 <form action="actions/admin_dashboard/process_bulk_delete_rooms.php" method="post" id="bulkDeleteForm">
-                    <button type="submit" class="btn btn-sm btn-outline-danger" id="bulkUnlistBtn" disabled>Delete Selected</button>
+                    <?php echo csrfInput(); ?>
+                    <button type="button" class="btn btn-sm btn-outline-danger" id="bulkUnlistBtn" disabled data-bs-toggle="modal" data-bs-target="#bulkDeleteConfirmModal">Set Selected Offline</button>
                 </form>
-                -->
-
             </div>
             <div class="table-responsive">
                 <table class="table align-middle" id="roomsTable">
@@ -90,6 +98,7 @@ $equipmentTags = getEquipmentTags();
                             <td>$<?php echo number_format((float) $room['hourly_rate'], 2); ?></td>
                             <td class="room-status-cell" data-status="<?php echo htmlspecialchars((string) $room['status']); ?>">
                                 <form action="actions/admin_dashboard/process_room_status.php" method="post" class="d-flex align-items-center gap-2 room-status-form" data-room-id="<?php echo (int) $room['id']; ?>">
+                                    <?php echo csrfInput(); ?>
                                     <input type="hidden" name="room_id" value="<?php echo (int) $room['id']; ?>">
                                     <input type="hidden" name="return_tab" value="rooms">
                                     <input type="hidden" name="action" value="<?php echo $room['status'] === 'available' ? 'maintenance' : 'available'; ?>">
@@ -115,6 +124,26 @@ $equipmentTags = getEquipmentTags();
         </div>
     </div>
 </main>
+
+<div class="modal fade" id="bulkDeleteConfirmModal" tabindex="-1" aria-labelledby="bulkDeleteConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="bulkDeleteConfirmModalLabel">Confirm Set Offline</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">You are about to set the selected room(s) to Offline.</p>
+                <p class="mb-0 text-muted" id="bulkDeleteSelectedCount">0 rooms selected.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-danger" id="confirmBulkDeleteBtn" form="bulkDeleteForm">Confirm Set Offline</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?php include "inc/footer.inc.php"; ?>
 <script src="assets/js/admin-rooms.js" defer></script>
 </body>

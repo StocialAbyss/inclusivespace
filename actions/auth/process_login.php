@@ -1,5 +1,5 @@
-<?php 
-session_start();
+<?php
+require_once "../../inc/auth.php";
 
 $email = $pwd = $errorMsg = "";
 $fname = $lname = $pwd_hashed = "";
@@ -65,6 +65,7 @@ function authenticateUser() {
 
 // Process form BEFORE any HTML output
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    requireCsrfToken("../../login.php");
     if (empty($_POST["email"])) {
         $errorMsg .= "Email is required.<br>";
         $success = false;

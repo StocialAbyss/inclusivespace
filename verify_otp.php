@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-session_start();
+require_once "inc/auth.php";
 
 // Determine which OTP flow: login verification or password reset
 $flow = $_GET['flow'] ?? '';
@@ -12,7 +12,7 @@ if ($flow === 'login' && isset($_SESSION['pending_user_id'])) {
     $description = "We've sent a 6-digit OTP to your registered email for security verification.";
     $formHeading = 'Enter OTP';
     $formDesc = 'Check your email for the 6-digit verification code.';
-    $buttonText = 'Verify &amp; Sign In';
+    $buttonText = 'Verify & Sign In';
     $formAction = 'actions/auth/process_verify_otp.php?flow=login';
     $resendLink = 'actions/auth/resend_otp.php?flow=login';
     $cancelLink = 'login.php';
@@ -38,13 +38,34 @@ if ($flow === 'login' && isset($_SESSION['pending_user_id'])) {
     header("Location: login.php");
     exit();
 }
+
+$allowedFormActions = [
+    "actions/auth/process_verify_otp.php?flow=login",
+    "actions/auth/process_verify_otp.php?flow=reset"
+];
+$allowedResendLinks = [
+    "actions/auth/resend_otp.php?flow=login",
+    "actions/auth/resend_otp.php?flow=reset"
+];
+$allowedCancelLinks = ["login.php", "forget_password.php"];
+
+if (!in_array($formAction, $allowedFormActions, true)) {
+    $formAction = "actions/auth/process_verify_otp.php?flow=login";
+}
+if (!in_array($resendLink, $allowedResendLinks, true)) {
+    $resendLink = "actions/auth/resend_otp.php?flow=login";
+}
+if (!in_array($cancelLink, $allowedCancelLinks, true)) {
+    $cancelLink = "login.php";
+}
+$resendLink .= (str_contains($resendLink, "?") ? "&" : "?") . "csrf=" . rawurlencode(csrfToken());
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?php echo $pageTitle; ?> | InclusiveSpace</title>
+    <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, "UTF-8"); ?> | InclusiveSpace</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="assets/css/main.css">
@@ -67,7 +88,7 @@ if ($flow === 'login' && isset($_SESSION['pending_user_id'])) {
                             <h2 class="fw-bold mb-3"><?php echo htmlspecialchars($heading); ?></h2>
                             <p class="mb-4 opacity-75"><?php echo htmlspecialchars($description); ?></p>
                             <div class="p-3 rounded" style="background:rgba(255,255,255,0.1);">
-                                <p class="small mb-1 opacity-75"><?php echo $flow === 'login' ? 'Signing in as:' : 'Resetting password for:'; ?></p>
+                                <p class="small mb-1 opacity-75"><?php echo htmlspecialchars($flow === 'login' ? 'Signing in as:' : 'Resetting password for:', ENT_QUOTES, "UTF-8"); ?></p>
                                 <?php if ($infoName): ?>
                                     <p class="fw-semibold mb-0"><?php echo htmlspecialchars($infoName); ?></p>
                                 <?php endif; ?>
@@ -107,8 +128,9 @@ if ($flow === 'login' && isset($_SESSION['pending_user_id'])) {
                                     </div>
                                 <?php endif; ?>
 
-                                <form action="<?php echo $formAction; ?>" method="post" novalidate>
+                                <form action="<?php echo htmlspecialchars($formAction, ENT_QUOTES, "UTF-8"); ?>" method="post" novalidate>
                                     <fieldset class="border-0 p-0 m-0">
+                                        <?php echo csrfInput(); ?>
                                         <legend class="visually-hidden">OTP verification</legend>
                                         <div class="mb-3">
                                             <label for="otp" class="form-label small fw-semibold">One-Time Password (OTP)</label>
@@ -150,12 +172,12 @@ if ($flow === 'login' && isset($_SESSION['pending_user_id'])) {
                                         <?php endif; ?>
 
                                         <div class="d-grid mb-3">
-                                            <button type="submit" class="btn btn-dark py-2"><?php echo $buttonText; ?></button>
+                                            <button type="submit" class="btn btn-dark py-2"><?php echo htmlspecialchars($buttonText, ENT_QUOTES, "UTF-8"); ?></button>
                                         </div>
                                     </fieldset>
                                 </form>
                                 <div class="text-center">
-                                    <p class="small text-muted mb-1"><a href="<?php echo $resendLink; ?>" class="text-decoration-none" style="color:var(--brand-mid);">Resend OTP</a></p>
+                                    <p class="small text-muted mb-1"><a href="<?php echo htmlspecialchars($resendLink, ENT_QUOTES, "UTF-8"); ?>" class="text-decoration-none" style="color:var(--brand-mid);">Resend OTP</a></p>
     
                                 </div>
                             </div>

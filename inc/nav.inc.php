@@ -135,6 +135,9 @@ if ($loggedIn) {
 window.serverA11ySettings = <?php echo json_encode($serverA11yPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
 </script>
 <?php endif; ?>
+<script>
+window.appCsrfToken = <?php echo json_encode(csrfToken(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
+</script>
 <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top app-nav shadow-sm">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center" href="index.php">

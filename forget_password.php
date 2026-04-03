@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-session_start();
+require_once "inc/auth.php";
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -60,6 +60,7 @@ session_start();
 
                                 <form action="actions/auth/process_forgot_password.php" method="post" novalidate>
                                     <fieldset class="border-0 p-0 m-0">
+                                        <?php echo csrfInput(); ?>
                                         <legend class="visually-hidden">Forgot password</legend>
                                         <div class="mb-3">
                                             <label for="email" class="form-label small fw-semibold">Email address</label>

@@ -1,5 +1,7 @@
 <?php
 // inc/database.php
+require_once __DIR__ . "/auth.php";
+
 function dbConnect() {
     $config = parse_ini_file('/var/www/private/db-config.ini');
     if (!$config) {

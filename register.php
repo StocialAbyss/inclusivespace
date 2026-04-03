@@ -1,4 +1,7 @@
-<?php declare(strict_types=1); ?>
+<?php
+declare(strict_types=1);
+require_once "inc/auth.php";
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -47,6 +50,7 @@
                                 </div>
                                 <form action="actions/auth/process_register.php" method="post" class="row g-3" novalidate>
                                     <fieldset class="row g-3 border-0 p-0 m-0">
+                                        <?php echo csrfInput(); ?>
                                         <legend class="visually-hidden">Register details</legend>
                                         <div class="col-md-6">
                                             <label for="first_name" class="form-label small fw-semibold">First Name</label>

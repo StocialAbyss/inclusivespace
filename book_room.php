@@ -79,6 +79,7 @@ $timeSlots = [
                         <?php endif; ?>
 
                         <form id="bookRoomForm" action="actions/bookings/process_booking.php" method="post" class="row g-3" <?php echo $canBook ? "" : "aria-disabled=\"true\""; ?>>
+                            <?php echo csrfInput(); ?>
                             <fieldset class="row g-3 border-0 p-0 m-0">
                                 <legend class="visually-hidden">Room booking form</legend>
                                 <input type="hidden" name="room_id" value="<?php echo (int) ($selectedRoom["id"] ?? 0); ?>">

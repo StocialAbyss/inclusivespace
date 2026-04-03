@@ -113,6 +113,7 @@ $canCancel = $booking["status"] !== "cancelled" && strtotime($booking["start_tim
                     </div>
                     
                     <form action="actions/bookings/process_cancel_booking.php" method="post">
+                        <?php echo csrfInput(); ?>
                         <div class="modal-body">
                             <p>Are you sure you want to cancel your booking for <strong><?php echo htmlspecialchars($booking["room_name"]); ?></strong>?</p>
                             

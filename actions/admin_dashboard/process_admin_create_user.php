@@ -8,6 +8,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: ../../admin_dashboard_users.php");
     exit();
 }
+requireCsrfToken("../../admin_dashboard_users.php");
 
 $name = trim((string) ($_POST["user_name"] ?? ""));
 $email = trim((string) ($_POST["user_email"] ?? ""));

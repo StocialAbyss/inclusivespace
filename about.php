@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once "inc/auth.php";
 require_once "inc/database.php";
 $currentPage = 'about.php';
 ?>
@@ -79,6 +80,7 @@ $currentPage = 'about.php';
                         <div class="card shadow-sm border-0 about-contact-card">
                             <div class="card-body p-4 p-md-5">
                                 <form action="actions/contact/process_contact.php" method="POST">
+                                    <?php echo csrfInput(); ?>
                                     <div style="display: none;" aria-hidden="true">
                                         <label for="website_url">Website URL</label>
                                         <input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off">
