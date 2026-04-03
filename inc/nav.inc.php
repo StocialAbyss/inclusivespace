@@ -4,6 +4,12 @@ require_once __DIR__ . "/auth.php";
 $currentPage = basename($_SERVER["PHP_SELF"] ?? "");
 $loggedIn = isLoggedIn();
 $admin = isAdmin();
+$accountDisplayName = trim((string) ($_SESSION["fname"] ?? ""));
+$accountDisplayEmail = trim((string) ($_SESSION["email"] ?? ""));
+$accountRoleLabel = $admin ? "Admin" : "User";
+if ($accountDisplayName === "") {
+    $accountDisplayName = $accountDisplayEmail !== "" ? $accountDisplayEmail : "Account";
+}
 $isAdminArea = in_array($currentPage, ["admin_dashboard.php", "admin_dashboard_users.php", "admin_dashboard_rooms.php", "admin_dashboard_bookings.php", "admin_edit_room.php", "admin_dashboard_messages.php"], true);
 $adminMessagesCount = 0;
 if ($admin) {
@@ -204,6 +210,10 @@ window.appCsrfToken = <?php echo json_encode(csrfToken(), JSON_UNESCAPED_UNICODE
             </ul> 
             <div class="d-flex flex-column flex-lg-row gap-2 mt-3 mt-lg-0">
                 <?php if ($loggedIn): ?>
+                    <div class="nav-account-chip" aria-label="Current signed in account">
+                        <span class="nav-account-role"><?php echo htmlspecialchars($accountRoleLabel); ?></span>
+                        <span class="nav-account-name"><?php echo htmlspecialchars($accountDisplayName); ?></span>
+                    </div>
                     <a class="btn btn-outline-dark btn-sm" href="actions/auth/process_logout.php">Log Out</a>
                 <?php else: ?>
                     <a class="btn btn-secondary btn-sm <?php echo $currentPage === 'login.php' ? 'active' : ''; ?>"

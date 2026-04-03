@@ -229,26 +229,65 @@ updateForms.forEach((form) => {
 
 const adminCreateUserForm = document.getElementById("adminCreateUserForm");
 const adminCreateUserPassword = document.getElementById("userPassword");
+const adminCreateUserConfirmPassword = document.getElementById("userConfirmPassword");
 const adminCreatePasswordFeedback = document.getElementById("adminCreatePasswordFeedback");
+const adminCreateConfirmPasswordFeedback = document.getElementById("adminCreateConfirmPasswordFeedback");
+const adminPasswordStrengthBar = document.getElementById("admin-user-password-strength-bar");
+const adminPasswordStrengthText = document.getElementById("admin-user-password-strength-text");
+const toggleAdminUserPassword = document.getElementById("toggleAdminUserPassword");
+const toggleAdminUserConfirmPassword = document.getElementById("toggleAdminUserConfirmPassword");
 
 if (adminCreateUserForm instanceof HTMLFormElement) {
     adminCreateUserForm.addEventListener("submit", (event) => {
         if (adminCreateUserPassword instanceof HTMLInputElement) {
             const value = adminCreateUserPassword.value || "";
+            const hasLength = value.length >= 8;
+            const hasUpper = /[A-Z]/.test(value);
+            const hasLower = /[a-z]/.test(value);
+            const hasNumber = /[0-9]/.test(value);
+            const hasSymbol = /[^a-zA-Z0-9]/.test(value);
+            const missing = [];
+            if (!hasLength) missing.push("8+ characters");
+            if (!hasUpper) missing.push("uppercase letter");
+            if (!hasLower) missing.push("lowercase letter");
+            if (!hasNumber) missing.push("number");
+            if (!hasSymbol) missing.push("special character");
+
             if (!value) {
                 adminCreateUserPassword.setCustomValidity("Password is required.");
                 if (adminCreatePasswordFeedback) {
                     adminCreatePasswordFeedback.textContent = "Password is required.";
                 }
-            } else if (value.length < 8) {
-                adminCreateUserPassword.setCustomValidity("Password must be at least 8 characters.");
+            } else if (missing.length > 0) {
+                adminCreateUserPassword.setCustomValidity("Password needs: " + missing.join(", "));
                 if (adminCreatePasswordFeedback) {
-                    adminCreatePasswordFeedback.textContent = "Password must be at least 8 characters.";
+                    adminCreatePasswordFeedback.textContent = "Password needs: " + missing.join(", ");
                 }
             } else {
                 adminCreateUserPassword.setCustomValidity("");
                 if (adminCreatePasswordFeedback) {
                     adminCreatePasswordFeedback.textContent = "Password is required (minimum 8 characters).";
+                }
+            }
+        }
+
+        if (adminCreateUserConfirmPassword instanceof HTMLInputElement && adminCreateUserPassword instanceof HTMLInputElement) {
+            const confirmValue = adminCreateUserConfirmPassword.value || "";
+            const passwordValue = adminCreateUserPassword.value || "";
+            if (!confirmValue) {
+                adminCreateUserConfirmPassword.setCustomValidity("Please confirm the password.");
+                if (adminCreateConfirmPasswordFeedback) {
+                    adminCreateConfirmPasswordFeedback.textContent = "Please confirm the password.";
+                }
+            } else if (confirmValue !== passwordValue) {
+                adminCreateUserConfirmPassword.setCustomValidity("Passwords must match.");
+                if (adminCreateConfirmPasswordFeedback) {
+                    adminCreateConfirmPasswordFeedback.textContent = "Passwords must match.";
+                }
+            } else {
+                adminCreateUserConfirmPassword.setCustomValidity("");
+                if (adminCreateConfirmPasswordFeedback) {
+                    adminCreateConfirmPasswordFeedback.textContent = "Please confirm the password.";
                 }
             }
         }
@@ -264,6 +303,18 @@ if (adminCreateUserForm instanceof HTMLFormElement) {
 if (adminCreateUserPassword instanceof HTMLInputElement) {
     adminCreateUserPassword.addEventListener("input", () => {
         const value = adminCreateUserPassword.value || "";
+        const hasLength = value.length >= 8;
+        const hasUpper = /[A-Z]/.test(value);
+        const hasLower = /[a-z]/.test(value);
+        const hasNumber = /[0-9]/.test(value);
+        const hasSymbol = /[^a-zA-Z0-9]/.test(value);
+        const missing = [];
+        if (!hasLength) missing.push("8+ characters");
+        if (!hasUpper) missing.push("uppercase letter");
+        if (!hasLower) missing.push("lowercase letter");
+        if (!hasNumber) missing.push("number");
+        if (!hasSymbol) missing.push("special character");
+
         if (!value) {
             adminCreateUserPassword.setCustomValidity("Password is required.");
             adminCreateUserPassword.classList.remove("is-valid");
@@ -271,15 +322,32 @@ if (adminCreateUserPassword instanceof HTMLInputElement) {
             if (adminCreatePasswordFeedback) {
                 adminCreatePasswordFeedback.textContent = "Password is required.";
             }
+            if (adminPasswordStrengthBar) {
+                adminPasswordStrengthBar.style.width = "0%";
+                adminPasswordStrengthBar.className = "progress-bar";
+            }
+            if (adminPasswordStrengthText) {
+                adminPasswordStrengthText.textContent = "Must be 8 to 45 characters long.";
+            }
             return;
         }
 
-        if (value.length < 8) {
-            adminCreateUserPassword.setCustomValidity("Password must be at least 8 characters.");
+        if (missing.length > 0) {
+            adminCreateUserPassword.setCustomValidity("Password needs: " + missing.join(", "));
             adminCreateUserPassword.classList.remove("is-valid");
             adminCreateUserPassword.classList.add("is-invalid");
             if (adminCreatePasswordFeedback) {
-                adminCreatePasswordFeedback.textContent = "Password must be at least 8 characters.";
+                adminCreatePasswordFeedback.textContent = "Password needs: " + missing.join(", ");
+            }
+            const score = Number(hasLength) + Number(hasUpper) + Number(hasLower) + Number(hasNumber) + Number(hasSymbol);
+            const colors = ["", "bg-danger", "bg-danger", "bg-warning", "bg-info", "bg-success"];
+            const labels = ["", "Very weak", "Weak", "Fair", "Good", "Strong!"];
+            if (adminPasswordStrengthBar) {
+                adminPasswordStrengthBar.style.width = `${score * 20}%`;
+                adminPasswordStrengthBar.className = `progress-bar ${colors[score] || ""}`.trim();
+            }
+            if (adminPasswordStrengthText) {
+                adminPasswordStrengthText.textContent = `${labels[score] || "Weak"} — Add: ${missing.join(", ")}`;
             }
             return;
         }
@@ -290,5 +358,79 @@ if (adminCreateUserPassword instanceof HTMLInputElement) {
         if (adminCreatePasswordFeedback) {
             adminCreatePasswordFeedback.textContent = "Password is required (minimum 8 characters).";
         }
+        if (adminPasswordStrengthBar) {
+            adminPasswordStrengthBar.style.width = "100%";
+            adminPasswordStrengthBar.className = "progress-bar bg-success";
+        }
+        if (adminPasswordStrengthText) {
+            adminPasswordStrengthText.textContent = "Strong!";
+        }
+
+        if (adminCreateUserConfirmPassword instanceof HTMLInputElement && adminCreateUserConfirmPassword.value.length > 0) {
+            if (adminCreateUserConfirmPassword.value !== value) {
+                adminCreateUserConfirmPassword.setCustomValidity("Passwords must match.");
+                adminCreateUserConfirmPassword.classList.remove("is-valid");
+                adminCreateUserConfirmPassword.classList.add("is-invalid");
+                if (adminCreateConfirmPasswordFeedback) {
+                    adminCreateConfirmPasswordFeedback.textContent = "Passwords must match.";
+                }
+            } else {
+                adminCreateUserConfirmPassword.setCustomValidity("");
+                adminCreateUserConfirmPassword.classList.remove("is-invalid");
+                adminCreateUserConfirmPassword.classList.add("is-valid");
+                if (adminCreateConfirmPasswordFeedback) {
+                    adminCreateConfirmPasswordFeedback.textContent = "Please confirm the password.";
+                }
+            }
+        }
     });
+}
+
+if (adminCreateUserConfirmPassword instanceof HTMLInputElement && adminCreateUserPassword instanceof HTMLInputElement) {
+    adminCreateUserConfirmPassword.addEventListener("input", () => {
+        const confirmValue = adminCreateUserConfirmPassword.value || "";
+        const passwordValue = adminCreateUserPassword.value || "";
+        if (!confirmValue) {
+            adminCreateUserConfirmPassword.setCustomValidity("Please confirm the password.");
+            adminCreateUserConfirmPassword.classList.remove("is-valid");
+            adminCreateUserConfirmPassword.classList.add("is-invalid");
+            if (adminCreateConfirmPasswordFeedback) {
+                adminCreateConfirmPasswordFeedback.textContent = "Please confirm the password.";
+            }
+            return;
+        }
+
+        if (confirmValue !== passwordValue) {
+            adminCreateUserConfirmPassword.setCustomValidity("Passwords must match.");
+            adminCreateUserConfirmPassword.classList.remove("is-valid");
+            adminCreateUserConfirmPassword.classList.add("is-invalid");
+            if (adminCreateConfirmPasswordFeedback) {
+                adminCreateConfirmPasswordFeedback.textContent = "Passwords must match.";
+            }
+            return;
+        }
+
+        adminCreateUserConfirmPassword.setCustomValidity("");
+        adminCreateUserConfirmPassword.classList.remove("is-invalid");
+        adminCreateUserConfirmPassword.classList.add("is-valid");
+        if (adminCreateConfirmPasswordFeedback) {
+            adminCreateConfirmPasswordFeedback.textContent = "Please confirm the password.";
+        }
+    });
+}
+
+function togglePasswordVisibility(input, button) {
+    if (!(input instanceof HTMLInputElement) || !(button instanceof HTMLButtonElement)) {
+        return;
+    }
+    input.type = input.type === "password" ? "text" : "password";
+    button.setAttribute("aria-label", input.type === "password" ? "Show password" : "Hide password");
+}
+
+if (toggleAdminUserPassword instanceof HTMLButtonElement && adminCreateUserPassword instanceof HTMLInputElement) {
+    toggleAdminUserPassword.addEventListener("click", () => togglePasswordVisibility(adminCreateUserPassword, toggleAdminUserPassword));
+}
+
+if (toggleAdminUserConfirmPassword instanceof HTMLButtonElement && adminCreateUserConfirmPassword instanceof HTMLInputElement) {
+    toggleAdminUserConfirmPassword.addEventListener("click", () => togglePasswordVisibility(adminCreateUserConfirmPassword, toggleAdminUserConfirmPassword));
 }

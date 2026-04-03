@@ -13,10 +13,23 @@ requireCsrfToken("../../admin_dashboard_users.php");
 $name = trim((string) ($_POST["user_name"] ?? ""));
 $email = trim((string) ($_POST["user_email"] ?? ""));
 $password = (string) ($_POST["user_password"] ?? "");
+$confirmPassword = (string) ($_POST["user_confirm_password"] ?? "");
 $role = $_POST["user_role"] ?? "user";
 $status = $_POST["user_status"] ?? "active";
 
-if ($name === "" || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8) {
+$isStrongPassword = strlen($password) >= 8
+    && preg_match('/[A-Z]/', $password)
+    && preg_match('/[a-z]/', $password)
+    && preg_match('/[0-9]/', $password)
+    && preg_match('/[^a-zA-Z0-9]/', $password);
+
+if (
+    $name === ""
+    || !filter_var($email, FILTER_VALIDATE_EMAIL)
+    || !$isStrongPassword
+    || $confirmPassword === ""
+    || !hash_equals($password, $confirmPassword)
+) {
     header("Location: ../../admin_dashboard_users.php?user_create=invalid");
     exit();
 }

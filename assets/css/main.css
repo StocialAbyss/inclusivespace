@@ -88,6 +88,37 @@ textarea:focus-visible {
     color: var(--brand-primary) !important;
 }
 
+.nav-account-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.32rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    background: #f3f7ff;
+    color: var(--text-main);
+    font-size: 0.78rem;
+    line-height: 1;
+    font-weight: 700;
+}
+
+.nav-account-role {
+    background: #e0ebff;
+    color: #0f2f74;
+    border-radius: 999px;
+    padding: 0.2rem 0.45rem;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.nav-account-name {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .auth-side-panel {
     background: linear-gradient(135deg, #0f1b2d 0%, #1d3557 60%, #2c4a74 100%);
 }
@@ -2048,6 +2079,17 @@ th.sort-desc::after {
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28238,243,255,0.98%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2.4' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
 }
 
+.a11y-dark .nav-account-chip {
+    background: #142247 !important;
+    border-color: #5f82c8 !important;
+    color: #eef3ff !important;
+}
+
+.a11y-dark .nav-account-role {
+    background: #2a4378 !important;
+    color: #f4f8ff !important;
+}
+
 .a11y-dark .form-control,
 .a11y-dark .form-select,
 .a11y-dark textarea,
@@ -2157,5 +2199,10 @@ th.sort-desc::after {
         border-radius: 0.75rem;
         margin-top: 0.55rem;
         padding: 0.7rem;
+    }
+
+    .nav-account-chip {
+        width: 100%;
+        justify-content: center;
     }
 }
