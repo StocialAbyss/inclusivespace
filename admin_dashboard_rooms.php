@@ -83,7 +83,7 @@ $equipmentTags = getEquipmentTags();
                 <table class="table align-middle" id="roomsTable">
                     <thead>
                     <tr>
-                        <th data-sort="string"><div class="d-flex align-items-center gap-2"><input class="form-check-input" type="checkbox" id="selectAllRooms" aria-label="Select all rooms"><span>Room</span></div></th>
+                        <th data-sort="string"><div class="d-flex align-items-center gap-2"><input class="form-check-input" type="checkbox" id="selectAllRooms" aria-label="Select all rooms except already offline rooms"><span>Room</span></div></th>
                         <th data-sort="number">Capacity</th>
                         <th data-sort="number">Rate/hr</th>
                         <th data-sort="string">Status</th>
@@ -92,8 +92,17 @@ $equipmentTags = getEquipmentTags();
                     </thead>
                     <tbody>
                     <?php foreach ($rooms as $room): ?>
+                        <?php $isAlreadyOffline = strtolower((string) ($room['status'] ?? '')) === 'offline'; ?>
                         <tr>
-                            <td><div class="d-flex align-items-center gap-2"><input class="form-check-input room-select" type="checkbox" name="room_ids[]" value="<?php echo (int) $room['id']; ?>" form="bulkDeleteForm" aria-label="Select <?php echo htmlspecialchars($room['name']); ?>"><span><?php echo htmlspecialchars($room['name']); ?></span></div></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <input class="form-check-input room-select" type="checkbox" name="room_ids[]" value="<?php echo (int) $room['id']; ?>" form="bulkDeleteForm" <?php echo $isAlreadyOffline ? 'disabled' : ''; ?> aria-label="Select <?php echo htmlspecialchars($room['name']); ?>" <?php echo $isAlreadyOffline ? 'title="Already offline"' : ''; ?>>
+                                    <span><?php echo htmlspecialchars($room['name']); ?></span>
+                                    <?php if ($isAlreadyOffline): ?>
+                                        <span class="badge text-bg-secondary">Already Offline</span>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
                             <td><?php echo (int) $room['capacity']; ?></td>
                             <td>$<?php echo number_format((float) $room['hourly_rate'], 2); ?></td>
                             <td class="room-status-cell" data-status="<?php echo htmlspecialchars((string) $room['status']); ?>">

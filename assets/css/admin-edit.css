@@ -64,6 +64,11 @@
     color: #ab2434;
 }
 
+.status-maintenance {
+    background: #fff3d9;
+    color: #7b4d00;
+}
+
 .a11y-dark .status-pill {
     border: 1px solid #9dbdff;
 }
@@ -76,4 +81,9 @@
 .a11y-dark .status-online {
     background: #d7f5e3 !important;
     color: #0f4f31 !important;
+}
+
+.a11y-dark .status-maintenance {
+    background: #ffe2b5 !important;
+    color: #4f2f00 !important;
 }

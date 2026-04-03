@@ -97,7 +97,7 @@ function updateBulkButton() {
     if (!bulkDeleteBtn) {
         return;
     }
-    const anyChecked = Array.from(roomSelects).some((checkbox) => checkbox.checked);
+    const anyChecked = Array.from(roomSelects).some((checkbox) => !checkbox.disabled && checkbox.checked);
     bulkDeleteBtn.disabled = !anyChecked;
 }
 
@@ -131,7 +131,8 @@ roomSelects.forEach((checkbox) => {
         if (!selectAllRooms) {
             return;
         }
-        selectAllRooms.checked = Array.from(roomSelects).every((item) => item.checked);
+        const eligible = Array.from(roomSelects).filter((item) => !item.disabled);
+        selectAllRooms.checked = eligible.length > 0 && eligible.every((item) => item.checked);
     });
 });
 updateBulkButton();
@@ -139,6 +140,9 @@ updateBulkButton();
 if (selectAllRooms) {
     selectAllRooms.addEventListener("change", () => {
         roomSelects.forEach((checkbox) => {
+            if (checkbox.disabled) {
+                return;
+            }
             checkbox.checked = selectAllRooms.checked;
         });
         updateBulkButton();
@@ -147,7 +151,7 @@ if (selectAllRooms) {
 
 if (bulkDeleteBtn && bulkDeleteModalEl) {
     bulkDeleteBtn.addEventListener("click", () => {
-        const selectedCount = Array.from(roomSelects).filter((checkbox) => checkbox.checked).length;
+        const selectedCount = Array.from(roomSelects).filter((checkbox) => !checkbox.disabled && checkbox.checked).length;
         if (bulkDeleteSelectedCount) {
             bulkDeleteSelectedCount.textContent = `${selectedCount} room${selectedCount === 1 ? "" : "s"} selected.`;
         }

@@ -8,6 +8,17 @@ $roomId = filter_input(INPUT_GET, "room_id", FILTER_VALIDATE_INT);
 $selectedRoom = $roomId ? getRoomData($roomId) : null;
 $isRoomValid = !empty($selectedRoom);
 $isOnline = $selectedRoom && $selectedRoom["status"] === "available";
+$isAlreadyOffline = $selectedRoom && strtolower((string) ($selectedRoom["status"] ?? "")) === "offline";
+$currentStatus = strtolower((string) ($selectedRoom["status"] ?? ""));
+$statusPillClass = "status-offline";
+$statusPillText = "Offline";
+if ($currentStatus === "available") {
+    $statusPillClass = "status-online";
+    $statusPillText = "Operational (Online)";
+} elseif ($currentStatus === "maintenance") {
+    $statusPillClass = "status-maintenance";
+    $statusPillText = "Maintenance";
+}
 $maintenanceNotes = $selectedRoom["maintenance_notes"] ?? "";
 $equipmentList = $selectedRoom
     ? array_map("trim", explode(",", (string) $selectedRoom["equipment"]))
@@ -57,8 +68,8 @@ $equipmentTags = getEquipmentTags();
                         <p class="mb-2"><strong>Current Capacity:</strong> <?php echo (int) ($selectedRoom["capacity"] ?? 0); ?> pax</p>
                         <p class="mb-2"><strong>Current Rate:</strong> $<?php echo number_format((float) ($selectedRoom["hourly_rate"] ?? 0), 2); ?>/hr</p>
                         <p class="mb-0"><strong>Status:</strong>
-                            <span class="status-pill <?php echo $isOnline ? "status-online" : "status-offline"; ?>">
-                                <?php echo $isOnline ? "Operational (Online)" : "Maintenance (Offline)"; ?>
+                            <span class="status-pill <?php echo $statusPillClass; ?>">
+                                <?php echo $statusPillText; ?>
                             </span>
                         </p>
                     </div>
@@ -130,7 +141,7 @@ $equipmentTags = getEquipmentTags();
                                     <label for="editStatus" class="form-label">Operational Status</label>
                                     <select id="editStatus" name="status" class="form-select" <?php echo $isRoomValid ? "" : "disabled"; ?>>
                                         <option value="available" <?php echo $isOnline ? "selected" : ""; ?>>Operational (Online)</option>
-                                        <option value="maintenance" <?php echo $selectedRoom && $selectedRoom["status"] === "maintenance" ? "selected" : ""; ?>>Maintenance (Offline)</option>
+                                        <option value="maintenance" <?php echo $selectedRoom && $selectedRoom["status"] === "maintenance" ? "selected" : ""; ?>>Maintenance</option>
                                         <option value="offline" <?php echo $selectedRoom && $selectedRoom["status"] === "offline" ? "selected" : ""; ?>>Offline</option>
                                     </select>
                                 </div>
@@ -147,12 +158,15 @@ $equipmentTags = getEquipmentTags();
                                 <div class="col-12 d-flex flex-wrap gap-2">
                                     <button type="submit" class="btn btn-warning" <?php echo $isRoomValid ? "" : "disabled"; ?>>Save Changes</button>
                                     
-                                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteRoomModal" <?php echo $isRoomValid ? "" : "disabled"; ?>>
+                                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteRoomModal" <?php echo ($isRoomValid && !$isAlreadyOffline) ? "" : "disabled"; ?>>
                                         Delete Room
                                     </button>
                                 </div>
                             </fieldset>
                         </form>
+                        <?php if ($isAlreadyOffline): ?>
+                            <p class="small text-muted mt-2 mb-0">This room is already offline. Set it back to online from the status controls when needed.</p>
+                        <?php endif; ?>
                         <p id="editFeedback" class="small mt-3 mb-0" aria-live="polite"></p>
                     </div>
                 </section>
@@ -163,27 +177,27 @@ $equipmentTags = getEquipmentTags();
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content border-danger">
                     <div class="modal-header bg-danger text-white">
-                        <h5 class="modal-title" id="deleteRoomModalLabel">Confirm Deletion</h5>
+                        <h5 class="modal-title" id="deleteRoomModalLabel">Confirm Set Offline</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     
                     <form id="deleteRoomForm" action="actions/admin_dashboard/process_delete_room.php" method="post">
                         <?php echo csrfInput(); ?>
                         <div class="modal-body">
-                            <p>Are you sure you want to delete <strong><?php echo htmlspecialchars((string) ($selectedRoom["name"] ?? "this room")); ?></strong>? This action is permanent and cannot be undone.</p>
+                            <p>Are you sure you want to set <strong><?php echo htmlspecialchars((string) ($selectedRoom["name"] ?? "this room")); ?></strong> to offline?</p>
                             
                             <input type="hidden" name="room_id" value="<?php echo (int) ($selectedRoom["id"] ?? 0); ?>">
                             
                             <div class="form-check mt-4 p-3 bg-danger-subtle border border-danger rounded">
-                                <input class="form-check-input ms-1" type="checkbox" id="confirmDeleteCheck" required>
+                                <input class="form-check-input ms-1" type="checkbox" id="confirmDeleteCheck" required <?php echo $isAlreadyOffline ? "disabled" : ""; ?>>
                                 <label class="form-check-label fw-bold text-danger ms-2" for="confirmDeleteCheck">
-                                    I confirm that I have deleted or reassigned all related bookings for this room.
+                                    I understand this room will no longer be available to users until an admin sets it back online.
                                 </label>
                             </div>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-danger" id="confirmDeleteBtn" disabled>Soft Delete Room</button>
+                            <button type="submit" class="btn btn-danger" id="confirmDeleteBtn" disabled <?php echo $isAlreadyOffline ? "disabled" : ""; ?>>Set Room Offline</button>
                         </div>
                     </form>
                 </div>

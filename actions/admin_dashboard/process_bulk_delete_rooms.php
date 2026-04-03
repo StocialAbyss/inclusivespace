@@ -29,13 +29,14 @@ if (!$conn) {
 
 $placeholders = implode(",", array_fill(0, count($roomIds), "?"));
 $types = str_repeat("i", count($roomIds));
-$stmt = $conn->prepare("UPDATE Rooms SET status = 'offline' WHERE id IN ($placeholders)");
+$stmt = $conn->prepare("UPDATE Rooms SET status = 'offline' WHERE status <> 'offline' AND id IN ($placeholders)");
 $stmt->bind_param($types, ...$roomIds);
 
 if ($stmt->execute()) {
+    $updatedCount = $stmt->affected_rows;
     $stmt->close();
     $conn->close();
-    header("Location: ../../admin_dashboard_rooms.php?bulk=success");
+    header("Location: ../../admin_dashboard_rooms.php?bulk=" . ($updatedCount > 0 ? "success" : "invalid"));
     exit();
 }
 
