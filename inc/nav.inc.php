@@ -43,7 +43,7 @@ if ($loggedIn) {
             <button class="a11y-widget-close" type="button" id="a11yWidgetClose" aria-label="Close accessibility menu">&times;</button>
         </div>
         <div class="a11y-widget-body">
-            <section class="a11y-widget-block">
+            <div class="a11y-widget-block">
                 <p class="a11y-widget-label">Accessibility Profiles</p>
                 <div class="a11y-profile-grid" role="group" aria-label="Accessibility profiles">
                     <button type="button" class="a11y-profile-card" data-profile="none">No profile</button>
@@ -54,26 +54,26 @@ if ($loggedIn) {
                     <button type="button" class="a11y-profile-card" data-profile="color_blind"><span class="a11y-ui-icon" aria-hidden="true"><i class="fa-solid fa-circle-half-stroke"></i></span>Color Blind</button>
                     <button type="button" class="a11y-profile-card" data-profile="dyslexic"><span class="a11y-ui-icon" aria-hidden="true"><i class="fa-solid fa-font"></i></span>Dyslexia</button>
                 </div>
-            </section>
-            <section class="a11y-widget-block">
+            </div>
+            <div class="a11y-widget-block">
                 <p class="a11y-widget-label">Visual & Reading</p>
                 <div class="a11y-tile-grid">
-                    <article class="a11y-tile">
+                    <div class="a11y-tile">
                         <p class="a11y-tile-title"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18V3Z"/></svg></span>Contrast</p>
                         <div class="a11y-chip-row" role="group" aria-label="Contrast modes">
                             <button type="button" class="a11y-chip" data-contrast-mode="normal">Light</button>
                             <button type="button" class="a11y-chip" data-contrast-mode="dark">Dark</button>
                         </div>
-                    </article>
-                    <article class="a11y-tile">
+                    </div>
+                    <div class="a11y-tile">
                         <p class="a11y-tile-title"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3v18l5.8-5.8h4.4L9.9 9H15L4 3Z"/></svg></span>Cursor</p>
                         <div class="a11y-chip-row" role="group" aria-label="Cursor size">
                             <button type="button" class="a11y-chip" data-cursor-mode="default">Default</button>
                             <button type="button" class="a11y-chip" data-cursor-mode="medium">Medium</button>
                             <button type="button" class="a11y-chip" data-cursor-mode="large">Large</button>
                         </div>
-                    </article>
-                    <article class="a11y-tile">
+                    </div>
+                    <div class="a11y-tile">
                         <p class="a11y-tile-title"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h7v2H4V6Zm0 5h10v2H4v-2Zm0 5h7v2H4v-2Zm12-9h4v2h-4V7Zm0 8h4v2h-4v-2Z"/></svg></span>Font Size</p>
                         <div class="a11y-chip-row" role="group" aria-label="Font size controls">
                             <button type="button" class="a11y-chip" data-font-scale="0.95">A-</button>
@@ -82,8 +82,8 @@ if ($loggedIn) {
                             <button type="button" class="a11y-chip" data-font-scale="1.4">A++</button>
                             <button type="button" class="a11y-chip" data-font-scale="1.7">A+++</button>
                         </div>
-                    </article>
-                    <article class="a11y-tile">
+                    </div>
+                    <div class="a11y-tile">
                         <div class="a11y-inline-row">
                             <p class="a11y-tile-title mb-0"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 8.9 8.9 0 0 1 8.8 7h-2.1A6.9 6.9 0 0 0 12 5a7 7 0 0 0-6.9 6h2.4l-3.5 4-3.4-4H3Zm18 0h2.4l-3.5 4-3.4-4H19a7 7 0 0 1-6.9 7 6.9 6.9 0 0 1-6.7-5H3.3a8.9 8.9 0 0 0 8.8 7 9 9 0 0 0 9-9Z"/></svg></span>Screen Reader</p>
                             <button type="button" class="a11y-switch" id="a11yReaderToggle" aria-pressed="false">Off</button>
@@ -98,13 +98,13 @@ if ($loggedIn) {
                             <button type="button" class="a11y-chip" id="a11yStopRead">Stop</button>
                         </div>
                         <p class="a11y-reader-note mb-0" id="a11yReaderStatus" aria-live="polite">Highlight text or tab to an element to hear it.</p>
-                    </article>
+                    </div>
                 </div>
-            </section>
-            <section class="a11y-widget-block">
+            </div>
+            <div class="a11y-widget-block">
                 <p class="a11y-widget-label">Language & Position</p>
                 <div class="a11y-tile-grid">
-                    <article class="a11y-tile">
+                    <div class="a11y-tile">
                         <label class="a11y-tile-title" for="a11yLanguage"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm6.9 9h-3.2a15.6 15.6 0 0 0-1.3-5A8.1 8.1 0 0 1 18.9 11ZM12 4.1c.9 1.2 1.7 3.6 1.9 6.9h-3.8c.2-3.3 1-5.7 1.9-6.9ZM4.1 13h3.2a15.6 15.6 0 0 0 1.3 5A8.1 8.1 0 0 1 4.1 13Zm3.2-2H4.1a8.1 8.1 0 0 1 4.5-5 15.6 15.6 0 0 0-1.3 5Zm2 2h5.4c-.2 3.3-1 5.7-1.9 6.9-.9-1.2-1.7-3.6-1.9-6.9Zm0-2c.2-3.3 1-5.7 1.9-6.9.9 1.2 1.7 3.6 1.9 6.9Zm5.1 7a15.6 15.6 0 0 0 1.3-5h3.2a8.1 8.1 0 0 1-4.5 5Z"/></svg></span>Language</label>
                         <select class="form-select form-select-sm" id="a11yLanguage">
                             <option value="en">English</option>
@@ -114,8 +114,8 @@ if ($loggedIn) {
                             <option value="es">Spanish</option>
                         </select>
                         <div id="google_translate_element" class="a11y-translate-host" aria-hidden="true"></div>
-                    </article>
-                    <article class="a11y-tile">
+                    </div>
+                    <div class="a11y-tile">
                         <p class="a11y-tile-title"><span class="a11y-ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3Zm10 0h8v8h-8V3ZM3 13h8v8H3v-8Zm10 8v-8h8v8h-8Z"/></svg></span>Widget Placement</p>
                         <div class="a11y-chip-row" role="group" aria-label="Widget placement">
                             <button type="button" class="a11y-chip" data-widget-pos="br">Bottom Right</button>
@@ -123,9 +123,9 @@ if ($loggedIn) {
                             <button type="button" class="a11y-chip" data-widget-pos="tr">Top Right</button>
                             <button type="button" class="a11y-chip" data-widget-pos="tl">Top Left</button>
                         </div>
-                    </article>
+                    </div>
                 </div>
-            </section>
+            </div>
             <button type="button" class="btn btn-sm btn-outline-primary w-100" id="a11yReset">Reset Settings</button>
         </div>
     </div>
