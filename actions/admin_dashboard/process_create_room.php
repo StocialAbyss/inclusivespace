@@ -2,6 +2,60 @@
 require_once "../../inc/auth.php";
 requireAdmin();
 
+function sanitizeEquipmentTag(string $tag): string {
+    $clean = trim(strip_tags($tag));
+    $clean = preg_replace("/\s+/", " ", $clean ?? "");
+    return (string) $clean;
+}
+
+function getCanonicalEquipmentMap(mysqli $conn): array {
+    $map = [];
+    $result = $conn->query("SELECT equipment FROM Rooms");
+    if (!$result) {
+        return $map;
+    }
+
+    while ($row = $result->fetch_assoc()) {
+        $items = explode(",", (string) ($row["equipment"] ?? ""));
+        foreach ($items as $item) {
+            $clean = sanitizeEquipmentTag((string) $item);
+            if ($clean === "") {
+                continue;
+            }
+            $key = strtolower($clean);
+            if (!isset($map[$key])) {
+                $map[$key] = $clean;
+            }
+        }
+    }
+    $result->free();
+    return $map;
+}
+
+function normalizeEquipmentInput(string $raw, array $canonicalMap): string {
+    $parts = explode(",", $raw);
+    $seen = [];
+    $normalized = [];
+
+    foreach ($parts as $part) {
+        $clean = sanitizeEquipmentTag((string) $part);
+        if ($clean === "") {
+            continue;
+        }
+
+        $key = strtolower($clean);
+        $canonical = $canonicalMap[$key] ?? $clean;
+        if (isset($seen[$key])) {
+            continue;
+        }
+
+        $seen[$key] = true;
+        $normalized[] = $canonical;
+    }
+
+    return implode(", ", $normalized);
+}
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
     // htmlspecialchars to prevents XSS attacks
@@ -9,7 +63,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $capacity = filter_input(INPUT_POST, 'capacity', FILTER_VALIDATE_INT);
     $hourlyRate = filter_input(INPUT_POST, 'hourly_rate', FILTER_VALIDATE_FLOAT);
     $description = htmlspecialchars(trim($_POST['description'] ?? ""));
-    $equipment = htmlspecialchars(trim($_POST['equipment'] ?? ""));
+    $equipmentRaw = (string) ($_POST['equipment'] ?? "");
     $status = $_POST['status'] ?? 'available';
     $maintenanceNotes = htmlspecialchars(trim($_POST['maintenance_notes'] ?? ""));
     
@@ -19,6 +73,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
     if (!in_array($status, ['available', 'maintenance', 'offline'], true)) {
         $status = 'available';
+    }
+    if ($status === 'maintenance' && $maintenanceNotes === '') {
+        die("Maintenance notes are required when status is set to maintenance.");
     }
 
     //Image Upload
@@ -57,6 +114,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if ($conn->connect_error) {
         die("Connection failed: " . $conn->connect_error);
     }
+
+    $canonicalEquipmentMap = getCanonicalEquipmentMap($conn);
+    $equipment = normalizeEquipmentInput($equipmentRaw, $canonicalEquipmentMap);
 
     $stmt = $conn->prepare("INSERT INTO Rooms (name, capacity, hourly_rate, description, equipment, image_url, image_alt, status, maintenance_notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
     

@@ -171,3 +171,124 @@ document.querySelectorAll(".admin-user-update-form").forEach((form) => {
         statusSelect.addEventListener("change", submitUpdate);
     }
 });
+
+function normalizeFieldValue(value) {
+    return String(value || "").trim().replace(/\s+/g, " ");
+}
+
+function getRowFieldSnapshot(formId) {
+    const read = (selector) => {
+        const element = document.querySelector(selector);
+        if (!(element instanceof HTMLInputElement) && !(element instanceof HTMLSelectElement)) {
+            return "";
+        }
+        return normalizeFieldValue(element.value);
+    };
+
+    return {
+        name: read(`[form="${formId}"][name="user_name"]`),
+        email: read(`[form="${formId}"][name="user_email"]`),
+        role: read(`[form="${formId}"][name="user_role"]`),
+        status: read(`[form="${formId}"][name="user_status"]`)
+    };
+}
+
+const noChangesModalEl = document.getElementById("userNoChangesModal");
+const noChangesMessageEl = document.getElementById("userNoChangesMessage");
+const updateForms = document.querySelectorAll('form[id^="adminUpdateForm_"], form[id^="standardUpdateForm_"]');
+
+updateForms.forEach((form) => {
+    if (!(form instanceof HTMLFormElement) || !form.id) {
+        return;
+    }
+
+    const initialSnapshot = getRowFieldSnapshot(form.id);
+    form.addEventListener("submit", (event) => {
+        const currentSnapshot = getRowFieldSnapshot(form.id);
+        const hasChanges = currentSnapshot.name !== initialSnapshot.name
+            || currentSnapshot.email !== initialSnapshot.email
+            || currentSnapshot.role !== initialSnapshot.role
+            || currentSnapshot.status !== initialSnapshot.status;
+
+        if (hasChanges) {
+            return;
+        }
+
+        event.preventDefault();
+        if (noChangesMessageEl) {
+            noChangesMessageEl.textContent = "No changes were detected for Name, Email, Role, or Status.";
+        }
+        if (noChangesModalEl && window.bootstrap && typeof window.bootstrap.Modal === "function") {
+            const modal = window.bootstrap.Modal.getOrCreateInstance(noChangesModalEl);
+            modal.show();
+            return;
+        }
+        window.alert("No changes applicable.");
+    });
+});
+
+const adminCreateUserForm = document.getElementById("adminCreateUserForm");
+const adminCreateUserPassword = document.getElementById("userPassword");
+const adminCreatePasswordFeedback = document.getElementById("adminCreatePasswordFeedback");
+
+if (adminCreateUserForm instanceof HTMLFormElement) {
+    adminCreateUserForm.addEventListener("submit", (event) => {
+        if (adminCreateUserPassword instanceof HTMLInputElement) {
+            const value = adminCreateUserPassword.value || "";
+            if (!value) {
+                adminCreateUserPassword.setCustomValidity("Password is required.");
+                if (adminCreatePasswordFeedback) {
+                    adminCreatePasswordFeedback.textContent = "Password is required.";
+                }
+            } else if (value.length < 8) {
+                adminCreateUserPassword.setCustomValidity("Password must be at least 8 characters.");
+                if (adminCreatePasswordFeedback) {
+                    adminCreatePasswordFeedback.textContent = "Password must be at least 8 characters.";
+                }
+            } else {
+                adminCreateUserPassword.setCustomValidity("");
+                if (adminCreatePasswordFeedback) {
+                    adminCreatePasswordFeedback.textContent = "Password is required (minimum 8 characters).";
+                }
+            }
+        }
+
+        if (!adminCreateUserForm.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        adminCreateUserForm.classList.add("was-validated");
+    });
+}
+
+if (adminCreateUserPassword instanceof HTMLInputElement) {
+    adminCreateUserPassword.addEventListener("input", () => {
+        const value = adminCreateUserPassword.value || "";
+        if (!value) {
+            adminCreateUserPassword.setCustomValidity("Password is required.");
+            adminCreateUserPassword.classList.remove("is-valid");
+            adminCreateUserPassword.classList.add("is-invalid");
+            if (adminCreatePasswordFeedback) {
+                adminCreatePasswordFeedback.textContent = "Password is required.";
+            }
+            return;
+        }
+
+        if (value.length < 8) {
+            adminCreateUserPassword.setCustomValidity("Password must be at least 8 characters.");
+            adminCreateUserPassword.classList.remove("is-valid");
+            adminCreateUserPassword.classList.add("is-invalid");
+            if (adminCreatePasswordFeedback) {
+                adminCreatePasswordFeedback.textContent = "Password must be at least 8 characters.";
+            }
+            return;
+        }
+
+        adminCreateUserPassword.setCustomValidity("");
+        adminCreateUserPassword.classList.remove("is-invalid");
+        adminCreateUserPassword.classList.add("is-valid");
+        if (adminCreatePasswordFeedback) {
+            adminCreatePasswordFeedback.textContent = "Password is required (minimum 8 characters).";
+        }
+    });
+}

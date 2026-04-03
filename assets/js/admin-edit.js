@@ -57,6 +57,40 @@ function setupTagsInput(container) {
         hidden.dispatchEvent(new Event("change", { bubbles: true }));
     };
 
+    const parseTagList = (value) => String(value || "")
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter((tag) => tag.length > 0);
+
+    const toCanonicalTag = (rawTag) => {
+        const trimmed = String(rawTag || "").trim();
+        if (!trimmed) {
+            return "";
+        }
+
+        const match = Array.from(optionChecks).find((check) => {
+            const checkTag = (check.dataset.tag || "").trim();
+            return checkTag && checkTag.toLowerCase() === trimmed.toLowerCase();
+        });
+
+        return match ? (match.dataset.tag || "").trim() : trimmed;
+    };
+
+    const dedupeTags = (tags) => {
+        const seen = new Set();
+        const unique = [];
+        tags.forEach((tag) => {
+            const canonical = toCanonicalTag(tag);
+            const key = canonical.toLowerCase();
+            if (!canonical || seen.has(key)) {
+                return;
+            }
+            seen.add(key);
+            unique.push(canonical);
+        });
+        return unique;
+    };
+
     const renderTags = (tags) => {
         tagContainer.innerHTML = "";
         tags.forEach((tag) => {
@@ -69,7 +103,7 @@ function setupTagsInput(container) {
             removeBtn.className = "tag-remove";
             removeBtn.textContent = "x";
             removeBtn.addEventListener("click", () => {
-                const newTags = tags.filter((t) => t !== tag);
+                const newTags = tags.filter((t) => t.toLowerCase() !== tag.toLowerCase());
                 hidden.value = newTags.join(", ");
                 renderTags(newTags);
                 notifyTagsChanged();
@@ -80,15 +114,13 @@ function setupTagsInput(container) {
         });
 
         optionChecks.forEach((check) => {
-            const tag = check.dataset.tag || "";
-            check.checked = tags.includes(tag);
+            const tag = (check.dataset.tag || "").trim();
+            check.checked = tags.some((item) => item.toLowerCase() === tag.toLowerCase());
         });
     };
 
-    const initialTags = hidden.value
-        .split(",")
-        .map((tag) => tag.trim())
-        .filter((tag) => tag.length > 0);
+    const initialTags = dedupeTags(parseTagList(hidden.value));
+    hidden.value = initialTags.join(", ");
     renderTags(initialTags);
 
     input.addEventListener("keydown", (event) => {
@@ -102,18 +134,13 @@ function setupTagsInput(container) {
             return;
         }
 
-        const current = hidden.value
-            .split(",")
-            .map((tag) => tag.trim())
-            .filter((tag) => tag.length > 0);
+        const current = dedupeTags(parseTagList(hidden.value));
+        current.push(value);
+        const nextTags = dedupeTags(current);
 
-        if (!current.includes(value)) {
-            current.push(value);
-        }
-
-        hidden.value = current.join(", ");
+        hidden.value = nextTags.join(", ");
         input.value = "";
-        renderTags(current);
+        renderTags(nextTags);
         notifyTagsChanged();
     });
 
@@ -124,17 +151,14 @@ function setupTagsInput(container) {
                 return;
             }
 
-            const current = hidden.value
-                .split(",")
-                .map((item) => item.trim())
-                .filter((item) => item.length > 0);
+            const current = dedupeTags(parseTagList(hidden.value));
 
             let nextTags = current;
-            if (check.checked && !current.includes(tag)) {
-                nextTags = [...current, tag];
+            if (check.checked && !current.some((item) => item.toLowerCase() === tag.toLowerCase())) {
+                nextTags = dedupeTags([...current, tag]);
             }
             if (!check.checked) {
-                nextTags = current.filter((item) => item !== tag);
+                nextTags = current.filter((item) => item.toLowerCase() !== tag.toLowerCase());
             }
 
             hidden.value = nextTags.join(", ");

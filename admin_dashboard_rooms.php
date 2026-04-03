@@ -37,7 +37,7 @@ $equipmentTags = getEquipmentTags();
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body">
             <h2 class="h5">Create Room</h2>
-            <form class="row g-3" action="actions/admin_dashboard/process_create_room.php" method="post" enctype="multipart/form-data">
+            <form class="row g-3" id="createRoomForm" action="actions/admin_dashboard/process_create_room.php" method="post" enctype="multipart/form-data">
                 <?php echo csrfInput(); ?>
                 <div class="col-md-6"><label class="form-label" for="roomName">Room Name</label><input id="roomName" class="form-control" name="room_name" type="text" required></div>
                 <div class="col-md-3"><label class="form-label" for="roomCapacity">Capacity</label><input id="roomCapacity" class="form-control" name="capacity" type="number" min="1" required></div>
@@ -61,7 +61,7 @@ $equipmentTags = getEquipmentTags();
                         <input type="hidden" name="equipment" value="">
                     </div>
                 </div>
-                <div class="col-md-3"><label class="form-label" for="roomStatus">Operational Status</label><select id="roomStatus" class="form-select" name="status"><option value="available">Operational (Online)</option><option value="maintenance">Maintenance</option><option value="Offline">Offline</option></select></div>
+                <div class="col-md-3"><label class="form-label" for="roomStatus">Operational Status</label><select id="roomStatus" class="form-select" name="status"><option value="available">Operational (Online)</option><option value="maintenance">Maintenance</option><option value="offline">Offline</option></select></div>
                 <div class="col-md-3"><label class="form-label" for="roomImage">Image</label><input id="roomImage" class="form-control" name="room_image" type="file" accept="image/*"></div>
                 <div class="col-md-6"><label class="form-label" for="roomDescription">Description</label><textarea id="roomDescription" class="form-control" name="description" rows="2"></textarea></div>
                 <div class="col-md-6"><label class="form-label" for="roomMaintenance">Maintenance Notes</label><textarea id="roomMaintenance" class="form-control" name="maintenance_notes" rows="2"></textarea></div>
@@ -148,6 +148,23 @@ $equipmentTags = getEquipmentTags();
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
                 <button type="submit" class="btn btn-danger" id="confirmBulkDeleteBtn" form="bulkDeleteForm">Confirm Set Offline</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="createRoomValidationModal" tabindex="-1" aria-labelledby="createRoomValidationTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="createRoomValidationTitle">Validation Required</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0" id="createRoomValidationMessage">Please review the form values and try again.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal">OK</button>
             </div>
         </div>
     </div>

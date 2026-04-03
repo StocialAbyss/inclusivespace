@@ -2,6 +2,12 @@ const bulkDeleteBtn = document.getElementById("bulkUnlistBtn");
 const bulkDeleteForm = document.getElementById("bulkDeleteForm");
 const bulkDeleteSelectedCount = document.getElementById("bulkDeleteSelectedCount");
 const bulkDeleteModalEl = document.getElementById("bulkDeleteConfirmModal");
+const createRoomForm = document.getElementById("createRoomForm");
+const roomStatusSelect = document.getElementById("roomStatus");
+const roomMaintenanceInput = document.getElementById("roomMaintenance");
+const roomImageInput = document.getElementById("roomImage");
+const createRoomValidationModalEl = document.getElementById("createRoomValidationModal");
+const createRoomValidationMessage = document.getElementById("createRoomValidationMessage");
 const roomSelects = document.querySelectorAll(".room-select");
 const selectAllRooms = document.getElementById("selectAllRooms");
 const roomsTable = document.getElementById("roomsTable");
@@ -20,6 +26,40 @@ function setupTagsInput(container) {
         return;
     }
 
+    const parseTagList = (value) => String(value || "")
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter((tag) => tag.length > 0);
+
+    const toCanonicalTag = (rawTag) => {
+        const trimmed = String(rawTag || "").trim();
+        if (!trimmed) {
+            return "";
+        }
+
+        const match = Array.from(optionChecks).find((check) => {
+            const checkTag = (check.dataset.tag || "").trim();
+            return checkTag && checkTag.toLowerCase() === trimmed.toLowerCase();
+        });
+
+        return match ? (match.dataset.tag || "").trim() : trimmed;
+    };
+
+    const dedupeTags = (tags) => {
+        const seen = new Set();
+        const unique = [];
+        tags.forEach((tag) => {
+            const canonical = toCanonicalTag(tag);
+            const key = canonical.toLowerCase();
+            if (!canonical || seen.has(key)) {
+                return;
+            }
+            seen.add(key);
+            unique.push(canonical);
+        });
+        return unique;
+    };
+
     const renderTags = (tags) => {
         tagContainer.innerHTML = "";
         tags.forEach((tag) => {
@@ -32,7 +72,7 @@ function setupTagsInput(container) {
             removeBtn.className = "tag-remove";
             removeBtn.textContent = "x";
             removeBtn.addEventListener("click", () => {
-                const newTags = tags.filter((t) => t !== tag);
+                const newTags = tags.filter((t) => t.toLowerCase() !== tag.toLowerCase());
                 hidden.value = newTags.join(", ");
                 renderTags(newTags);
             });
@@ -42,12 +82,13 @@ function setupTagsInput(container) {
         });
 
         optionChecks.forEach((check) => {
-            const tag = check.dataset.tag || "";
-            check.checked = tags.includes(tag);
+            const tag = (check.dataset.tag || "").trim();
+            check.checked = tags.some((item) => item.toLowerCase() === tag.toLowerCase());
         });
     };
 
-    const initialTags = hidden.value.split(",").map((tag) => tag.trim()).filter((tag) => tag.length > 0);
+    const initialTags = dedupeTags(parseTagList(hidden.value));
+    hidden.value = initialTags.join(", ");
     renderTags(initialTags);
 
     input.addEventListener("keydown", (event) => {
@@ -61,14 +102,13 @@ function setupTagsInput(container) {
             return;
         }
 
-        const current = hidden.value.split(",").map((tag) => tag.trim()).filter((tag) => tag.length > 0);
-        if (!current.includes(value)) {
-            current.push(value);
-        }
+        const current = dedupeTags(parseTagList(hidden.value));
+        current.push(value);
+        const nextTags = dedupeTags(current);
 
-        hidden.value = current.join(", ");
+        hidden.value = nextTags.join(", ");
         input.value = "";
-        renderTags(current);
+        renderTags(nextTags);
     });
 
     optionChecks.forEach((check) => {
@@ -78,13 +118,13 @@ function setupTagsInput(container) {
                 return;
             }
 
-            const current = hidden.value.split(",").map((item) => item.trim()).filter((item) => item.length > 0);
+            const current = dedupeTags(parseTagList(hidden.value));
             let nextTags = current;
-            if (check.checked && !current.includes(tag)) {
-                nextTags = [...current, tag];
+            if (check.checked && !current.some((item) => item.toLowerCase() === tag.toLowerCase())) {
+                nextTags = dedupeTags([...current, tag]);
             }
             if (!check.checked) {
-                nextTags = current.filter((item) => item !== tag);
+                nextTags = current.filter((item) => item.toLowerCase() !== tag.toLowerCase());
             }
 
             hidden.value = nextTags.join(", ");
@@ -124,6 +164,47 @@ function wireStatusToggle(form) {
 
 document.querySelectorAll("[data-tags-input]").forEach(setupTagsInput);
 document.querySelectorAll(".room-status-form").forEach(wireStatusToggle);
+
+function showCreateRoomValidation(message) {
+    if (createRoomValidationMessage) {
+        createRoomValidationMessage.textContent = message;
+    }
+
+    if (createRoomValidationModalEl && window.bootstrap && typeof window.bootstrap.Modal === "function") {
+        const modal = window.bootstrap.Modal.getOrCreateInstance(createRoomValidationModalEl);
+        modal.show();
+        return;
+    }
+
+    window.alert(message);
+}
+
+if (createRoomForm) {
+    createRoomForm.addEventListener("submit", (event) => {
+        const statusValue = (roomStatusSelect ? roomStatusSelect.value : "available").toLowerCase();
+        const maintenanceNotes = roomMaintenanceInput ? roomMaintenanceInput.value.trim() : "";
+        if (statusValue === "maintenance" && maintenanceNotes.length === 0) {
+            event.preventDefault();
+            showCreateRoomValidation("Maintenance Notes are required when status is set to Maintenance.");
+            if (roomMaintenanceInput) {
+                roomMaintenanceInput.focus();
+            }
+            return;
+        }
+
+        if (roomImageInput && roomImageInput.files && roomImageInput.files.length > 0) {
+            const fileName = roomImageInput.files[0].name || "";
+            const lower = fileName.toLowerCase();
+            const allowed = [".jpg", ".jpeg", ".png", ".webp"];
+            const isAllowed = allowed.some((ext) => lower.endsWith(ext));
+            if (!isAllowed) {
+                event.preventDefault();
+                showCreateRoomValidation("Invalid image extension. Please upload JPG, JPEG, PNG, or WEBP.");
+                roomImageInput.focus();
+            }
+        }
+    });
+}
 
 roomSelects.forEach((checkbox) => {
     checkbox.addEventListener("change", updateBulkButton);

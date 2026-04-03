@@ -108,10 +108,10 @@ function loadSettings() {
     if (serverPayload && typeof serverPayload.settings === "object" && serverPayload.settings !== null) {
         const merged = {
             ...defaults,
-            ...serverPayload.settings,
-            ...(localSettings && typeof localSettings === "object" ? localSettings : {})
+            ...(localSettings && typeof localSettings === "object" ? localSettings : {}),
+            ...serverPayload.settings
         };
-        if (typeof serverPayload.profile === "string" && serverPayload.profile.trim() !== "" && (!localSettings || typeof localSettings.profile === "undefined")) {
+        if (typeof serverPayload.profile === "string" && serverPayload.profile.trim() !== "") {
             merged.profile = serverPayload.profile;
         }
         localStorage.setItem(storageKey, JSON.stringify(merged));

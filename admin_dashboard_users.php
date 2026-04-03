@@ -52,33 +52,38 @@ foreach ($allUsers as $user) {
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body">
             <h2 class="h5">Add User</h2>
-            <form class="row g-3" action="actions/admin_dashboard/process_admin_create_user.php" method="post" novalidate>
+            <form id="adminCreateUserForm" class="row g-3" action="actions/admin_dashboard/process_admin_create_user.php" method="post" novalidate>
                 <?php echo csrfInput(); ?>
                 <div class="col-md-3">
                     <label class="form-label" for="userName">Full Name</label>
                     <input id="userName" class="form-control" name="user_name" type="text" required>
+                    <div class="invalid-feedback">Please enter a full name.</div>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label" for="userEmail">Email</label>
                     <input id="userEmail" class="form-control" name="user_email" type="email" required>
+                    <div class="invalid-feedback">Please enter a valid email address.</div>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label" for="userPassword">Password</label>
-                    <input id="userPassword" class="form-control" name="user_password" type="password" required>
+                    <input id="userPassword" class="form-control" name="user_password" type="password" minlength="8" maxlength="45" required>
+                    <div class="invalid-feedback" id="adminCreatePasswordFeedback">Password is required (minimum 8 characters).</div>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label" for="userRole">Role</label>
-                    <select id="userRole" class="form-select" name="user_role">
+                    <select id="userRole" class="form-select" name="user_role" required>
                         <option value="user">User</option>
                         <option value="admin">Admin</option>
                     </select>
+                    <div class="invalid-feedback">Please choose a role.</div>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label" for="userStatus">Status</label>
-                    <select id="userStatus" class="form-select" name="user_status">
+                    <select id="userStatus" class="form-select" name="user_status" required>
                         <option value="active">Active</option>
                         <option value="suspended">Suspended</option>
                     </select>
+                    <div class="invalid-feedback">Please choose a status.</div>
                 </div>
                 <div class="col-12 d-grid d-md-flex justify-content-md-end">
                     <button type="submit" class="btn btn-dark">Add User</button>
@@ -127,6 +132,7 @@ foreach ($allUsers as $user) {
                                 <button type="button" class="btn btn-sm btn-outline-danger user-smart-delete-btn" 
                                         data-user-id="<?php echo (int) $user['id']; ?>" 
                                         data-user-name="<?php echo htmlspecialchars($user['name']); ?>"
+                                        data-user-status="<?php echo htmlspecialchars((string) ($user['status'] ?? 'active')); ?>"
                                         data-history-count="<?php echo (int) ($user['history_count'] ?? 0); ?>">Delete</button>
                             </td>
                         </tr>
@@ -176,6 +182,7 @@ foreach ($allUsers as $user) {
                                 <button type="button" class="btn btn-sm btn-outline-danger user-smart-delete-btn" 
                                         data-user-id="<?php echo (int) $user['id']; ?>" 
                                         data-user-name="<?php echo htmlspecialchars($user['name']); ?>"
+                                        data-user-status="<?php echo htmlspecialchars((string) ($user['status'] ?? 'active')); ?>"
                                         data-history-count="<?php echo (int) ($user['history_count'] ?? 0); ?>">Delete</button>
                             </td>
                         </tr>
@@ -217,6 +224,23 @@ foreach ($allUsers as $user) {
     </div>
 </div>
 
+<div class="modal fade" id="userNoChangesModal" tabindex="-1" aria-hidden="true" aria-labelledby="userNoChangesTitle">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="userNoChangesTitle">No Changes Applicable</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0" id="userNoChangesMessage">No changes were detected for Name, Email, Role, or Status.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?php include "inc/footer.inc.php"; ?>
 <script src="assets/js/admin-users.js" defer></script>
 
@@ -237,6 +261,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalContentBlock = document.getElementById('modalContentBlock');
     const hardDeleteWarning = document.getElementById('hardDeleteWarning');
     const confirmHardDelete = document.getElementById('confirmHardDelete');
+    const noChangesModalElement = document.getElementById('userNoChangesModal');
+    const noChangesMessage = document.getElementById('userNoChangesMessage');
+    const noChangesModal = (noChangesModalElement && window.bootstrap && typeof window.bootstrap.Modal === 'function')
+        ? bootstrap.Modal.getOrCreateInstance(noChangesModalElement)
+        : null;
 
     const buildDeleteMessage = (userName, historyCount, isHardDelete) => {
         deleteUserMessage.textContent = '';
@@ -271,8 +300,21 @@ document.addEventListener('DOMContentLoaded', () => {
             const userId = this.getAttribute('data-user-id');
             const userName = this.getAttribute('data-user-name');
             const historyCount = parseInt(this.getAttribute('data-history-count') || 0, 10);
+            const userStatus = (this.getAttribute('data-user-status') || 'active').toLowerCase();
             
             deleteUserId.value = userId;
+
+            if (historyCount > 0 && userStatus === 'suspended') {
+                if (noChangesMessage) {
+                    noChangesMessage.textContent = `${userName} is already suspended. No changes applicable.`;
+                }
+                if (noChangesModal) {
+                    noChangesModal.show();
+                } else {
+                    window.alert(`${userName} is already suspended. No changes applicable.`);
+                }
+                return;
+            }
 
             if (historyCount > 0) {
                 modalTitle.textContent = "Suspend User";

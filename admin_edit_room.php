@@ -21,7 +21,10 @@ if ($currentStatus === "available") {
 }
 $maintenanceNotes = $selectedRoom["maintenance_notes"] ?? "";
 $equipmentList = $selectedRoom
-    ? array_map("trim", explode(",", (string) $selectedRoom["equipment"]))
+    ? array_values(array_filter(array_map(
+        static fn($item): string => trim(html_entity_decode((string) $item, ENT_QUOTES | ENT_HTML5, "UTF-8")),
+        explode(",", (string) $selectedRoom["equipment"])
+    )))
     : [];
 $equipmentTags = getEquipmentTags();
 ?>

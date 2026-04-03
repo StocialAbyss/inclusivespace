@@ -11,6 +11,7 @@ $settings = json_decode((string) ($stored["a11y_settings_json"] ?? ""), true);
 if (!is_array($settings)) {
     $settings = [];
 }
+$allowedProfiles = ["none", "vision", "blind", "adhd", "motor", "color_blind", "dyslexic"];
 
 $defaults = [
     "contrastMode" => "normal",
@@ -31,6 +32,13 @@ if (($settings["contrastMode"] ?? "normal") === "invert" || ($settings["contrast
 }
 if ($profile === "cognitive") {
     $profile = "none";
+}
+if (!in_array($profile, $allowedProfiles, true)) {
+    $profile = "none";
+}
+$settingsProfile = (string) ($settings["profile"] ?? "");
+if ($profile === "none" && in_array($settingsProfile, $allowedProfiles, true)) {
+    $profile = $settingsProfile;
 }
 ?>
 <!DOCTYPE html>
@@ -246,7 +254,18 @@ if ($profile === "cognitive") {
 
         if (form && payloadInput) {
             form.addEventListener("submit", () => {
-                payloadInput.value = JSON.stringify(buildPayload());
+                const activeCard = document.querySelector(".profile-profile-card.is-active");
+                if (activeCard) {
+                    const selectedProfile = activeCard.getAttribute("data-profile-choice");
+                    if (selectedProfile) {
+                        profileInput.value = selectedProfile;
+                    }
+                }
+                const payload = buildPayload();
+                payloadInput.value = JSON.stringify(payload);
+                try {
+                    localStorage.setItem(key, JSON.stringify(payload));
+                } catch {}
             });
         }
 
