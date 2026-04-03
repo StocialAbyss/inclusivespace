@@ -1,5 +1,43 @@
 const editStatus = document.getElementById("editStatus");
 const maintenanceReason = document.getElementById("maintenanceReason");
+const editRoomForm = document.getElementById("editRoomForm");
+const saveRoomChangesBtn = document.getElementById("saveRoomChangesBtn");
+
+function normalizeText(value) {
+    return String(value || "").trim().replace(/\s+/g, " ");
+}
+
+function getEditFormSnapshot(form) {
+    const read = (name) => {
+        const field = form.elements.namedItem(name);
+        return field ? normalizeText(field.value) : "";
+    };
+
+    const imageField = form.elements.namedItem("room_image");
+    const imageSelected = Boolean(imageField && imageField.files && imageField.files.length > 0);
+
+    return {
+        room_name: normalizeText(read("room_name")),
+        capacity: normalizeText(read("capacity")),
+        hourly_rate: normalizeText(read("hourly_rate")),
+        equipment: normalizeText(read("equipment")),
+        status: normalizeText(read("status")),
+        description: normalizeText(read("description")),
+        maintenance_notes: normalizeText(read("maintenance_notes")),
+        image_selected: imageSelected
+    };
+}
+
+function snapshotsEqual(a, b) {
+    return a.room_name === b.room_name
+        && a.capacity === b.capacity
+        && a.hourly_rate === b.hourly_rate
+        && a.equipment === b.equipment
+        && a.status === b.status
+        && a.description === b.description
+        && a.maintenance_notes === b.maintenance_notes
+        && a.image_selected === b.image_selected;
+}
 
 function setupTagsInput(container) {
     if (!container) {
@@ -14,6 +52,10 @@ function setupTagsInput(container) {
     if (!input || !hidden || !tagContainer) {
         return;
     }
+
+    const notifyTagsChanged = () => {
+        hidden.dispatchEvent(new Event("change", { bubbles: true }));
+    };
 
     const renderTags = (tags) => {
         tagContainer.innerHTML = "";
@@ -30,6 +72,7 @@ function setupTagsInput(container) {
                 const newTags = tags.filter((t) => t !== tag);
                 hidden.value = newTags.join(", ");
                 renderTags(newTags);
+                notifyTagsChanged();
             });
 
             badge.appendChild(removeBtn);
@@ -71,6 +114,7 @@ function setupTagsInput(container) {
         hidden.value = current.join(", ");
         input.value = "";
         renderTags(current);
+        notifyTagsChanged();
     });
 
     optionChecks.forEach((check) => {
@@ -95,6 +139,7 @@ function setupTagsInput(container) {
 
             hidden.value = nextTags.join(", ");
             renderTags(nextTags);
+            notifyTagsChanged();
         });
     });
 }
@@ -115,3 +160,27 @@ if (editStatus) {
 
 document.querySelectorAll("[data-tags-input]").forEach(setupTagsInput);
 updateMaintenanceHint();
+
+if (editRoomForm && saveRoomChangesBtn) {
+    const initialSnapshot = getEditFormSnapshot(editRoomForm);
+    const saveButtonLocked = saveRoomChangesBtn.hasAttribute("disabled");
+
+    if (!saveButtonLocked) {
+        saveRoomChangesBtn.disabled = false;
+        editRoomForm.addEventListener("submit", (event) => {
+            const hasChanges = !snapshotsEqual(initialSnapshot, getEditFormSnapshot(editRoomForm));
+            if (hasChanges) {
+                return;
+            }
+
+            event.preventDefault();
+            const modalElement = document.getElementById("noChangesModal");
+            if (modalElement && window.bootstrap && typeof window.bootstrap.Modal === "function") {
+                const modal = window.bootstrap.Modal.getOrCreateInstance(modalElement);
+                modal.show();
+                return;
+            }
+            window.alert("No new changes to save.");
+        });
+    }
+}

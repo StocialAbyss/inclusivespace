@@ -156,7 +156,7 @@ $equipmentTags = getEquipmentTags();
                                         rows="3" placeholder="Required only if room is offline." <?php echo $isRoomValid ? "" : "disabled"; ?>><?php echo htmlspecialchars((string) $maintenanceNotes); ?></textarea>
                                 </div>
                                 <div class="col-12 d-flex flex-wrap gap-2">
-                                    <button type="submit" class="btn btn-warning" <?php echo $isRoomValid ? "" : "disabled"; ?>>Save Changes</button>
+                                    <button type="submit" id="saveRoomChangesBtn" class="btn btn-warning" <?php echo $isRoomValid ? "" : "disabled"; ?>>Save Changes</button>
                                     
                                     <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteRoomModal" <?php echo ($isRoomValid && !$isAlreadyOffline) ? "" : "disabled"; ?>>
                                         Delete Room
@@ -200,6 +200,23 @@ $equipmentTags = getEquipmentTags();
                             <button type="submit" class="btn btn-danger" id="confirmDeleteBtn" disabled <?php echo $isAlreadyOffline ? "disabled" : ""; ?>>Set Room Offline</button>
                         </div>
                     </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="noChangesModal" tabindex="-1" aria-labelledby="noChangesModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="noChangesModalLabel">No Changes Detected</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-0">There are no new changes to save.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-dark" data-bs-dismiss="modal">OK</button>
+                    </div>
                 </div>
             </div>
         </div>

@@ -87,3 +87,8 @@
     background: #ffe2b5 !important;
     color: #4f2f00 !important;
 }
+
+.a11y-dark #noChangesModal .btn-close {
+    filter: invert(1) grayscale(100%) brightness(1.8) !important;
+    opacity: 1 !important;
+}
